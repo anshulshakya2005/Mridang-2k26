@@ -604,26 +604,43 @@ export default function HeroSection() {
               </motion.div>
 
               {/* Left Arrow */}
-              <button
-                onClick={prevSlide}
-                className="carousel-arrow absolute left-[-4vw] top-1/2 -translate-y-1/2 z-10"
-                aria-label="Previous slide"
+             <button
+              onClick={prevSlide}
+              className="carousel-arrow carousel-arrow-prev absolute left-[-4vw] top-1/2 z-10"
+              aria-label="Previous slide"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="0.7"
+                strokeLinecap="butt"
+                strokeLinejoin="miter"
               >
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M15 18l-6-6 6-6" />
-                </svg>
-              </button>
+                <path d="M20 12H5" />
+            <path d="M10 7L5 12L10 17" />
+              </svg>
+            </button>
 
               {/* Right Arrow */}
-              <button
-                onClick={nextSlide}
-                className="carousel-arrow absolute right-[-4vw] top-1/2 -translate-y-1/2 z-10"
-                aria-label="Next slide"
+              {/* Right Arrow */}
+            <button
+              onClick={nextSlide}
+              className="carousel-arrow carousel-arrow-next absolute right-[-4vw] top-1/2 z-10"
+              aria-label="Next slide"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="0.7"
+                strokeLinecap="butt"
+                strokeLinejoin="miter"
               >
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9 18l6-6-6-6" />
-                </svg>
-              </button>
+                <path d="M4 12h15" />
+                <path d="M14 7l5 5-5 5" />
+              </svg>
+            </button>
             </div>
 
             {/* ── Title ── */}
