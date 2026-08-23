@@ -1,0 +1,320 @@
+/* src/pages/Schedule.css */
+
+.schedule-page {
+  width: 100%;
+  min-height: 100vh;
+
+  padding: 125px 6% 60px;
+
+  background:
+    linear-gradient(
+      rgba(45, 0, 0, 0.75),
+      rgba(20, 0, 0, 0.9)
+    );
+
+  color: white;
+
+  overflow-x: hidden;
+}
+
+/* =========================================
+   CONTAINER
+========================================= */
+
+.schedule-container {
+  max-width: 1400px;
+  margin: 0 auto;
+
+  display: grid;
+
+  grid-template-columns: repeat(4, 1fr);
+
+  gap: 16px;
+
+  align-items: start;
+}
+
+
+/* =========================================
+   CARD
+========================================= */
+
+.schedule-card {
+  width: 100%;
+  padding: 18px 28px 35px;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(112, 46, 49, 0.62) 0%,
+      rgba(94, 40, 42, 0.64) 35%,
+      rgba(76, 36, 38, 0.67) 70%,
+      rgba(61, 32, 34, 0.70) 100%
+    ),
+    url("../assets/schedule/card-bg.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  /* Pale, light, thin white border */
+  border: 1px solid transparent;
+
+  border-radius: 15px;
+
+  text-align: center;
+  box-sizing: border-box;
+
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.12);
+}
+.schedule-card::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  border-radius: inherit;
+
+  padding: 1px;
+
+  /*
+    Base = pale white border
+
+    Top-right corner = pale black
+    Bottom-left corner = pale black
+  */
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(0, 0, 0, 0.28) 0 22px,
+      transparent 23px
+    ),
+    radial-gradient(
+      circle at bottom left,
+      rgba(0, 0, 0, 0.28) 0 22px,
+      transparent 23px
+    ),
+    rgba(255, 255, 255, 0.28);
+
+  /* Keep only the 1px border ring */
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+  -webkit-mask-composite: xor;
+
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+  mask-composite: exclude;
+
+  pointer-events: none;
+
+  z-index: 5;
+}
+/* ==============================
+   BLACK TOP-RIGHT CURVED CORNER
+============================== */
+ 
+
+
+/* ==============================
+   BLACK BOTTOM-LEFT CURVED CORNER
+============================== */
+ 
+ 
+.schedule-day-watermark {
+  position: absolute;
+
+  left: 100%;
+  bottom: -10px;
+
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+
+  transform-origin: left bottom;
+
+  transform:
+    translateX(18px)
+    rotate(-90deg)
+    scaleY(1.2);
+
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.9;
+}
+.schedule-day-watermark span {
+  display: inline-block;
+
+  font-size: 160px;
+  font-weight: 400;
+  line-height: 1;
+
+  margin-right: 8px;
+
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.075) 0%,
+    rgba(255, 255, 255, 0.060) 20%,
+    rgba(255, 255, 255, 0.042) 45%,
+    rgba(255, 255, 255, 0.025) 70%,
+    rgba(255, 255, 255, 0.006) 100%
+  );
+
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.schedule-date-section,
+.schedule-divider,
+.schedule-events {
+  position: relative;
+  z-index: 2;
+}
+
+/* =========================================
+   DATE
+========================================= */
+
+.schedule-date-section {
+  padding-top: 2px;
+}
+
+.schedule-month {
+  margin: 0;
+
+  font-size: 20px;
+
+  font-weight: 300;
+
+  letter-spacing: 10px;
+
+  white-space: nowrap;
+}
+
+.schedule-date {
+  margin: 0;
+
+  font-size: 118px;
+
+  line-height: 1.05;
+
+  font-weight: 800;
+
+  letter-spacing: -5px;
+}
+
+
+/* =========================================
+   DIVIDER
+========================================= */
+
+.schedule-divider {
+  width: 78%;
+
+  height: 1px;
+
+  margin: 7px auto 20px;
+
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.18) 20%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(255, 255, 255, 0.18) 80%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+
+/* =========================================
+   EVENTS
+========================================= */
+
+.schedule-events {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 20px;
+}
+
+.schedule-event {
+  text-align: center;
+}
+
+.schedule-time {
+  margin: 0 0 2px;
+
+  font-size: 20px;
+
+  font-weight: 300;
+
+  letter-spacing: 8px;
+}
+
+.schedule-event-name {
+  max-width: 220px;
+
+  margin: 0 auto;
+
+  font-size: 20px;
+
+  line-height: 1.2;
+
+  font-weight: 700;
+
+  letter-spacing: 2px;
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1000px) {
+
+  .schedule-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+
+  .schedule-page {
+    padding: 110px 20px 50px;
+  }
+
+  .schedule-container {
+    grid-template-columns: 1fr;
+
+    gap: 22px;
+  }
+
+  .schedule-card {
+    padding-bottom: 40px;
+  }
+
+  .schedule-date {
+    font-size: 100px;
+  }
+
+}

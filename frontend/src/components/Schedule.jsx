@@ -1,94 +1,187 @@
-import { motion } from "framer-motion";
-import {
-  fadeSlideUp,
-  staggerContainer,
-  viewportConfig,
-} from "../hooks/animations";
+import React from "react";
+import Navbar from "../components/Navbar";
+import "./Schedule.css";
+import Footer from "../components/Footer";
+const scheduleData = [
+  {
+    month: "SEPTEMBER",
+    date: "30",
+    day: "DAY-1",
+    events: [
+      {
+        time: "15:30",
+        name: "INAUGURATION",
+      },
+      {
+        time: "17:00",
+        name: "FLASH MOB",
+      },
+      {
+        time: "17:30",
+        name: "REVEALING CEREMONY",
+      },
+      {
+        time: "18:00",
+        name: "QAWALI",
+      },
+      {
+        time: "20:30",
+        name: "BATTLE OF BANDS",
+      },
+      {
+        time: "20:30",
+        name: "BATTLE OF BANDS",
+      },
+    ],
+  },
 
-const SCHEDULE = [
   {
-    day: "Day 1 — Sept 26",
-    title: "Resonance",
-    desc: "Opening ceremony, classical fusion performances, and the battle of bands qualifier round.",
-    time: "10:00 AM — 9:00 PM",
+    month: "OCTOBER",
+    date: "01",
+    day: "DAY-2",
+    events: [
+      {
+        time: "15:30",
+        name: "INAUGURATION",
+      },
+      {
+        time: "17:00",
+        name: "FLASH MOB",
+      },
+      {
+        time: "17:30",
+        name: "REVEALING CEREMONY",
+      },
+      {
+        time: "18:00",
+        name: "QAWALI",
+      },
+      {
+        time: "20:30",
+        name: "BATTLE OF BANDS",
+      },
+    ],
   },
+
   {
-    day: "Day 2 — Sept 27",
-    title: "Kaleidoscope",
-    desc: "Dance battles, street art showcase, fashion walk, and the stand-up comedy night.",
-    time: "11:00 AM — 11:00 PM",
+    month: "OCTOBER",
+    date: "02",
+    day: "DAY-3",
+    events: [
+      {
+        time: "15:30",
+        name: "INAUGURATION",
+      },
+      {
+        time: "17:00",
+        name: "FLASH MOB",
+      },
+      {
+        time: "17:30",
+        name: "REVEALING CEREMONY",
+      },
+      {
+        time: "18:00",
+        name: "QAWALI",
+      },
+      {
+        time: "20:30",
+        name: "BATTLE OF BANDS",
+      },
+      {
+        time: "20:30",
+        name: "BATTLE OF BANDS",
+      },
+      {
+        time: "20:30",
+        name: "BATTLE OF BANDS",
+      },
+    ],
   },
+
   {
-    day: "Day 3 — Sept 28",
-    title: "Crescendo",
-    desc: "Grand finale — pro-night with headline artists, awards ceremony, and the closing celebration.",
-    time: "4:00 PM — 2:00 AM",
-  },
-  {
-    day: "All Days",
-    title: "Open Mic & Workshops",
-    desc: "Drop-in jam sessions, beat-boxing workshops, pottery, mehendi, and photography walks.",
-    time: "Throughout the day",
-  },
-  {
-    day: "Day 1 & 2",
-    title: "Competitive Events",
-    desc: "Solo singing, group dance, dramatics, creative writing, quiz, and coding competitions.",
-    time: "Varies by event",
-  },
-  {
-    day: "Day 2 Evening",
-    title: "Cultural Night",
-    desc: "A curated evening of regional folk performances showcasing India's diverse heritage.",
-    time: "6:00 PM — 9:00 PM",
+    month: "OCTOBER",
+    date: "03",
+    day: "DAY-4",
+    events: [
+      {
+        time: "15:30",
+        name: "INAUGURATION",
+      },
+      {
+        time: "17:00",
+        name: "FLASH MOB",
+      },
+      {
+        time: "17:30",
+        name: "REVEALING CEREMONY",
+      },
+      {
+        time: "18:00",
+        name: "QAWALI",
+      },
+      {
+        time: "20:30",
+        name: "BATTLE OF BANDS",
+      },
+      {
+        time: "20:30",
+        name: "BATTLE OF BANDS",
+      },
+    ],
   },
 ];
 
-export default function Schedule() {
+function ScheduleCard({ day }) {
   return (
-    <section className="schedule section" id="schedule">
-      <div className="container">
-        <motion.h2
-          className="section-heading"
-          variants={fadeSlideUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportConfig}
-        >
-          Schedule
-        </motion.h2>
-        <motion.p
-          className="section-subtext"
-          variants={fadeSlideUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportConfig}
-        >
-          Three days of non-stop culture, creativity, and celebration.
-        </motion.p>
+ <div className="schedule-card">
 
-        <motion.div
-          className="schedule__grid"
-          variants={staggerContainer(0.1)}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
-        >
-          {SCHEDULE.map((item) => (
-            <motion.div
-              key={item.title}
-              className="schedule__card"
-              variants={fadeSlideUp}
-            >
-              <div className="schedule__card-accent" />
-              <span className="schedule__card-day">{item.day}</span>
-              <h3 className="schedule__card-title">{item.title}</h3>
-              <p className="schedule__card-desc">{item.desc}</p>
-              <span className="schedule__card-time">{item.time}</span>
-            </motion.div>
-          ))}
-        </motion.div>
+  <div className="schedule-day-watermark" aria-hidden="true">
+    {day.day.split("").map((letter, index) => (
+      <span key={index}>{letter}</span>
+    ))}
+  </div>
+      <div className="schedule-date-section">
+        <p className="schedule-month">{day.month}</p>
+
+        <h2 className="schedule-date">{day.date}</h2>
       </div>
-    </section>
+
+      <div className="schedule-divider"></div>
+
+      <div className="schedule-events">
+        {day.events.map((event, index) => (
+          <div className="schedule-event" key={index}>
+            <p className="schedule-time">{event.time}</p>
+
+            <p className="schedule-event-name">
+              {event.name}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
+
+function Schedule() {
+  return (
+    <>
+      <Navbar />
+
+      <main className="schedule-page">
+        <div className="schedule-container">
+          {scheduleData.map((day, index) => (
+            <ScheduleCard
+              day={day}
+              key={`${day.month}-${day.date}-${index}`}
+            />
+          ))}
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+export default Schedule;
