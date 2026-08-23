@@ -434,3 +434,883 @@
     font-size: 14px;
   }
 }
+/* =========================================
+   MODAL OVERLAY
+========================================= */
+
+.event-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+
+  padding-top: 125px;
+
+  background: rgba(20, 0, 0, 0.20);
+
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+
+  opacity: 0;
+  pointer-events: none;
+
+  transition: opacity 0.35s ease;
+
+  box-sizing: border-box;
+}
+
+.event-modal-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+
+/* =========================================
+   MAIN MODAL
+========================================= */
+
+.event-modal {
+  position: relative;
+
+  width: 82vw;
+  max-width: 1380px;
+
+  height: 620px;
+  max-height: calc(100vh - 125px);
+
+  overflow: hidden;
+
+  background: rgba(28, 3, 3, 0.62);
+
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+
+  border: 1px solid rgba(255, 255, 255, 0.82);
+
+  border-radius: 25px 25px 0 0;
+
+  color: white;
+
+  box-shadow:
+    0 0 10px rgba(255, 255, 255, 0.12),
+    0 12px 35px rgba(0, 0, 0, 0.40);
+
+  box-sizing: border-box;
+
+  transform: translateY(100vh);
+  opacity: 0;
+
+  transition:
+    transform 2s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease;
+}
+
+.event-modal-overlay.show .event-modal {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+
+/* =========================================
+   INNER BORDER
+========================================= */
+
+.event-modal::before {
+  content: "";
+
+  position: absolute;
+
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+
+  border: 1px solid rgba(255, 255, 255, 0.62);
+
+  border-radius: 18px 18px 0 0;
+
+  pointer-events: none;
+
+  z-index: 10;
+}
+
+
+/* =========================================
+   MODAL HEADER
+========================================= */
+
+.event-modal-header {
+  height: 76px;
+
+  display: grid;
+
+  grid-template-columns: 30px 1fr 140px;
+
+  align-items: center;
+
+  column-gap: 10px;
+
+  padding: 6px 32px 0 28px;
+
+  box-sizing: border-box;
+
+  background: rgba(48, 0, 0, 0.82);
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+
+/* =========================================
+   BACK BUTTON
+========================================= */
+
+.event-modal-back {
+  position: relative;
+  z-index: 20;
+
+  width: 26px;
+  height: 26px;
+
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+
+  background: transparent;
+
+  color: white;
+
+  font-size: 19px;
+  font-weight: 300;
+
+  cursor: pointer;
+}
+
+
+/* =========================================
+   TITLE
+========================================= */
+
+.event-modal-header h2 {
+  position: relative;
+  z-index: 20;
+
+  margin: 0;
+
+  font-family: "Dorsa", sans-serif;
+
+  font-size: 42px;
+  font-weight: 400;
+
+  line-height: 1;
+
+  color: white;
+}
+
+
+/* =========================================
+   REGISTER BUTTON
+========================================= */
+
+.event-modal-register {
+  position: relative;
+  z-index: 20;
+
+  justify-self: end;
+
+  width: 145px;
+  height: 30px;
+
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(92, 25, 25, 0.72);
+
+  border: 1px solid rgba(255, 255, 255, 0.8);
+
+  border-radius: 5px;
+
+  color: white;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.event-modal-register:hover {
+  background: rgba(110, 35, 35, 0.9);
+  color: white;
+}
+
+
+/* =========================================
+   BODY
+========================================= */
+
+.event-modal-body {
+  height: calc(100% - 76px);
+
+  display: grid;
+
+  grid-template-columns: 39% 61%;
+
+  padding: 20px 27px 20px 28px;
+
+  box-sizing: border-box;
+
+  overflow: hidden;
+}
+
+
+/* =========================================
+   LEFT IMAGE COLUMN
+========================================= */
+
+.event-modal-images {
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 14px;
+
+  padding: 0 28px 0 0;
+
+  box-sizing: border-box;
+
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+
+/* =========================================
+   IMAGE PLACEHOLDERS
+========================================= */
+
+.event-modal-image-placeholder {
+  width: 100%;
+
+  /*
+     3 placeholders now fill almost the entire
+     vertical body area.
+  */
+  height: 150px;
+
+  flex-shrink: 0;
+
+  background: #d9d9d9;
+
+  border-radius: 10px;
+}
+
+
+/* =========================================
+   RIGHT CONTENT
+========================================= */
+
+.event-modal-content {
+  padding: 0 14px 0 30px;
+
+  box-sizing: border-box;
+}
+
+
+/* =========================================
+   HEADINGS
+========================================= */
+
+.event-modal-content h3 {
+  margin: 0 0 10px;
+
+  font-size: 20px;
+  line-height: 1.25;
+
+  font-weight: 400;
+
+  color: rgba(255, 255, 255, 0.96);
+}
+
+
+/* =========================================
+   NORMAL TEXT
+========================================= */
+
+.event-modal-content p {
+  margin: 0;
+
+  font-size: 13px;
+  line-height: 1.6;
+
+  color: rgba(255, 255, 255, 0.92);
+}
+
+
+/* =========================================
+   DESCRIPTION
+========================================= */
+
+.event-description {
+  max-width: 700px;
+
+  margin-bottom: 24px !important;
+}
+
+.event-description strong {
+  font-weight: 700;
+}
+
+
+/* =========================================
+   PRIZES
+========================================= */
+
+.modal-prizes {
+  width: 250px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+
+  margin-bottom: 26px;
+}
+
+.modal-prize-row {
+  display: grid;
+
+  grid-template-columns:
+    82px
+    18px
+    auto;
+
+  align-items: center;
+
+  font-size: 13px;
+
+  line-height: 1.4;
+}
+
+.modal-prize-dash {
+  text-align: center;
+}
+
+.modal-prize-row strong {
+  font-weight: 700;
+}
+
+
+/* =========================================
+   ELIGIBILITY
+========================================= */
+
+.eligibility-heading {
+  margin: 0 0 10px !important;
+}
+
+.event-rules {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+.event-rules p {
+  margin: 0;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1200px) {
+
+  .event-modal {
+    width: 86vw;
+  }
+
+  .event-modal-image-placeholder {
+    height: 145px;
+  }
+
+  .event-modal-content h3 {
+    font-size: 18px;
+  }
+
+  .event-modal-content p,
+  .event-rules p,
+  .modal-prize-row {
+    font-size: 12px;
+  }
+}
+
+
+@media (max-width: 900px) {
+
+  .event-modal-overlay {
+    padding-top: 95px;
+  }
+
+  .event-modal {
+    width: 92vw;
+    max-height: calc(100vh - 95px);
+  }
+
+  .event-modal-body {
+    grid-template-columns: 42% 58%;
+  }
+
+  .event-modal-image-placeholder {
+    height: 135px;
+  }
+
+  .event-modal-content {
+    padding-left: 20px;
+  }
+}
+
+/* =========================================
+   EVENT DETAILS SCREEN
+========================================= */
+
+.event-modal-screen {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+}
+
+.event-details-screen {
+  z-index: 1;
+}
+
+
+/* =========================================
+   REGISTER BUTTON
+========================================= */
+
+.event-modal-register {
+  position: relative;
+  z-index: 20;
+
+  justify-self: end;
+
+  width: 145px;
+  height: 30px;
+
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(92, 25, 25, 0.72);
+
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 5px;
+
+  color: white;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.event-modal-register:hover {
+  background: rgba(110, 35, 35, 0.9);
+}
+
+ 
+
+
+/* =========================================
+   REGISTRATION EXPANDING PANEL
+========================================= */
+
+/* =========================================
+   REGISTER -> FORM MORPH RECTANGLE
+========================================= */
+
+.registration-morph {
+  position: absolute;
+
+  z-index: 30;
+
+  left: 0;
+  top: 0;
+
+  width: 0;
+  height: 0;
+
+  visibility: hidden;
+
+  pointer-events: none;
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(96, 14, 18, 0.99),
+      rgba(43, 3, 5, 0.99)
+    );
+
+  border: 1px solid rgba(255, 255, 255, 0.8);
+
+  border-radius: 5px;
+
+  will-change:
+    left,
+    top,
+    width,
+    height,
+    border-radius;
+}
+
+
+/* =========================================
+   ACTUAL REGISTRATION SCREEN
+========================================= */
+
+.registration-screen {
+  position: absolute;
+  inset: 0;
+
+  z-index: 31;
+
+  width: 100%;
+  height: 100%;
+
+  padding: 25px 55px 35px;
+
+  box-sizing: border-box;
+
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(96, 14, 18, 0.99),
+      rgba(43, 3, 5, 0.99)
+    );
+
+  visibility: hidden;
+
+  pointer-events: none;
+}
+
+
+.registration-screen.registration-open {
+  visibility: visible;
+
+  pointer-events: auto;
+}
+
+
+/* =========================================
+   REGISTRATION CONTENT
+========================================= */
+
+.registration-header,
+.event-registration-form {
+  opacity: 0;
+
+  transform: translateY(10px);
+
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s ease;
+}
+
+
+.registration-open .registration-header,
+.registration-open .event-registration-form {
+  opacity: 1;
+
+  transform: translateY(0);
+
+  transition-delay: 0.90s;
+}
+
+
+/* =========================================
+   REGISTRATION HEADER
+========================================= */
+
+.registration-header {
+  position: relative;
+
+  min-height: 65px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 10px;
+}
+
+.registration-header h2 {
+  margin: 0;
+
+  font-size: 31px;
+  font-weight: 500;
+
+  letter-spacing: 1px;
+
+  color: white;
+}
+
+
+/* =========================================
+   REGISTRATION BACK BUTTON
+========================================= */
+
+.registration-back {
+  position: absolute;
+
+  left: 0;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  width: 35px;
+  height: 35px;
+
+  border: none;
+
+  background: transparent;
+
+  color: white;
+
+  font-size: 21px;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* =========================================
+   FORM
+========================================= */
+
+.event-registration-form {
+  width: 100%;
+
+  max-width: 1100px;
+
+  margin: 0 auto;
+}
+
+
+/* =========================================
+   FORM ROWS
+========================================= */
+
+.registration-row {
+  display: grid;
+
+  gap: 22px;
+
+  margin-bottom: 17px;
+}
+
+.registration-three-columns {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.registration-two-columns {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+
+/* =========================================
+   FORM FIELD
+========================================= */
+
+.registration-field {
+  display: flex;
+  flex-direction: column;
+
+  gap: 6px;
+}
+
+.registration-field label {
+  font-size: 12px;
+
+  color: rgba(255, 255, 255, 0.88);
+}
+
+
+/* =========================================
+   INPUTS
+========================================= */
+
+.registration-field input,
+.registration-field textarea {
+  width: 100%;
+
+  border: 1px solid rgba(255, 255, 255, 0.38);
+
+  outline: none;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  color: white;
+
+  border-radius: 6px;
+
+  box-sizing: border-box;
+
+  transition:
+    border 0.2s ease,
+    background 0.2s ease;
+}
+
+.registration-field input {
+  height: 39px;
+
+  padding: 0 12px;
+}
+
+.registration-field textarea {
+  min-height: 75px;
+
+  resize: none;
+
+  padding: 10px 12px;
+}
+
+.registration-field input::placeholder,
+.registration-field textarea::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.registration-field input:focus,
+.registration-field textarea:focus {
+  border-color: rgba(255, 255, 255, 0.85);
+
+  background: rgba(255, 255, 255, 0.12);
+}
+
+
+/* =========================================
+   MESSAGE
+========================================= */
+
+.registration-message {
+  margin-top: 4px;
+}
+
+
+/* =========================================
+   FORM ACTIONS
+========================================= */
+
+.registration-actions {
+  margin-top: 20px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.registration-discard,
+.registration-apply {
+  width: 140px;
+  height: 35px;
+
+  border-radius: 5px;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.registration-discard {
+  background: transparent;
+
+  border: 1px solid rgba(255, 255, 255, 0.6);
+
+  color: white;
+}
+
+.registration-apply {
+  background: rgba(92, 25, 25, 0.85);
+
+  border: 1px solid rgba(255, 255, 255, 0.8);
+
+  color: white;
+}
+
+.registration-discard:hover,
+.registration-apply:hover {
+  transform: translateY(-1px);
+}
+
+.registration-apply:hover {
+  background: rgba(120, 34, 34, 0.95);
+}
+
+
+/* =========================================
+   RESPONSIVE FORM
+========================================= */
+@media (max-width: 900px) {
+
+  .registration-screen {
+    padding: 22px 30px 30px;
+  }
+
+  .registration-three-columns {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+
+@media (max-width: 650px) {
+
+.registration-screen {
+  padding: 20px;
+}
+
+  .registration-three-columns,
+  .registration-two-columns {
+    grid-template-columns: 1fr;
+  }
+}
