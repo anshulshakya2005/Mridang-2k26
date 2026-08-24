@@ -16,7 +16,7 @@ export default function Signup() {
       <div className="flex-1 flex items-center justify-center px-4 w-full h-full relative z-10 mt-6 lg:mt-8">
 
         {/* Glassmorphism Card */}
-        <div className="w-full max-w-[650px] bg-[#1a0a10]/40 backdrop-blur-2xl border-[1.5px] border-white/60 rounded-[6px] py-8 md:py-10 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+        <div className="w-full max-w-[650px] bg-[#1a0a10]/80 backdrop-blur-2xl border-[2px] border-white/80 rounded-[20px] py-8 md:py-10 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
           <div className="px-[20px]">
             <h2 className="text-white text-center text-3xl md:text-4xl font-semibold tracking-wide mb-6 font-sans" style={{ marginTop: '20px' }}>
               SIGN UP
@@ -26,61 +26,61 @@ export default function Signup() {
               {/* Row 1: Full Name & Roll No */}
               <div className="flex flex-col md:flex-row gap-5 md:gap-[24px]">
                 <div className="flex flex-col gap-1.5 md:w-[348px] shrink-0">
-                  <label className="text-white/90 text-[15px] font-medium">Full Name</label>
+                  <label className="text-white/90 text-[15px] font-[650]">Full Name</label>
                   <input
                     type="text"
                     placeholder="Neil Nitin Mukesh"
-                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5 flex-1 min-w-0">
-                  <label className="text-white/90 text-[15px] font-medium">College Roll No.</label>
+                  <label className="text-white/90 text-[15px] font-[650]">College Roll No.</label>
                   <input
                     type="text"
                     placeholder="214BTEC2026"
-                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
               </div>
 
               {/* Row 2: College Name */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-white/90 text-[15px] font-medium">College Name</label>
+                <label className="text-white/90 text-[15px] font-[650]">College Name</label>
                 <input
                   type="text"
                   placeholder="Indian Institute of Information Technology, Una"
-                  className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
+                  className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                 />
               </div>
 
               {/* Row 3: Email & Phone No */}
               <div className="flex flex-col md:flex-row gap-5 md:gap-[24px]">
                 <div className="flex flex-col gap-1.5 md:w-[348px] shrink-0">
-                  <label className="text-white/90 text-[15px] font-medium">Email</label>
+                  <label className="text-white/90 text-[15px] font-[650]">Email</label>
                   <input
                     type="email"
                     placeholder="example@gmail.com"
-                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5 flex-1 min-w-0">
-                  <label className="text-white/90 text-[15px] font-medium">Phone No.</label>
+                  <label className="text-white/90 text-[15px] font-[650]">Phone No.</label>
                   <input
                     type="tel"
                     placeholder="0000000000"
-                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
               </div>
 
               {/* Row 4: Password */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-white/90 text-[15px] font-medium">Password</label>
+                <label className="text-white/90 text-[15px] font-[650]">Password</label>
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
                     placeholder="***********"
-                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
                   />
                   <button
                     type="button"
@@ -94,12 +94,12 @@ export default function Signup() {
 
               {/* Row 5: Confirm Password */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-white/90 text-[15px] font-medium">Confirm Password</label>
+                <label className="text-white/90 text-[15px] font-[650]">Confirm Password</label>
                 <div className="relative">
                   <input
                     type={showConfirmPassword ? "text" : "password"}
                     placeholder="***********"
-                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] placeholder:text-white/40 xfocus:outline-none focus:border-white transition-colors pr-11"
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
                   />
                   <button
                     type="button"
@@ -123,7 +123,7 @@ export default function Signup() {
               </div>
 
               {/* Login Link */}
-              <p className="text-center text-white/90 text-[14px] mt-1 font-medium">
+              <p className="text-center text-white/90 text-[14px] mt-1 font-[650]">
                 Already have an account? <Link to="/login" className="text-[#0ea5e9] hover:text-[#38bdf8] transition-colors ml-1">Login</Link>
               </p>
             </form>
