@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import logoImg from "../assets/mr.webp";
 import titleImg from "../assets/titles.svg";
 import { Button } from "./ui/Button";
@@ -16,6 +16,9 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
 
+  const location = useLocation();
+  const navigate = useNavigate();
+
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener("scroll", handleScroll);
@@ -24,7 +27,11 @@ export default function Navbar() {
 
   const scrollTo = (e, id) => {
     e.preventDefault();
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    if (location.pathname !== "/") {
+      navigate(`/#${id}`);
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   return (
@@ -108,14 +115,13 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* ── Right: REGISTER button ── */}
+        {/* ── Right: SIGN UP button ── */}
         <div className="hidden lg:flex flex-1 min-w-0 justify-end">
-          <Button
-            variant="register"
-            onClick={(e) => scrollTo(e, "register")}
-          >
-            Register
-          </Button>
+          <Link to="/signup">
+            <Button variant="register">
+              SIGN UP
+            </Button>
+          </Link>
         </div>
       </div>
     </nav>
