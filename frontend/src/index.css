@@ -642,12 +642,16 @@ button {
 
 /* Page fade-in on load */
 @keyframes pageFadeIn {
-  from {
+  0% {
     opacity: 0;
+    transform: translateY(15px) scale(0.97);
+    filter: blur(8px);
   }
 
-  to {
+  100% {
     opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
   }
 }
 
@@ -687,7 +691,7 @@ button {
 }
 
 .animate-page-in {
-  animation: pageFadeIn 0.8s ease-out forwards;
+  animation: pageFadeIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-flip-out {
@@ -847,6 +851,16 @@ button {
 
 .btn-register:hover::before {
   transform: scale(1);
+}
+
+.btn-register.register-full-width::before {
+  width: 1000px;
+  height: 450px;
+  left: -50px;
+  top: -150px;
+  transform-origin: 50px 195px;
+  /* exactly the bottom-left corner of the 45px high button */
+  transition: transform 800ms ease-in-out;
 }
 
 /* Label rides above the flood. */
@@ -1568,20 +1582,16 @@ button {
     gradually becoming dark red/black on the right
   */
   background:
-    radial-gradient(
-      circle at 12% 50%,
+    radial-gradient(circle at 12% 50%,
       rgba(145, 0, 0, 0.95) 0%,
       rgba(105, 0, 0, 0.82) 28%,
       rgba(65, 0, 0, 0.72) 52%,
-      transparent 78%
-    ),
-    linear-gradient(
-      90deg,
+      transparent 78%),
+    linear-gradient(90deg,
       #700000 0%,
       #450000 38%,
       #280000 68%,
-      #160000 100%
-    );
+      #160000 100%);
 
   padding: 3.5rem 0 1.5rem;
 
@@ -1671,10 +1681,7 @@ button {
   display: grid;
 
   grid-template-columns:
-    minmax(390px, 2.35fr)
-    minmax(130px, 0.8fr)
-    minmax(200px, 1fr)
-    minmax(300px, 1.35fr);
+    minmax(390px, 2.35fr) minmax(130px, 0.8fr) minmax(200px, 1fr) minmax(300px, 1.35fr);
 
   align-items: center;
 
@@ -1852,7 +1859,7 @@ button {
 
 
 /* Navigation links */
-.footer__section > a:not(.footer__social) {
+.footer__section>a:not(.footer__social) {
   display: block;
 
   width: fit-content;
@@ -1872,7 +1879,7 @@ button {
     transform 0.2s ease;
 }
 
-.footer__section > a:not(.footer__social):hover {
+.footer__section>a:not(.footer__social):hover {
   color: var(--color-text-primary);
 
   transform: translateX(2px);
@@ -1968,7 +1975,7 @@ button {
    remains above the mandala.
 */
 
-.footer__timer-wrapper > * {
+.footer__timer-wrapper>* {
   position: relative;
 
   z-index: 20;
@@ -2090,9 +2097,7 @@ button {
 
   .footer__content {
     grid-template-columns:
-      minmax(330px, 2fr)
-      minmax(120px, 0.8fr)
-      minmax(180px, 1fr);
+      minmax(330px, 2fr) minmax(120px, 0.8fr) minmax(180px, 1fr);
 
     gap: 2.5rem;
   }
@@ -2121,9 +2126,7 @@ button {
 
   .footer__content {
     grid-template-columns:
-      1.8fr
-      1fr
-      1fr;
+      1.8fr 1fr 1fr;
 
     gap: 2rem;
   }
@@ -2319,7 +2322,7 @@ button {
   .footer__social,
   .footer__social-icon,
   .footer__info a,
-  .footer__section > a:not(.footer__social) {
+  .footer__section>a:not(.footer__social) {
     transition: none;
   }
 }
