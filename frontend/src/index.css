@@ -642,12 +642,16 @@ button {
 
 /* Page fade-in on load */
 @keyframes pageFadeIn {
-  from {
+  0% {
     opacity: 0;
+    transform: translateY(15px) scale(0.97);
+    filter: blur(8px);
   }
 
-  to {
+  100% {
     opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
   }
 }
 
@@ -687,7 +691,7 @@ button {
 }
 
 .animate-page-in {
-  animation: pageFadeIn 0.8s ease-out forwards;
+  animation: pageFadeIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-flip-out {
