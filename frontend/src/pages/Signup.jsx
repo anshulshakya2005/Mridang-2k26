@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button';
 export default function Signup() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [step, setStep] = useState(1);
 
   return (
     <div className="relative min-h-screen w-full flex flex-col pt-24 pb-12 animate-page-in font-sans">
@@ -16,13 +17,15 @@ export default function Signup() {
       <div className="flex-1 flex items-center justify-center px-4 w-full h-full relative z-10 mt-6 lg:mt-8">
 
         {/* Glassmorphism Card */}
-        <div className="w-full max-w-[650px] bg-[#1a0a10]/80 backdrop-blur-2xl border-[2px] border-white/80 rounded-[20px] py-8 md:py-10 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+        {/* Glassmorphism Card */}
+        <div className={`w-full ${step === 1 ? 'max-w-[650px]' : 'max-w-[420px]'} bg-[#1a0a10]/80 backdrop-blur-2xl border-[2px] border-white/80 rounded-[20px] py-8 md:py-10 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300`}>
+          {step === 1 ? (
           <div className="px-[20px]">
             <h2 className="text-white text-center text-3xl md:text-4xl font-semibold tracking-wide mb-6 font-sans" style={{ marginTop: '20px' }}>
               SIGN UP
             </h2>
 
-            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }}>
+            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={(e) => { e.preventDefault(); setStep(2); }}>
               {/* Row 1: Full Name & Roll No */}
               <div className="flex flex-col md:flex-row gap-5 md:gap-[24px]">
                 <div className="flex flex-col gap-1.5 md:w-[348px] shrink-0">
@@ -30,7 +33,7 @@ export default function Signup() {
                   <input
                     type="text"
                     placeholder="Neil Nitin Mukesh"
-                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5 flex-1 min-w-0">
@@ -38,7 +41,7 @@ export default function Signup() {
                   <input
                     type="text"
                     placeholder="214BTEC2026"
-                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
               </div>
@@ -49,7 +52,7 @@ export default function Signup() {
                 <input
                   type="text"
                   placeholder="Indian Institute of Information Technology, Una"
-                  className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
+                  className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                 />
               </div>
 
@@ -60,7 +63,7 @@ export default function Signup() {
                   <input
                     type="email"
                     placeholder="example@gmail.com"
-                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5 flex-1 min-w-0">
@@ -68,7 +71,7 @@ export default function Signup() {
                   <input
                     type="tel"
                     placeholder="0000000000"
-                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
               </div>
@@ -80,7 +83,7 @@ export default function Signup() {
                   <input
                     type={showPassword ? "text" : "password"}
                     placeholder="***********"
-                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
                   />
                   <button
                     type="button"
@@ -99,7 +102,7 @@ export default function Signup() {
                   <input
                     type={showConfirmPassword ? "text" : "password"}
                     placeholder="***********"
-                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
                   />
                   <button
                     type="button"
@@ -128,6 +131,39 @@ export default function Signup() {
               </p>
             </form>
           </div>
+          ) : (
+          <div className="px-[20px]">
+            <h2 className="text-white text-center text-3xl md:text-4xl font-semibold tracking-wide mb-6 font-sans" style={{ marginTop: '20px' }}>
+              Verification
+            </h2>
+
+            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={(e) => e.preventDefault()}>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-white/90 text-[15px] font-[650]">OTP</label>
+                <input
+                  type="text"
+                  maxLength="4"
+                  placeholder="0 0 0 0"
+                  className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[16px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors text-center tracking-[0.5em]"
+                />
+              </div>
+
+              <div className="flex justify-center mt-2">
+                <Button
+                  variant="register"
+                  type="submit"
+                  className="!w-full !h-[45px] text-lg rounded-[6px] register-full-width"
+                >
+                  Verify
+                </Button>
+              </div>
+
+              <p className="text-center text-white/70 text-[14px] mt-2 font-[650] tracking-wider cursor-pointer hover:text-white transition-colors">
+                RESEND CODE
+              </p>
+            </form>
+          </div>
+          )}
         </div>
       </div>
     </div>
