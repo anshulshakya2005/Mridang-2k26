@@ -5,7 +5,7 @@ import titleImg from "../assets/titles.svg";
 import { Button } from "./ui/Button";
 
 const NAV_LINKS = [
-  { label: "Schedule", target: "schedule" },
+ { label: "Schedule", target: "schedule", isRoute: true },
   { label: "Events", target: "events", isRoute: true },
   { label: "Sponsors", target: "sponsors" },
   { label: "Merch", target: "merch" },
