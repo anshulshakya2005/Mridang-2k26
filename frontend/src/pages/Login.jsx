@@ -9,11 +9,11 @@ export default function Login() {
   const [step, setStep] = useState(1);
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col pt-24 pb-12 animate-page-in font-sans">
+    <div className="relative min-h-screen w-full flex flex-col pt-24 pb-12 font-sans">
       <Navbar />
 
       {/* Container for the form */}
-      <div className="flex-1 flex items-center justify-center px-4 w-full h-full relative z-10 mt-6 lg:mt-8">
+      <div className="flex-1 flex items-center justify-center px-4 w-full h-full relative z-10 mt-6 lg:mt-8 animate-page-in">
         {/* Glassmorphism Card */}
         <div className={`w-full ${step === 1 ? 'max-w-[450px]' : 'max-w-[420px]'} bg-[#1a0a10]/80 backdrop-blur-2xl border-[2px] border-white/80 rounded-[20px] py-8 md:py-10 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300`}>
           {step === 1 ? (
