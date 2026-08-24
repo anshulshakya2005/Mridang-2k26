@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { EyeOff, Eye } from 'lucide-react';
+import { EyeOff, Eye, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { Button } from '../components/ui/Button';
@@ -66,9 +66,18 @@ export default function Login() {
           </div>
           ) : (
           <div className="px-[20px]">
-            <h2 className="text-white text-center text-3xl md:text-4xl font-semibold tracking-wide mb-6 font-sans" style={{ marginTop: '20px' }}>
-              Verification
-            </h2>
+            <div className="relative flex items-center justify-center mb-6" style={{ marginTop: '20px' }}>
+              <button 
+                type="button"
+                onClick={() => setStep(1)}
+                className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-xl text-white/70 hover:text-white transition-all shadow-[0_4px_12px_rgba(0,0,0,0.1)]"
+              >
+                <ArrowLeft size={20} strokeWidth={2.5} />
+              </button>
+              <h2 className="text-white text-3xl md:text-4xl font-semibold tracking-wide font-sans m-0">
+                Verification
+              </h2>
+            </div>
 
             <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={(e) => e.preventDefault()}>
               <div className="flex flex-col gap-1.5">
