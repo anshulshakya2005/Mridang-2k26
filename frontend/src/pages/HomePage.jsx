@@ -6,10 +6,10 @@ import MandalaDecor from "../components/MandalaDecor";
 
 export default function HomePage() {
   return (
-    <div className="app relative animate-page-in">
+    <div className="app relative">
       <Navbar />
 
-      <main>
+      <main className="animate-page-in">
         <HeroSection />
 
         {/* ---- Mandala decorations between sections (scrubbed rotation) ---- */}

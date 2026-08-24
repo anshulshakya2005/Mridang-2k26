@@ -10,20 +10,28 @@ export default function Signup() {
   const [step, setStep] = useState(1);
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col pt-24 pb-12 animate-page-in font-sans">
+    <div className="relative min-h-screen w-full flex flex-col pt-48 pb-12 font-sans">
       <Navbar />
 
       {/* Container for the form */}
-      <div className="flex-1 flex items-center justify-center px-4 w-full h-full relative z-10 mt-6 lg:mt-8">
+      <div className="flex-1 flex items-center justify-center px-4 w-full h-full relative z-10 mt-16 lg:mt-24 animate-page-in">
 
         {/* Glassmorphism Card */}
         {/* Glassmorphism Card */}
         <div className={`w-full ${step === 1 ? 'max-w-[650px]' : 'max-w-[420px]'} bg-[#1a0a10]/80 backdrop-blur-2xl border-[2px] border-white/80 rounded-[20px] py-8 md:py-10 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300`}>
           {step === 1 ? (
           <div className="px-[20px]">
-            <h2 className="text-white text-center text-3xl md:text-4xl font-semibold tracking-wide mb-6 font-sans" style={{ marginTop: '20px' }}>
-              SIGN UP
-            </h2>
+            <div className="relative flex items-center justify-center mb-6" style={{ marginTop: '20px' }}>
+              <Link 
+                to="/"
+                className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-xl text-white/70 hover:text-white transition-all shadow-[0_4px_12px_rgba(0,0,0,0.1)]"
+              >
+                <ArrowLeft size={20} strokeWidth={2.5} />
+              </Link>
+              <h2 className="text-white text-3xl md:text-4xl font-semibold tracking-wide font-sans m-0">
+                SIGN UP
+              </h2>
+            </div>
 
             <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={(e) => { e.preventDefault(); setStep(2); }}>
               {/* Row 1: Full Name & Roll No */}
