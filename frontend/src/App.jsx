@@ -3,7 +3,6 @@ import { Routes, Route } from "react-router-dom";
 import HomePage from "./pages/HomePage";
 import Events from "./components/Events";
 import Schedule from "./components/Schedule";
-
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
 
