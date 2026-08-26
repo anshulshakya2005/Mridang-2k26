@@ -356,21 +356,7 @@ const openRegistrationForm = () => {
       },
 
 
-      /* STEP 2 — Stretch horizontally */
-      {
-        left: "10px",
-        top: `${top}px`,
-
-        width: `${modalWidth - 20}px`,
-        height: `${height}px`,
-
-        borderRadius: "5px",
-
-        offset: 0.32,
-      },
-
-
-      /* STEP 3 — Expand vertically into form */
+      /* STEP 2 — Expand diagonally towards left-bottom */
       {
         left: "0px",
         top: "0px",
@@ -411,21 +397,6 @@ const openRegistrationForm = () => {
           "translate(-50%, -50%) scaleX(1)",
 
         offset: 0,
-      },
-
-
-      /* Stretch along with button */
-      {
-        left: `${modalWidth / 2}px`,
-        top: `${startCenterY}px`,
-
-        fontSize: "14px",
-        letterSpacing: "7px",
-
-        transform:
-          "translate(-50%, -50%) scaleX(1.35)",
-
-        offset: 0.32,
       },
 
 
@@ -845,7 +816,7 @@ const closeModal = () => {
         </button>
 
         <h2 ref={registrationTitleRef}>
-          ENROLLMENT
+          REGISTER
         </h2>
 
       </div>
