@@ -371,35 +371,56 @@ button {
 
 /* ─────────────────────────────────────────
    Carousel Arrow Buttons
-   Semi-transparent circles with hover glow
-   for the Star Night photo carousel.
    ───────────────────────────────────────── */
+
 .carousel-arrow {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: rgba(255, 255, 255, 0.7);
+
+  width: 40px;
+  height: 36px;
+
+  background: transparent;
+  border: none;
+  border-radius: 0;
+
+  color: #ffffff;
   cursor: pointer;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+
+  filter: none;
+  transition: transform 300ms ease-out;
 }
 
-.carousel-arrow:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff;
-  transform: translateY(-50%) scale(1.1);
-  box-shadow: 0 0 16px rgba(255, 255, 255, 0.1);
+.carousel-arrow svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+  filter: none;
+}
+
+/* RIGHT ARROW */
+.carousel-arrow-next {
+  transform: translateY(-50%) scaleX(1);
+  transform-origin: left center;
+}
+
+.carousel-arrow-next:hover {
+  transform: translateY(-50%) scaleX(1.6);
+}
+
+/* LEFT ARROW */
+.carousel-arrow-prev {
+  transform: translateY(-50%) scaleX(1);
+  transform-origin: right center;
+}
+
+.carousel-arrow-prev:hover {
+  transform: translateY(-50%) scaleX(1.6);
 }
 
 .carousel-arrow:active {
-  transform: translateY(-50%) scale(0.95);
+  transform: translateY(-50%) scaleX(1.15);
 }
 
 /* ─────────────────────────────────────────
