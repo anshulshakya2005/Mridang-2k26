@@ -1,25 +1,41 @@
 import { Router } from "express";
 
 import {
-    loginWithGoogle,
-} from "../controllers/GoogleAuth.controller.js";
+    initiateSignup,
+    resendSignupOtp,
+    verifySignupOtp,
+} from "../controllers/signup.controller.js";
 
 import {
-    getMe,
+    login,
     refreshSession,
     logout,
-} from "../controllers/session.controller.js";
+    getMe,
+} from "../controllers/auth.controller.js";
 
-import {
-    protect,
-} from "../middlewares/auth.middleware.js";
+import { protect } from "../middlewares/auth.middleware.js";
 
 const router =
     Router();
 
 router.post(
-    "/google",
-    loginWithGoogle
+    "/signup/initiate",
+    initiateSignup
+);
+
+router.post(
+    "/signup/resend-otp",
+    resendSignupOtp
+);
+
+router.post(
+    "/signup/verify",
+    verifySignupOtp
+);
+
+router.post(
+    "/login",
+    login
 );
 
 router.post(
@@ -29,6 +45,7 @@ router.post(
 
 router.post(
     "/logout",
+    protect,
     logout
 );
 

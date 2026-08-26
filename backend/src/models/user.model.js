@@ -10,6 +10,12 @@ const userSchema = new Schema(
             trim: true,
         },
 
+        rollNo: {
+            type: String,
+            required: true,
+            trim: true,
+        },
+
         email: {
             type: String,
             required: true,
@@ -23,23 +29,21 @@ const userSchema = new Schema(
             ],
         },
 
-        // Optional because Google-only accounts
-        // do not have a local password.
         passwordHash: {
             type: String,
-            default: null,
+            required: true,
             select: false,
         },
 
         phone: {
             type: String,
-            default: null,
+            required: true,
             trim: true,
         },
 
         college: {
             type: String,
-            default: null,
+            required: true,
             trim: true,
         },
 
@@ -70,20 +74,29 @@ const userSchema = new Schema(
     }
 );
 
-userSchema.pre("save", async function (next) {
+// A bcrypt hash always starts with one of these version
+// prefixes. If passwordHash already looks hashed (e.g. it
+// was hashed once already while staged in PendingSignup),
+// skip re-hashing it - otherwise the stored hash would no
+// longer match the user's real password on login.
+const BCRYPT_HASH_PATTERN = /^\$2[aby]\$\d{2}\$/;
+
+userSchema.pre("save", async function () {
     if (
         !this.isModified("passwordHash") ||
         !this.passwordHash
     ) {
-        return next();
+        return;
+    }
+
+    if (BCRYPT_HASH_PATTERN.test(this.passwordHash)) {
+        return;
     }
 
     this.passwordHash = await bcrypt.hash(
         this.passwordHash,
         12
     );
-
-    next();
 });
 
 userSchema.methods.isPasswordCorrect =
@@ -142,6 +155,17 @@ userSchema.methods.generateRefreshToken =
             }
         );
     };
+
+// Same roll number can exist across different colleges, but
+// not twice within the same college. Case-insensitive so
+// "IIIT Una" and "iiit una" collide, same for the roll no.
+userSchema.index(
+    { college: 1, rollNo: 1 },
+    {
+        unique: true,
+        collation: { locale: "en", strength: 2 },
+    }
+);
 
 export const User =
     mongoose.model("User", userSchema);
