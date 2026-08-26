@@ -251,7 +251,7 @@ export default function HeroSection() {
           animate={{
             left: isMerchVertical ? "75%" : (isMerch ? "50%" : (isAbout ? "10%" : "50%")),
             x: isMerchVertical ? "0%" : (isMerch ? "-50%" : (isAbout ? "0%" : "-50%")),
-            bottom: isMerchVertical ? "3vh" : "2vh"
+            bottom: isMerchVertical ? "3vh" : (isAbout ? "2.5vh" : "-6vh")
           }}
           transition={transitionConfig}
         >
@@ -263,7 +263,7 @@ export default function HeroSection() {
                 height: isAbout ? "15.6vh" : "22.5vh",
                 scale: isAbout ? 0.9 : 1
               }}
-              style={{ width: "33vh", padding: "1.8vh", transformOrigin: "bottom right" }}
+              style={{ width: "33vh", padding: "1.8vh", transformOrigin: "bottom center" }}
               transition={transitionConfig}
             >
 
@@ -287,7 +287,14 @@ export default function HeroSection() {
                 </span>
               </motion.div>
 
-              <div className="flex items-center justify-center w-full h-[10.8vh] border border-white/20 rounded-[1.53vh] bg-black/30 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)] select-none shrink-0">
+              <motion.div
+                className="flex items-center justify-center w-full h-[10.8vh] border border-white/20 rounded-[1.53vh] bg-black/30 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)] select-none shrink-0"
+                initial={false}
+                animate={{
+                  y: isAbout ? "0vh" : "-4.5vh"
+                }}
+                transition={transitionConfig}
+              >
                 <div className="flex items-baseline justify-center gap-x-[0.4vh]">
                   {COUNTDOWN_UNITS.map((unit, i) => (
                     <React.Fragment key={unit.label}>
@@ -301,14 +308,14 @@ export default function HeroSection() {
                     </React.Fragment>
                   ))}
                 </div>
-              </div>
+              </motion.div>
 
               {/* Scroll CTA inside clock box (Hides when in Merch state) */}
               <motion.div
                 initial={false}
                 animate={{ opacity: (isAbout || isMerch) ? 0 : 1 }}
                 transition={fastTransition}
-                className="w-full h-[6.5vh] shrink-0 flex items-center justify-center absolute bottom-0"
+                className="w-full h-[6.5vh] shrink-0 flex items-center justify-center absolute bottom-[5vh]"
               >
                 <span className="font-dorsa text-[3.5vh] tracking-[0.25em] text-white/70 uppercase">
                   Scroll to Explore
