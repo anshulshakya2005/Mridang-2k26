@@ -69,13 +69,70 @@
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
 
-  /* normal subtle outline */
-  border: 1px solid rgba(0, 0, 0, 0.32);
+  /* Transparent border for pseudo-element */
+  border: 1px solid transparent;
   border-radius: 25px;
 
   box-shadow: 0 5px 12px rgba(0, 0, 0, 0.18);
 
   box-sizing: border-box;
+
+  /* For pseudo-element border */
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* =========================================
+   SAME BORDER STYLE AS EVENT CARDS
+========================================= */
+
+.events-search::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  border-radius: inherit;
+
+  padding: 1px;
+
+  /*
+    Pale white border everywhere
+
+    Top-right corner  = pale black
+    Bottom-left corner = pale black
+  */
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(0, 0, 0, 0.28) 0 22px,
+      transparent 23px
+    ),
+
+    radial-gradient(
+      circle at bottom left,
+      rgba(0, 0, 0, 0.28) 0 22px,
+      transparent 23px
+    ),
+
+    rgba(255, 255, 255, 0.28);
+
+  /* Keep only 1px border ring */
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+  -webkit-mask-composite: xor;
+
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+  mask-composite: exclude;
+
+  pointer-events: none;
+
+  z-index: 5;
 }
  
 
@@ -89,10 +146,20 @@
 
   color: white;
   font-size: 14px;
+
+  position: relative;
+  z-index: 10;
 }
 
 .events-search input::placeholder {
   color: rgba(255, 255, 255, 0.65);
+}
+
+.events-search > span {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
 }
 
 /* ================= GRID ================= */
