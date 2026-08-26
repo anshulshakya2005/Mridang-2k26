@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import logoImg from "../assets/mr.webp";
 import titleImg from "../assets/titles.svg";
 import { Button } from "./ui/Button";
+import AuthModal from "./AuthModal";
 
 const NAV_LINKS = [
  { label: "Schedule", target: "schedule", isRoute: true },
@@ -15,6 +16,8 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState('signup');
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -34,11 +37,29 @@ export default function Navbar() {
     }
   };
 
+  const isActiveLink = (link) => {
+    if (link.isRoute) {
+      return location.pathname === `/${link.target}`;
+    }
+    return false;
+  };
+
+  const openAuthModal = (mode) => {
+    setAuthMode(mode);
+    setIsAuthModalOpen(true);
+  };
+
   return (
-    <nav
-      className="fixed left-0 right-0 z-[100] flex justify-center px-4"
-      style={{ top: "15px" }}
-    >
+    <>
+      <AuthModal 
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        initialMode={authMode}
+      />
+      <nav
+        className="fixed left-0 right-0 z-[100] flex justify-center px-4"
+        style={{ top: "15px" }}
+      >
       {/* Outer rectangle — Figma: 1301 x 72, top 15, opacity 1, sticky, centered.
           The spec's left:70 is the centering margin, not a hard offset:
           70 + 1301 + 70 = 1441, i.e. a 1440-wide frame. So it is centred rather
@@ -98,7 +119,7 @@ export default function Navbar() {
               <Link
                 key={link.target}
                 to={`/${link.target}`}
-                className="nav-menu-link"
+                className={`nav-menu-link ${isActiveLink(link) ? "nav-menu-link-active" : ""}`}
               >
                 {link.label}
               </Link>
@@ -117,13 +138,14 @@ export default function Navbar() {
 
         {/* ── Right: SIGN UP button ── */}
         <div className="hidden lg:flex flex-1 min-w-0 justify-end">
-          <Link to="/signup">
+          <button onClick={() => openAuthModal('signup')}>
             <Button variant="register">
               SIGN UP
             </Button>
-          </Link>
+          </button>
         </div>
       </div>
     </nav>
+    </>
   );
 }
