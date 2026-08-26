@@ -735,8 +735,20 @@
   font-weight: 300;
 
   cursor: pointer;
+
+  transform: scaleX(1);
+  transform-origin: right center;
+
+  transition: transform 300ms ease-out;
 }
 
+.event-modal-back:hover {
+  transform: scaleX(1.6);
+}
+
+.event-modal-back:active {
+  transform: scaleX(1.15);
+}
 
 /* =========================================
    TITLE
@@ -1304,7 +1316,7 @@
   left: 0;
   top: 50%;
 
-  transform: translateY(-50%);
+  transform: translateY(-50%) scaleX(1);
 
   width: 35px;
   height: 35px;
@@ -1322,6 +1334,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
+
+  transform-origin: right center;
+
+  transition: transform 300ms ease-out;
+}
+
+.registration-back:hover {
+  transform: translateY(-50%) scaleX(1.6);
+}
+
+.registration-back:active {
+  transform: translateY(-50%) scaleX(1.15);
 }
 
 
