@@ -34,6 +34,13 @@ export default function Navbar() {
     }
   };
 
+  const isActiveLink = (link) => {
+    if (link.isRoute) {
+      return location.pathname === `/${link.target}`;
+    }
+    return false;
+  };
+
   return (
     <nav
       className="fixed left-0 right-0 z-[100] flex justify-center px-4"
@@ -98,7 +105,7 @@ export default function Navbar() {
               <Link
                 key={link.target}
                 to={`/${link.target}`}
-                className="nav-menu-link"
+                className={`nav-menu-link ${isActiveLink(link) ? "nav-menu-link-active" : ""}`}
               >
                 {link.label}
               </Link>

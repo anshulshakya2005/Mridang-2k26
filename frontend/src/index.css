@@ -1024,6 +1024,11 @@ button {
   transform: scale(0.95);
 }
 
+.nav-menu-link-active {
+  color: #FFD700 !important;
+  font-weight: 600;
+}
+
 /* ── Contact variant ───────────────────── */
 .btn-contact {
   background-color: transparent;
