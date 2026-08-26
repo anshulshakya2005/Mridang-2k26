@@ -519,6 +519,7 @@
   align-items: flex-start;
 
   padding-top: 125px;
+  padding-bottom: 0;
 
   background: rgba(20, 0, 0, 0.20);
 
@@ -549,8 +550,7 @@
   width: 82vw;
   max-width: 1380px;
 
-  height: 620px;
-  max-height: calc(100vh - 125px);
+  height: calc(100vh - 125px);
 
   overflow: hidden;
 
@@ -821,7 +821,7 @@
 
   grid-template-columns: 39% 61%;
 
-  padding: 20px 27px 20px 28px;
+  padding: 20px 27px 0 28px;
 
   box-sizing: border-box;
 
