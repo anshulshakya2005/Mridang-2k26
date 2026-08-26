@@ -6,14 +6,14 @@ import MandalaDecor from "../components/MandalaDecor";
 
 export default function HomePage() {
   return (
-    <div className="app relative animate-page-in">
+    <div className="app relative">
       <Navbar />
 
-      <main>
+      <main className="animate-page-in">
         <HeroSection />
 
         {/* ---- Mandala decorations between sections (scrubbed rotation) ---- */}
-        <div style={{ position: "relative" }}>
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
           {/* Left mandala near About section */}
           <MandalaDecor
             size="clamp(200px, 28vw, 420px)"
@@ -55,8 +55,6 @@ export default function HomePage() {
           />
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }
