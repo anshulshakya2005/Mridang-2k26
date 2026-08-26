@@ -6,6 +6,8 @@ import starNightImage from "../assets/events/event1.png";
 import  EVENT from "../assets/events/EVENTS.png";
 import mridang from "../assets/events/Group 3.png";
 import "./Events.css";
+import { MdOutlineSearch } from "react-icons/md";
+import { Button } from "../components/ui/Button";
 const events = [
   {
     title: "STAR-NIGHT",
@@ -99,8 +101,15 @@ const registerButtonRef = useRef(null);
 const registrationScreenRef = useRef(null);
 
 const registrationMorphRef = useRef(null);
+
+/* NEW */
+const registrationMorphLabelRef = useRef(null);
+const registrationTitleRef = useRef(null);
+
 const registrationAnimationRef = useRef(null);
 
+/* NEW */
+const registrationLabelAnimationRef = useRef(null);
 
 
 const handleFormChange = (e) => {
@@ -216,19 +225,51 @@ const getRegisterGeometry = () => {
     modalHeight: modal.clientHeight,
   };
 };
+const getRegistrationTitleGeometry = () => {
+  const modal = modalRef.current;
+  const title = registrationTitleRef.current;
 
+  if (!modal || !title) return null;
+
+  const modalRect = modal.getBoundingClientRect();
+  const titleRect = title.getBoundingClientRect();
+
+  return {
+    left:
+      titleRect.left -
+      modalRect.left -
+      modal.clientLeft +
+      titleRect.width / 2,
+
+    top:
+      titleRect.top -
+      modalRect.top -
+      modal.clientTop +
+      titleRect.height / 2,
+  };
+};
 
 const cancelRegistrationAnimation = () => {
-  const oldAnimation = registrationAnimationRef.current;
+  const morphAnimation = registrationAnimationRef.current;
+  const labelAnimation = registrationLabelAnimationRef.current;
 
-  if (!oldAnimation) return;
+  if (morphAnimation) {
+    morphAnimation.onfinish = null;
+    morphAnimation.oncancel = null;
 
-  oldAnimation.onfinish = null;
-  oldAnimation.oncancel = null;
+    morphAnimation.cancel();
 
-  oldAnimation.cancel();
+    registrationAnimationRef.current = null;
+  }
 
-  registrationAnimationRef.current = null;
+  if (labelAnimation) {
+    labelAnimation.onfinish = null;
+    labelAnimation.oncancel = null;
+
+    labelAnimation.cancel();
+
+    registrationLabelAnimationRef.current = null;
+  }
 };
 
 
@@ -236,9 +277,12 @@ const openRegistrationForm = () => {
   if (isAnimating || isRegistering) return;
 
   const morph = registrationMorphRef.current;
-  const geometry = getRegisterGeometry();
+  const label = registrationMorphLabelRef.current;
 
-  if (!morph || !geometry) return;
+  const geometry = getRegisterGeometry();
+  const titleGeometry = getRegistrationTitleGeometry();
+
+  if (!morph || !label || !geometry || !titleGeometry) return;
 
   setIsAnimating(true);
 
@@ -253,11 +297,14 @@ const openRegistrationForm = () => {
     modalHeight,
   } = geometry;
 
+  const startCenterX = left + width / 2;
+  const startCenterY = top + height / 2;
 
-  /*
-    START:
-    exact REGISTER button rectangle
-  */
+
+  /* =========================================
+     START FROM ORIGINAL REGISTER BUTTON
+  ========================================= */
+
   morph.style.visibility = "visible";
 
   morph.style.left = `${left}px`;
@@ -269,57 +316,169 @@ const openRegistrationForm = () => {
   morph.style.borderRadius = "5px";
 
 
-  /*
-    Force browser to paint the small rectangle first.
-  */
+  /* =========================================
+     REGISTER TEXT STARTING POSITION
+  ========================================= */
+
+  label.style.visibility = "visible";
+
+  label.style.left = `${startCenterX}px`;
+  label.style.top = `${startCenterY}px`;
+
+  label.style.fontSize = "11px";
+  label.style.letterSpacing = "0px";
+
+  label.style.transform =
+    "translate(-50%, -50%) scaleX(1)";
+
+
+  /* Force browser to paint starting state */
   void morph.offsetWidth;
 
 
-  const animation = morph.animate(
+  /* =========================================
+     BUTTON / PANEL ANIMATION
+  ========================================= */
+
+  const morphAnimation = morph.animate(
     [
+      /* STEP 1 — Original REGISTER button */
       {
         left: `${left}px`,
         top: `${top}px`,
+
         width: `${width}px`,
         height: `${height}px`,
+
         borderRadius: "5px",
+
+        offset: 0,
       },
 
+
+      /* STEP 2 — Stretch horizontally */
+      {
+        left: "10px",
+        top: `${top}px`,
+
+        width: `${modalWidth - 20}px`,
+        height: `${height}px`,
+
+        borderRadius: "5px",
+
+        offset: 0.32,
+      },
+
+
+      /* STEP 3 — Expand vertically into form */
       {
         left: "0px",
         top: "0px",
+
         width: `${modalWidth}px`,
         height: `${modalHeight}px`,
+
         borderRadius: "24px 24px 0px 0px",
+
+        offset: 1,
       },
     ],
     {
-      duration: 720,
+      duration: 950,
+
       easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+
       fill: "forwards",
     }
   );
 
 
-  registrationAnimationRef.current = animation;
+  /* =========================================
+     REGISTER TEXT ANIMATION
+  ========================================= */
+
+  const labelAnimation = label.animate(
+    [
+      /* Original REGISTER */
+      {
+        left: `${startCenterX}px`,
+        top: `${startCenterY}px`,
+
+        fontSize: "11px",
+        letterSpacing: "0px",
+
+        transform:
+          "translate(-50%, -50%) scaleX(1)",
+
+        offset: 0,
+      },
 
 
-  animation.onfinish = () => {
+      /* Stretch along with button */
+      {
+        left: `${modalWidth / 2}px`,
+        top: `${startCenterY}px`,
+
+        fontSize: "14px",
+        letterSpacing: "7px",
+
+        transform:
+          "translate(-50%, -50%) scaleX(1.35)",
+
+        offset: 0.32,
+      },
+
+
+      /* Move into final REGISTER heading */
+      {
+        left: `${titleGeometry.left}px`,
+        top: `${titleGeometry.top}px`,
+
+        fontSize: "31px",
+        letterSpacing: "1px",
+
+        transform:
+          "translate(-50%, -50%) scaleX(1)",
+
+        offset: 1,
+      },
+    ],
+    {
+      duration: 950,
+
+      easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+
+      fill: "forwards",
+    }
+  );
+
+
+  registrationAnimationRef.current = morphAnimation;
+  registrationLabelAnimationRef.current = labelAnimation;
+
+
+  morphAnimation.onfinish = () => {
 
     /*
-      Show actual form BEFORE removing
-      expanding rectangle.
+      Animated REGISTER has now reached
+      the actual form REGISTER position.
     */
+
     flushSync(() => {
       setIsRegistering(true);
     });
 
 
+    /* Swap animation with actual form */
     morph.style.visibility = "hidden";
+    label.style.visibility = "hidden";
 
-    animation.cancel();
+
+    morphAnimation.cancel();
+    labelAnimation.cancel();
 
     registrationAnimationRef.current = null;
+    registrationLabelAnimationRef.current = null;
 
     setIsAnimating(false);
   };
@@ -472,7 +631,7 @@ const closeModal = () => {
 </div>
 
       <div className="events-search">
-        <span>⌕</span>
+        <span><MdOutlineSearch /></span>
 
         <input
           type="text"
@@ -520,12 +679,13 @@ const closeModal = () => {
 
           </div>
 
-<button
-  className="event-register"
- onClick={() => openModal(event)}
+<Button
+  variant="register"
+  className="event-card-register"
+  onClick={() => openModal(event)}
 >
-  <span>REGISTER</span>
-</button>
+  REGISTER
+</Button>
         </div>
 
       ))}
@@ -657,6 +817,12 @@ const closeModal = () => {
   ref={registrationMorphRef}
   className="registration-morph"
 />
+<div
+  ref={registrationMorphLabelRef}
+  className="registration-morph-label"
+>
+  REGISTER
+</div>
     {/* =========================================
         REGISTRATION FORM VIEW
     ========================================= */}
@@ -678,13 +844,16 @@ const closeModal = () => {
           ←
         </button>
 
-        <h2>REGISTER</h2>
+        <h2 ref={registrationTitleRef}>
+          ENROLLMENT
+        </h2>
 
       </div>
 
 
       <form className="event-registration-form" onSubmit={handleSubmit}>
 
+        {/* ROW 1 */}
         <div className="registration-row registration-three-columns">
 
           <div className="registration-field">
@@ -693,7 +862,7 @@ const closeModal = () => {
             <input
               type="text"
               name="firstName"
-              placeholder="First Name"
+              placeholder="Eg Neil"
               value={formData.firstName}
               onChange={handleFormChange}
               required
@@ -702,12 +871,14 @@ const closeModal = () => {
 
 
           <div className="registration-field">
-            <label>Middle Name</label>
+            <label>
+              Middle Name <span className="optional-text">(optional)</span>
+            </label>
 
             <input
               type="text"
               name="middleName"
-              placeholder="Middle Name"
+              placeholder="Eg Nitin"
               value={formData.middleName}
               onChange={handleFormChange}
             />
@@ -720,7 +891,7 @@ const closeModal = () => {
             <input
               type="text"
               name="lastName"
-              placeholder="Last Name"
+              placeholder="Eg Mukesh"
               value={formData.lastName}
               onChange={handleFormChange}
               required
@@ -730,15 +901,16 @@ const closeModal = () => {
         </div>
 
 
+        {/* ROW 2 */}
         <div className="registration-row registration-two-columns">
 
           <div className="registration-field">
-            <label>Email</label>
+            <label>E-mail</label>
 
             <input
               type="email"
               name="email"
-              placeholder="Email"
+              placeholder="example@gmail.com"
               value={formData.email}
               onChange={handleFormChange}
               required
@@ -752,7 +924,7 @@ const closeModal = () => {
             <input
               type="tel"
               name="phone"
-              placeholder="Phone Number"
+              placeholder="Eg 7932263350"
               value={formData.phone}
               onChange={handleFormChange}
               required
@@ -762,15 +934,16 @@ const closeModal = () => {
         </div>
 
 
-        <div className="registration-row registration-two-columns">
+        {/* ROW 3 */}
+        <div className="registration-row registration-institution-row">
 
           <div className="registration-field">
-            <label>Institution</label>
+            <label>Intitution</label>
 
             <input
               type="text"
               name="institution"
-              placeholder="Institution"
+              placeholder="Eg Indian Institute of Information Technology, Una"
               value={formData.institution}
               onChange={handleFormChange}
               required
@@ -784,7 +957,7 @@ const closeModal = () => {
             <input
               type="text"
               name="rollNumber"
-              placeholder="Roll Number"
+              placeholder="Eg 123BTEC456"
               value={formData.rollNumber}
               onChange={handleFormChange}
               required
@@ -794,50 +967,70 @@ const closeModal = () => {
         </div>
 
 
-        <div className="registration-row registration-two-columns">
+        {/* NO. OF MEMBERS */}
+        <div className="registration-field registration-full-row">
+          <label>No. of Members</label>
 
-          <div className="registration-field">
-            <label>Number of Members</label>
-
-            <input
-              type="number"
-              name="numberOfMembers"
-              placeholder="Number of Members"
-              min="1"
-              value={formData.numberOfMembers}
-              onChange={handleFormChange}
-              required
-            />
-          </div>
-
-
-          <div className="registration-field">
-            <label>Performance Link</label>
-
-            <input
-              type="url"
-              name="performanceLink"
-              placeholder="Performance Link"
-              value={formData.performanceLink}
-              onChange={handleFormChange}
-            />
-          </div>
-
-        </div>
-
-
-        <div className="registration-field registration-message">
-          <label>Message / Description</label>
-
-          <textarea
-            name="message"
-            placeholder="Write something..."
-            value={formData.message}
+          <select
+            name="numberOfMembers"
+            value={formData.numberOfMembers}
             onChange={handleFormChange}
-          ></textarea>
+            required
+          >
+            <option value="" disabled>
+              Choose the total number of members in your band
+            </option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+          </select>
         </div>
 
 
+        {/* PERFORMANCE LINK */}
+        <div className="registration-field registration-full-row">
+          <label>
+            Your Best Performance (Google Drive Link with access to all)
+          </label>
+
+          <input
+            type="url"
+            name="performanceLink"
+            placeholder="https://drive.google.com/file/"
+            value={formData.performanceLink}
+            onChange={handleFormChange}
+          />
+        </div>
+
+
+        {/* MESSAGE */}
+        <div className="registration-field registration-message">
+          <label>
+            Use this space to say whatever you want. If nothing comes to mind, tell us a joke. :)
+          </label>
+
+          <div className="registration-textarea-wrapper">
+            <textarea
+              name="message"
+              placeholder="All yours"
+              value={formData.message}
+              onChange={handleFormChange}
+              maxLength={600}
+            ></textarea>
+
+            <span className="word-limit">max 100 words</span>
+          </div>
+        </div>
+
+
+        {/* BUTTONS */}
         <div className="registration-actions">
 
           <button
@@ -848,7 +1041,7 @@ const closeModal = () => {
               backToEventDetails();
             }}
           >
-            DISCARD
+            Discard
           </button>
 
 

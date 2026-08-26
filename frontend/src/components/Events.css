@@ -110,37 +110,86 @@
 
 /* ================= CARD ================= */
 
+/* ================= CARD ================= */
+
 .event-card {
   position: relative;
 
   width: 100%;
   min-width: 0;
+
   padding: 20px 18px 22px;
 
+  /* Keep your existing event-card background */
+  background: rgba(67, 35, 35, 0.78);
+
+  /* Actual border is drawn using ::before */
   border: 1px solid transparent;
+
   border-radius: 17px;
 
-  background:
-    linear-gradient(
-      rgba(67, 35, 35, 0.78),
-      rgba(67, 35, 35, 0.78)
-    ) padding-box,
+  box-sizing: border-box;
 
-    linear-gradient(
-      135deg,
-      rgba(255,255,255,0.9) 0%,
-      rgba(255,255,255,0.3) 5%,
-      rgba(0,0,0,0.55) 16%,
-      rgba(0,0,0,0.55) 84%,
-      rgba(255,255,255,0.3) 95%,
-      rgba(255,255,255,0.9) 100%
-    ) border-box;
+  /* Same setup as Schedule cards */
+  overflow: hidden;
+  isolation: isolate;
 
   box-shadow:
-    0 8px 18px rgba(0,0,0,0.30),
-    0 2px 5px rgba(0,0,0,0.20);
+    0 3px 8px rgba(0, 0, 0, 0.12);
+}
 
-  box-sizing: border-box;
+
+/* =========================================
+   SAME BORDER STYLE AS SCHEDULE CARD
+========================================= */
+
+.event-card::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  border-radius: inherit;
+
+  padding: 1px;
+
+  /*
+    Pale white border everywhere
+
+    Top-right corner  = pale black
+    Bottom-left corner = pale black
+  */
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(0, 0, 0, 0.28) 0 22px,
+      transparent 23px
+    ),
+
+    radial-gradient(
+      circle at bottom left,
+      rgba(0, 0, 0, 0.28) 0 22px,
+      transparent 23px
+    ),
+
+    rgba(255, 255, 255, 0.28);
+
+  /* Keep only 1px border ring */
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+  -webkit-mask-composite: xor;
+
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+  mask-composite: exclude;
+
+  pointer-events: none;
+
+  z-index: 5;
 }
  
  
@@ -217,62 +266,87 @@
 .event-fee {
   transform: translateX(-8px);
 }
-/* ================= BUTTON ================= */
-/* ================= BUTTON ================= */
+/* =========================================
+   EVENT CARD REGISTER BUTTON
+   Uses same Button variant as Navbar
+========================================= */
 
-.event-register {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
+.event-card-register {
+  position: relative !important;
 
-  width: 100%;
+  width: 100% !important;
+  max-width: none !important;
   height: 38px;
+
   margin-top: 14px;
 
-  background: rgba(100, 25, 25, 0.65);
+  overflow: hidden !important;
+  isolation: isolate;
 
-  border: 1px solid white;
   border-radius: 7px;
-
-  color: white;
-  font-size: 15px;
-  font-weight: 500;
 
   cursor: pointer;
 }
-
-/* Ensure text stays visible over yellow sheet */
-.event-register span {
-  position: relative;
-  z-index: 2;
-  transition: color 0.25s ease;
-}
-
-/* Yellow horizontal slide effect */
-.event-register::before {
+.event-card-register::before {
   content: "";
-  position: absolute;
-  z-index: 1;
 
-  top: 0;
-  left: -100%;
+  position: absolute;
+
+  inset: 0;
+
   width: 100%;
   height: 100%;
 
   background: #ffc400;
 
-  transition: left 0.3s ease-in-out;
+  /*
+    Start completely collapsed from LEFT.
+  */
+  transform: scaleX(0);
+  transform-origin: left center;
+
+  /*
+    Rounded moving edge like navbar button.
+  */
+  border-radius: 999px;
+
+  transition:
+    transform 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+    border-radius 0.18s ease 0.28s;
+
+  z-index: 0;
 }
 
-/* Slide in from left to right on hover */
-.event-register:hover::before {
-  left: 0;
+/* =========================================
+   HOVER
+========================================= */
+
+.event-card-register:hover::before {
+  /*
+    IMPORTANT:
+    scaleX(1) means EXACTLY 100% of button
+    becomes yellow.
+  */
+  transform: scaleX(1);
+
+  /* At the end yellow becomes the whole button */
+  border-radius: 7px;
 }
 
-/* Change text color to dark when hovered */
-.event-register:hover span {
-  color: #111;
-}/* ================= RESPONSIVE ================= */
+
+/* Keep REGISTER above yellow */
+.event-card-register > span,
+.event-card-register > * {
+  position: relative;
+  z-index: 2;
+}
+
+
+/* Text becomes black */
+.event-card-register:hover {
+  color: #111 !important;
+}
+ /* ================= RESPONSIVE ================= */
 
 /* Tablet */
 @media (max-width: 1000px) {
@@ -424,15 +498,12 @@
 
   /* -------- BUTTON -------- */
 
-  .event-register {
-    width: 100%;
-
-    height: 42px;
-
-    margin-top: 16px;
-
-    font-size: 14px;
-  }
+.event-card-register {
+  width: 100% !important;
+  max-width: none !important;
+  height: 42px;
+  margin-top: 16px;
+}
 }
 /* =========================================
    MODAL OVERLAY
@@ -543,23 +614,97 @@
 ========================================= */
 
 .event-modal-header {
+  position: relative;
+
   height: 76px;
 
   display: grid;
-
   grid-template-columns: 30px 1fr 140px;
 
   align-items: center;
-
   column-gap: 10px;
 
   padding: 6px 32px 0 28px;
 
   box-sizing: border-box;
 
+  /* IMPORTANT */
+  background: transparent;
+
+  border-bottom: none;
+}
+
+
+/* HEADER BACKGROUND - ONLY INSIDE INNER BORDER */
+.event-modal-header::before {
+  content: "";
+
+  position: absolute;
+
+  /* same 10px inset as inner border */
+  left: 10px;
+  right: 10px;
+
+  /* inner border starts 10px from top */
+  top: 10px;
+  bottom: 0;
+
   background: rgba(48, 0, 0, 0.82);
 
-  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  /* follow inner border's top corners */
+  border-radius: 18px 18px 0 0;
+
+  pointer-events: none;
+
+  z-index: 0;
+}
+
+
+/* HORIZONTAL LINE */
+.event-modal-header::after {
+  content: "";
+
+  position: absolute;
+
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+
+  height: 1px;
+
+  background: rgba(255, 255, 255, 0.25);
+
+  pointer-events: none;
+
+  z-index: 11;
+}
+
+
+/* Keep header content above background */
+.event-modal-back,
+.event-modal-header h2,
+.event-modal-register {
+  position: relative;
+  z-index: 20;
+}
+.event-modal-header::after {
+  content: "";
+
+  position: absolute;
+
+  bottom: 0;
+
+  /* SAME position as inner border */
+  left: 10px;
+  right: 10px;
+
+  height: 1px;
+
+  background: rgba(255, 255, 255, 0.25);
+
+  pointer-events: none;
+
+  z-index: 11;
 }
 
 
@@ -989,7 +1134,42 @@
     height,
     border-radius;
 }
+/* =========================================
+   MOVING REGISTER LABEL
+========================================= */
 
+.registration-morph-label {
+  position: absolute;
+
+  z-index: 32;
+
+  left: 0;
+  top: 0;
+
+  visibility: hidden;
+
+  pointer-events: none;
+
+  white-space: nowrap;
+
+  color: white;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  line-height: 1;
+
+  transform: translate(-50%, -50%);
+
+  transform-origin: center center;
+
+  will-change:
+    left,
+    top,
+    font-size,
+    letter-spacing,
+    transform;
+}
 
 /* =========================================
    ACTUAL REGISTRATION SCREEN
@@ -1034,7 +1214,20 @@
    REGISTRATION CONTENT
 ========================================= */
 
-.registration-header,
+/* =========================================
+   FORM CONTENT APPEARANCE
+========================================= */
+
+/* Actual REGISTER heading */
+.registration-header {
+  opacity: 0;
+
+  transition:
+    opacity 0.18s ease;
+}
+
+
+/* Actual form */
 .event-registration-form {
   opacity: 0;
 
@@ -1046,13 +1239,22 @@
 }
 
 
-.registration-open .registration-header,
+/* REGISTER heading appears exactly
+   when animated REGISTER reaches it */
+.registration-open .registration-header {
+  opacity: 1;
+
+  transition-delay: 0s;
+}
+
+
+/* Form appears just afterward */
 .registration-open .event-registration-form {
   opacity: 1;
 
   transform: translateY(0);
 
-  transition-delay: 0.90s;
+  transition-delay: 0.08s;
 }
 
 
@@ -1121,9 +1323,7 @@
 
 .event-registration-form {
   width: 100%;
-
-  max-width: 1100px;
-
+  max-width: 760px;
   margin: 0 auto;
 }
 
@@ -1134,18 +1334,26 @@
 
 .registration-row {
   display: grid;
-
-  gap: 22px;
-
-  margin-bottom: 17px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .registration-three-columns {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .registration-two-columns {
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.registration-institution-row {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 14px;
+}
+
+.registration-full-row {
+  margin-bottom: 12px;
 }
 
 
@@ -1156,66 +1364,79 @@
 .registration-field {
   display: flex;
   flex-direction: column;
-
-  gap: 6px;
+  gap: 5px;
+  min-width: 0;
 }
 
 .registration-field label {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.96);
+}
 
-  color: rgba(255, 255, 255, 0.88);
+.optional-text {
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 
 /* =========================================
-   INPUTS
+   INPUTS / SELECT / TEXTAREA
 ========================================= */
 
 .registration-field input,
-.registration-field textarea {
+.registration-field textarea,
+.registration-field select {
   width: 100%;
 
-  border: 1px solid rgba(255, 255, 255, 0.38);
-
+  border: 1px solid rgba(255, 255, 255, 0.78);
   outline: none;
 
-  background: rgba(255, 255, 255, 0.08);
-
+  background: rgba(80, 0, 0, 0.72);
   color: white;
 
-  border-radius: 6px;
-
+  border-radius: 7px;
   box-sizing: border-box;
 
+  font: inherit;
+
   transition:
-    border 0.2s ease,
+    border-color 0.2s ease,
     background 0.2s ease;
 }
 
-.registration-field input {
-  height: 39px;
-
+.registration-field input,
+.registration-field select {
+  height: 35px;
   padding: 0 12px;
 }
 
+.registration-field select {
+  cursor: pointer;
+}
+
+.registration-field select option {
+  background: #4e080b;
+  color: white;
+}
+
 .registration-field textarea {
-  min-height: 75px;
-
+  min-height: 74px;
   resize: none;
-
-  padding: 10px 12px;
+  padding: 10px 12px 20px;
 }
 
 .registration-field input::placeholder,
 .registration-field textarea::placeholder {
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.50);
 }
 
 .registration-field input:focus,
-.registration-field textarea:focus {
-  border-color: rgba(255, 255, 255, 0.85);
-
-  background: rgba(255, 255, 255, 0.12);
+.registration-field textarea:focus,
+.registration-field select:focus {
+  border-color: rgba(255, 255, 255, 0.98);
+  background: rgba(92, 0, 4, 0.82);
 }
 
 
@@ -1224,58 +1445,79 @@
 ========================================= */
 
 .registration-message {
-  margin-top: 4px;
+  margin-top: 0;
+}
+
+.registration-textarea-wrapper {
+  position: relative;
+}
+
+.word-limit {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+
+  font-size: 7px;
+  line-height: 1;
+
+  color: rgba(255, 255, 255, 0.55);
+
+  pointer-events: none;
 }
 
 
 /* =========================================
-   FORM ACTIONS
+   FORM ACTIONS / FIGMA BUTTONS
 ========================================= */
 
 .registration-actions {
+  width: 100%;
   margin-top: 20px;
 
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
 }
-
-
-/* =========================================
-   BUTTONS
-========================================= */
 
 .registration-discard,
 .registration-apply {
-  width: 140px;
+  width: 100%;
   height: 35px;
 
-  border-radius: 5px;
+  border-radius: 7px;
 
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 
   cursor: pointer;
 
   transition:
     background 0.2s ease,
+    color 0.2s ease,
     transform 0.2s ease;
 }
 
+/* Left button — dark maroon with white border */
 .registration-discard {
-  background: transparent;
-
-  border: 1px solid rgba(255, 255, 255, 0.6);
-
+  background: rgba(80, 0, 0, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.90);
   color: white;
 }
 
+/* Right button — white like Figma */
 .registration-apply {
-  background: rgba(92, 25, 25, 0.85);
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.97);
+  color: #5a1b1d;
+}
 
-  border: 1px solid rgba(255, 255, 255, 0.8);
+.registration-discard:hover {
+  background: rgba(100, 10, 15, 0.90);
+}
 
-  color: white;
+.registration-apply:hover {
+  background: #ffffff;
+  color: #471012;
 }
 
 .registration-discard:hover,
@@ -1283,8 +1525,10 @@
   transform: translateY(-1px);
 }
 
-.registration-apply:hover {
-  background: rgba(120, 34, 34, 0.95);
+.registration-apply:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
 }
 
 
@@ -1298,7 +1542,11 @@
   }
 
   .registration-three-columns {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .registration-institution-row {
+    grid-template-columns: 1.4fr 1fr;
   }
 }
 
@@ -1310,7 +1558,16 @@
 }
 
   .registration-three-columns,
-  .registration-two-columns {
+  .registration-two-columns,
+  .registration-institution-row {
+    grid-template-columns: 1fr;
+  }
+
+  .event-registration-form {
+    max-width: 100%;
+  }
+
+  .registration-actions {
     grid-template-columns: 1fr;
   }
 }
