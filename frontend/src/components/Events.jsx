@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { flushSync } from "react-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -110,6 +110,23 @@ const registrationAnimationRef = useRef(null);
 
 /* NEW */
 const registrationLabelAnimationRef = useRef(null);
+
+// Prevent background scrolling when modal is open
+useEffect(() => {
+  if (isModalOpen) {
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+  } else {
+    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
+  }
+
+  // Cleanup on unmount
+  return () => {
+    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
+  };
+}, [isModalOpen]);
 
 
 const handleFormChange = (e) => {
