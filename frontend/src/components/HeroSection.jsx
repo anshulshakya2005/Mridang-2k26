@@ -9,6 +9,7 @@ import jacket2Img from "../assets/jacket2.png";
 import bandanaImg from "../assets/bandana.png";
 import bandana2Img from "../assets/bandana2.png";
 import iiituLogo from "../assets/iiitu-logo.png";
+import mridangxIIITULogo from "../assets/mridang x iiitu.png";
 import { Button } from "./ui/Button";
 
 const COUNTDOWN_UNITS = [
@@ -132,12 +133,8 @@ export default function HeroSection() {
   return (
     <section ref={containerRef} id="hero" className="relative w-full h-[450vh]">
 
-      {/* ── STICKY CONTAINER ── */}
+      {/* ── STICKY CONTAINER (Reverted to normal) ── */}
       <div className="sticky top-0 w-full h-screen overflow-hidden">
-
-        {/* ==============================================================
-            HERO LAYER
-            ============================================================== */}
 
         {/* ── MRIDANG Back Layer (Gradient Fill) ── */}
         <motion.div
@@ -147,7 +144,23 @@ export default function HeroSection() {
           transition={transitionConfig}
         >
           <div className={`w-full flex justify-center ${mounted ? "animate-slide-up" : "opacity-0"}`} style={{ animationFillMode: "both" }}>
-            <h1 className="hero-title font-dorsa gradient-text select-none text-center w-full">MRIDANG</h1>
+            <svg
+              className="hero-title select-none"
+              style={{ height: "72vh", width: "auto", transform: "scaleY(1.5) scaleX(2.1) scale(1)", transformOrigin: "center center" }}
+              viewBox="0 0 600 280"
+              preserveAspectRatio="xMidYMid meet"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="fillGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="05%" stopColor="#FFFFFF" />
+                  <stop offset="40%" stopColor="#FFB6B6" />
+                  <stop offset="85%" stopColor="#320708" />
+                </linearGradient>
+              </defs>
+              <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" fill="url(#fillGrad)" stroke="none" fontFamily="'Dorsa', sans-serif" fontSize="280">MRIDANG</text>
+            </svg>
           </div>
         </motion.div>
 
@@ -161,7 +174,7 @@ export default function HeroSection() {
           <div className={`w-full flex justify-center ${mounted ? "animate-slide-up" : "opacity-0"}`} style={{ animationFillMode: "both" }}>
             <svg
               className="hero-title select-none"
-              style={{ height: "72vh", width: "auto", transform: "scaleY(1.5) scaleX(1.7) scale(1)", transformOrigin: "center center" }}
+              style={{ height: "72vh", width: "auto", transform: "scaleY(1.5) scaleX(2.1) scale(1)", transformOrigin: "center center" }}
               viewBox="0 0 600 280"
               preserveAspectRatio="xMidYMid meet"
               xmlns="http://www.w3.org/2000/svg"
@@ -180,7 +193,7 @@ export default function HeroSection() {
         </motion.div>
 
         {/* ── Radio Image ── */}
-        <div className={`absolute z-[20] top-[10vh] right-[-5%] w-[60vh] max-w-[540px] min-w-[320px] ${mounted ? "animate-slide-up" : "opacity-0"}`} style={{ animationDelay: "400ms", animationFillMode: "both" }}>
+        <div className={`absolute z-[20] top-[10vh] right-[-5%] w-[60vh] max-w-[600px] min-w-[350px] ${mounted ? "animate-slide-up" : "opacity-0"}`} style={{ animationDelay: "400ms", animationFillMode: "both" }}>
           <motion.div
             initial={false}
             animate={{
@@ -198,15 +211,16 @@ export default function HeroSection() {
           </motion.div>
         </div>
 
-        {/* ── IIITU PRESENTS & INCOMING (Hero State) ── */}
+        {/* ── IIITU PRESENTS & INCOMING ── */}
         <motion.div
           className="absolute inset-0 z-30 pointer-events-none"
           initial={false}
           animate={{ opacity: isAbout ? 0 : 1 }}
           transition={fastTransition}
         >
+          {/* Pushed to edges and scaled text size */}
           <motion.p
-            className="absolute left-22 lg:left-28 bottom-8 lg:bottom-10 font-dorsa text-[6vh] lg:text-[6vh] tracking-[0.02em] text-white/80 py-1"
+            className="absolute left-[4vw] lg:left-[6vw] bottom-6 lg:bottom-8 font-dorsa text-[7.5vh] lg:text-[8vh] tracking-[0.02em] text-white/80 py-1"
             style={{ transform: "scaleY(1.35)", transformOrigin: "bottom left" }}
             initial={false}
             animate={{ x: isAbout ? "-50vw" : "0vw" }}
@@ -215,7 +229,7 @@ export default function HeroSection() {
             IIITU PRESENTS
           </motion.p>
           <motion.p
-            className="absolute right-10 lg:right-29 bottom-8 lg:bottom-10 font-dorsa text-[6vh] lg:text-[6vh] tracking-[0.02em] text-white/80 py-1"
+            className="absolute right-[4vw] lg:right-[6vw] bottom-6 lg:bottom-8 font-dorsa text-[7.5vh] lg:text-[8vh] tracking-[0.02em] text-white/80 py-1"
             style={{ transform: "scaleY(1.35)", transformOrigin: "bottom right" }}
             initial={false}
             animate={{ x: isAbout ? "50vw" : "0vw" }}
@@ -231,20 +245,22 @@ export default function HeroSection() {
 
         {/* ── Mandala Background ── */}
         <motion.div
-          className="absolute z-[5] w-[54vw] max-w-[720px] min-w-[420px] pointer-events-none select-none"
+          className="absolute z-[5] w-[33vh] pointer-events-none select-none flex justify-center"
           initial={false}
           animate={{
-            left: isAbout ? "0%" : "50%",
-            x: isAbout ? "-30%" : "-50%",
-            bottom: "0vh",
-            y: "50%"
+            left: isMerchVertical ? "75%" : (isMerch ? "50%" : (isAbout ? "10%" : "50%")),
+            x: isMerchVertical ? "0%" : (isMerch ? "-50%" : (isAbout ? "0%" : "-50%")),
+            bottom: isMerchVertical ? "3vh" : (isAbout ? "2.5vh" : "-6vh")
           }}
           transition={transitionConfig}
         >
-          <img src={mandala} alt="" aria-hidden="true" draggable="false" className="w-full h-auto opacity-30 animate-rotate-ccw" style={{ animationDuration: "35s" }} />
+          <div className="absolute bottom-0 flex justify-center items-center pointer-events-none" style={{ transform: "translateY(50%)" }}>
+            {/* Increased max-width and base width to match 125% zoom */}
+            <img src={mandala} alt="" aria-hidden="true" draggable="false" className="w-[65vw] max-w-[900px] min-w-[500px] h-auto opacity-30 animate-rotate-ccw shrink-0" style={{ animationDuration: "35s" }} />
+          </div>
         </motion.div>
 
-        {/* ── Countdown Clock + Scroll CTA + Mridang In ── */}
+        {/* ── Countdown Clock + Scroll CTA ── */}
         <motion.div
           className="absolute z-[40]"
           initial={false}
@@ -260,14 +276,15 @@ export default function HeroSection() {
               className="gradient-ring flex flex-col items-center justify-center rounded-[2.04vh] bg-black/10 shadow-[0_0_8px_7px_rgba(0,0,0,0.5)] z-10 overflow-hidden relative"
               initial={false}
               animate={{
-                height: isAbout ? "15.6vh" : "22.5vh",
-                scale: isAbout ? 0.9 : 1
+                height: isMerchVertical ? "20vh" : (isAbout ? "15.6vh" : "22.5vh"),
+                // Scaled up globally: 1.25x in normal states, 1.0x in About state
+                scale: isAbout ? 1 : 1.25
               }}
               style={{ width: "33vh", padding: "1.8vh", transformOrigin: "bottom center" }}
               transition={transitionConfig}
             >
 
-              {/* ── "MRIDANG IN" Title (Fades in on vertical merch state with 2s delay) ── */}
+              {/* ── "MRIDANG IN" Title ── */}
               <motion.div
                 initial={false}
                 animate={{
@@ -276,14 +293,13 @@ export default function HeroSection() {
                   marginBottom: isMerchVertical ? "1vh" : "0px"
                 }}
                 transition={{
-                  duration: 0.8,
-                  delay: isMerchVertical ? 2 : 0,
+                  duration: 0.5,
                   ease: "easeOut"
                 }}
                 className="w-full flex justify-center overflow-hidden"
               >
-                <span className="font-serif text-white tracking-[0.4em] uppercase font-semibold" style={{ fontSize: "2.2vh" }}>
-                  Mridang In
+                <span className="font-serif text-white tracking-[0.4em] uppercase font-semibold" style={{ fontSize: "2.2vh", marginLeft: "0.4em" }}>
+                  MRIDANG IN
                 </span>
               </motion.div>
 
@@ -331,7 +347,7 @@ export default function HeroSection() {
             ============================================================== */}
 
         <motion.div
-          className="absolute top-[14vh] left-[10%] w-full max-w-xl z-30"
+          className="absolute top-[14vh] left-[6vw] w-full max-w-2xl lg:max-w-3xl z-30"
           initial={false}
           animate={{
             opacity: aboutOnly ? 1 : 0,
@@ -342,16 +358,16 @@ export default function HeroSection() {
           style={{ pointerEvents: aboutOnly ? "auto" : "none", transformOrigin: "center center" }}
         >
           <div className="flex items-end gap-2">
-            <img src={mrImg} alt="Mridang" className="h-[80px] lg:h-[110px] w-auto object-contain" />
+            <img src={mrImg} alt="Mridang" className="h-[90px] lg:h-[130px] w-auto object-contain" />
             <h2
-              className="font-dorsa text-white text-[64px] lg:text-[100px] leading-[0.7] tracking-widest uppercase mb-[-8px] lg:mb-[-12px]"
+              className="font-dorsa text-white text-[80px] lg:text-[130px] leading-[0.7] tracking-widest uppercase mb-[-8px] lg:mb-[-12px]"
               style={{ transform: "scaleY(1.35)", transformOrigin: "bottom left" }}
             >
               INCOMING
             </h2>
           </div>
           <p
-            className="text-white/80 font-sans text-lg lg:text-[22px] leading-[1.8] max-w-lg text-justify font-medium"
+            className="text-white/80 font-sans text-xl lg:text-[26px] leading-[1.8] max-w-2xl text-justify font-medium"
             style={{ marginTop: "40px" }}
           >
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
@@ -366,7 +382,7 @@ export default function HeroSection() {
         </motion.div>
 
         <motion.div
-          className="absolute top-0 right-0 w-[42vw] h-screen z-30 pointer-events-none"
+          className="absolute top-0 right-0 w-[50vw] h-screen z-30 pointer-events-none"
           initial={false}
           animate={{
             x: aboutOnly ? "0vw" : (isStarNight ? "0vw" : "100vw"),
@@ -431,11 +447,11 @@ export default function HeroSection() {
         >
           {/* Carousel Container */}
           <div className="relative w-full flex flex-col items-center" style={{ marginTop: "24vh" }}>
-
             {/* ── Image Carousel ── */}
-            <div className="relative w-[75vw] max-w-[900px]" style={{ height: "46vh" }}>
+            {/* Expanded width to 85vw and max-width to 1200px, height to 55vh */}
+            <div className="relative w-[85vw] max-w-[1200px]" style={{ height: "55vh" }}>
               <div className="gradient-ring absolute left-1/2 top-0 rounded-[16px] overflow-hidden"
-                style={{ width: "42vw", maxWidth: "520px", height: "100%", transform: "translateX(-50%)", zIndex: 3, padding: "6px" }}
+                style={{ width: "42vw", maxWidth: "600px", height: "100%", transform: "translateX(-50%)", zIndex: 3, padding: "6px" }}
               >
                 <div className="group w-full h-full rounded-[12px] overflow-hidden bg-black/20 relative cursor-pointer">
                   <AnimatePresence mode="wait">
@@ -481,43 +497,43 @@ export default function HeroSection() {
               </motion.div>
 
               {/* Left Arrow */}
-             <button
-              onClick={prevSlide}
-              className="carousel-arrow carousel-arrow-prev absolute left-[-4vw] top-1/2 z-10"
-              aria-label="Previous slide"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="0.7"
-                strokeLinecap="butt"
-                strokeLinejoin="miter"
+              <button
+                onClick={prevSlide}
+                className="carousel-arrow carousel-arrow-prev absolute left-[-4vw] top-1/2 z-10"
+                aria-label="Previous slide"
               >
-                <path d="M20 12H5" />
-            <path d="M10 7L5 12L10 17" />
-              </svg>
-            </button>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="0.7"
+                  strokeLinecap="butt"
+                  strokeLinejoin="miter"
+                >
+                  <path d="M20 12H5" />
+                  <path d="M10 7L5 12L10 17" />
+                </svg>
+              </button>
 
               {/* Right Arrow */}
               {/* Right Arrow */}
-            <button
-              onClick={nextSlide}
-              className="carousel-arrow carousel-arrow-next absolute right-[-4vw] top-1/2 z-10"
-              aria-label="Next slide"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="0.7"
-                strokeLinecap="butt"
-                strokeLinejoin="miter"
+              <button
+                onClick={nextSlide}
+                className="carousel-arrow carousel-arrow-next absolute right-[-4vw] top-1/2 z-10"
+                aria-label="Next slide"
               >
-                <path d="M4 12h15" />
-                <path d="M14 7l5 5-5 5" />
-              </svg>
-            </button>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="0.7"
+                  strokeLinecap="butt"
+                  strokeLinejoin="miter"
+                >
+                  <path d="M4 12h15" />
+                  <path d="M14 7l5 5-5 5" />
+                </svg>
+              </button>
             </div>
 
             {/* ── Title & Desc ── */}
@@ -546,11 +562,8 @@ export default function HeroSection() {
           </motion.div>
         </motion.div>
 
-        {/* ==============================================================
-            FOOTER LAYER (Fades in on Merch Vertical State)
-            ============================================================== */}
         <motion.div
-          className="absolute bottom-0 left-0 w-full h-[22vh] z-[38] bg-[#4a0808]/95 pointer-events-auto flex items-center justify-center pr-[25vw] overflow-hidden"
+          className="absolute bottom-0 left-0 w-full h-[22vh] z-[38] bg-gradient-to-r from-[#5E0000] to-[#36070A]/0 pointer-events-auto flex items-center overflow-hidden"
           initial={false}
           animate={{
             opacity: isMerchVertical ? 1 : 0,
@@ -558,28 +571,24 @@ export default function HeroSection() {
           }}
           transition={transitionConfig}
         >
-          {/* Left Side Content Wrapper */}
-          <div className="flex items-center gap-[4vw] h-full">
-            {/* 1. Logos */}
+          {/* Content Wrapper */}
+          <div
+            className="w-full flex items-center h-full"
+            style={{ paddingLeft: "14vw", paddingRight: "28vw", gap: "5vw" }}
+          >
+
+            {/* 1. Single Logo */}
             <div className="shrink-0 flex items-center">
-              {/* Mridang logo */}
               <img
-                src={mrImg}
-                alt="Mridang"
-                className="h-[14vh] w-auto object-contain relative z-10"
-              />
-              {/* IIITU logo */}
-              <img
-                src={iiituLogo}
-                alt="IIIT Una"
-                className="h-[10vh] w-auto object-contain opacity-70 relative z-0"
-                style={{ marginLeft: "-3vh" }}
+                src={mridangxIIITULogo}
+                alt="Mridang x IIITU"
+                className="h-[12vh] lg:h-[15vh] w-auto object-contain"
               />
             </div>
 
             {/* 2. Delayed Elements (Slide in from Right) */}
             <motion.div
-              className="flex items-start gap-[4vw]"
+              className="flex items-start gap-[4vw] lg:gap-[6vw]"
               initial={false}
               animate={{
                 opacity: isMerchVertical ? 1 : 0,
@@ -587,7 +596,7 @@ export default function HeroSection() {
               }}
               transition={{
                 duration: 0.8,
-                delay: isMerchVertical ? 2 : 0, // 2-second delay
+                delay: isMerchVertical ? 2 : 0,
                 ease: "easeOut"
               }}
             >
@@ -614,7 +623,7 @@ export default function HeroSection() {
                   { label: "Schedule", href: "#schedule" },
                   { label: "Sponsors", href: "#sponsors" },
                   { label: "About Us", href: "#hero" },
-                  { label: "Teams", href: "#teams" },
+                  { label: "Our Team", href: "#teams" },
                   { label: "Contact Us", href: "#contact" },
                 ].map((link) => (
                   <a key={link.label} href={link.href} className="text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "1.5vh" }}>
@@ -624,16 +633,36 @@ export default function HeroSection() {
               </div>
 
               {/* Column C: Socials */}
-              <div className="flex flex-col gap-[0.8vh]">
+              {/* Column C: Socials */}
+              <div className="flex flex-col gap-[1vh]">
                 <span className="font-serif font-bold text-white mb-[0.2vh]" style={{ fontSize: "1.9vh" }}>Socials</span>
+
+                {/* Instagram */}
                 <a href="https://www.instagram.com/mridang.iiitu" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "1.5vh" }}>
-                  <span className="w-4 h-4 border border-white/50 rounded flex items-center justify-center text-[10px]">IG</span> mridang.iiitu
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                  </svg>
+                  mridang.iiitu
                 </a>
+
+                {/* Mail/Website */}
                 <a href="https://mridang.iiitu.ac.in" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "1.5vh" }}>
-                  <span className="w-4 h-4 border border-white/50 rounded flex items-center justify-center text-[10px]">M</span> mridang.iiitu.ac.in
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
+                  mridang.iiitu.ac.in
                 </a>
+
+                {/* YouTube */}
                 <a href="https://www.youtube.com/@MridangIIITU" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "1.5vh" }}>
-                  <span className="w-4 h-4 border border-white/50 rounded flex items-center justify-center text-[10px]">YT</span> Mridang IIITU
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"></path>
+                    <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+                  </svg>
+                  Mridang IIITU
                 </a>
               </div>
             </motion.div>
