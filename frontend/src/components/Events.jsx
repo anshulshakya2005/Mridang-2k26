@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { flushSync } from "react-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -110,6 +110,23 @@ const registrationAnimationRef = useRef(null);
 
 /* NEW */
 const registrationLabelAnimationRef = useRef(null);
+
+// Prevent background scrolling when modal is open
+useEffect(() => {
+  if (isModalOpen) {
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+  } else {
+    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
+  }
+
+  // Cleanup on unmount
+  return () => {
+    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
+  };
+}, [isModalOpen]);
 
 
 const handleFormChange = (e) => {
@@ -356,29 +373,15 @@ const openRegistrationForm = () => {
       },
 
 
-      /* STEP 2 — Stretch horizontally */
+      /* STEP 2 — Expand diagonally to inner boundary (10px inset) */
       {
         left: "10px",
-        top: `${top}px`,
+        top: "10px",
 
         width: `${modalWidth - 20}px`,
-        height: `${height}px`,
+        height: `${modalHeight - 10}px`,
 
-        borderRadius: "5px",
-
-        offset: 0.32,
-      },
-
-
-      /* STEP 3 — Expand vertically into form */
-      {
-        left: "0px",
-        top: "0px",
-
-        width: `${modalWidth}px`,
-        height: `${modalHeight}px`,
-
-        borderRadius: "24px 24px 0px 0px",
+        borderRadius: "18px 18px 0px 0px",
 
         offset: 1,
       },
@@ -411,21 +414,6 @@ const openRegistrationForm = () => {
           "translate(-50%, -50%) scaleX(1)",
 
         offset: 0,
-      },
-
-
-      /* Stretch along with button */
-      {
-        left: `${modalWidth / 2}px`,
-        top: `${startCenterY}px`,
-
-        fontSize: "14px",
-        letterSpacing: "7px",
-
-        transform:
-          "translate(-50%, -50%) scaleX(1.35)",
-
-        offset: 0.32,
       },
 
 
@@ -520,17 +508,17 @@ const backToEventDetails = () => {
 
   /*
     Start temporary rectangle
-    at FULL modal size.
+    at inner boundary size (matching the registration screen).
   */
   morph.style.visibility = "visible";
 
-  morph.style.left = "0px";
-  morph.style.top = "0px";
+  morph.style.left = "10px";
+  morph.style.top = "10px";
 
-  morph.style.width = `${modalWidth}px`;
-  morph.style.height = `${modalHeight}px`;
+  morph.style.width = `${modalWidth - 20}px`;
+  morph.style.height = `${modalHeight - 10}px`;
 
-  morph.style.borderRadius = "24px 24px 0px 0px";
+  morph.style.borderRadius = "18px 18px 0px 0px";
 
 
   void morph.offsetWidth;
@@ -539,11 +527,11 @@ const backToEventDetails = () => {
   const animation = morph.animate(
     [
       {
-        left: "0px",
-        top: "0px",
-        width: `${modalWidth}px`,
-        height: `${modalHeight}px`,
-        borderRadius: "24px 24px 0px 0px",
+        left: "10px",
+        top: "10px",
+        width: `${modalWidth - 20}px`,
+        height: `${modalHeight - 10}px`,
+        borderRadius: "18px 18px 0px 0px",
       },
 
       {
@@ -845,7 +833,7 @@ const closeModal = () => {
         </button>
 
         <h2 ref={registrationTitleRef}>
-          ENROLLMENT
+          REGISTER
         </h2>
 
       </div>

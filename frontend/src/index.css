@@ -1024,6 +1024,11 @@ button {
   transform: scale(0.95);
 }
 
+.nav-menu-link-active {
+  color: #FFD700 !important;
+  font-weight: 600;
+}
+
 /* ── Contact variant ───────────────────── */
 .btn-contact {
   background-color: transparent;
@@ -2345,5 +2350,41 @@ button {
   .footer__info a,
   .footer__section>a:not(.footer__social) {
     transition: none;
+  }
+}
+
+
+/* =========================================
+   AUTH MODAL
+========================================= */
+
+.auth-modal-overlay {
+  background: rgba(20, 0, 0, 0.40);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: authModalFadeIn 0.3s ease-out;
+}
+
+.auth-modal-content {
+  animation: authModalSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes authModalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes authModalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
