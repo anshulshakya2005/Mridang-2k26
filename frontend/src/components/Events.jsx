@@ -356,15 +356,15 @@ const openRegistrationForm = () => {
       },
 
 
-      /* STEP 2 — Expand diagonally towards left-bottom */
+      /* STEP 2 — Expand diagonally to inner boundary (10px inset) */
       {
-        left: "0px",
-        top: "0px",
+        left: "10px",
+        top: "10px",
 
-        width: `${modalWidth}px`,
-        height: `${modalHeight}px`,
+        width: `${modalWidth - 20}px`,
+        height: `${modalHeight - 10}px`,
 
-        borderRadius: "24px 24px 0px 0px",
+        borderRadius: "18px 18px 0px 0px",
 
         offset: 1,
       },
@@ -491,17 +491,17 @@ const backToEventDetails = () => {
 
   /*
     Start temporary rectangle
-    at FULL modal size.
+    at inner boundary size (matching the registration screen).
   */
   morph.style.visibility = "visible";
 
-  morph.style.left = "0px";
-  morph.style.top = "0px";
+  morph.style.left = "10px";
+  morph.style.top = "10px";
 
-  morph.style.width = `${modalWidth}px`;
-  morph.style.height = `${modalHeight}px`;
+  morph.style.width = `${modalWidth - 20}px`;
+  morph.style.height = `${modalHeight - 10}px`;
 
-  morph.style.borderRadius = "24px 24px 0px 0px";
+  morph.style.borderRadius = "18px 18px 0px 0px";
 
 
   void morph.offsetWidth;
@@ -510,11 +510,11 @@ const backToEventDetails = () => {
   const animation = morph.animate(
     [
       {
-        left: "0px",
-        top: "0px",
-        width: `${modalWidth}px`,
-        height: `${modalHeight}px`,
-        borderRadius: "24px 24px 0px 0px",
+        left: "10px",
+        top: "10px",
+        width: `${modalWidth - 20}px`,
+        height: `${modalHeight - 10}px`,
+        borderRadius: "18px 18px 0px 0px",
       },
 
       {
