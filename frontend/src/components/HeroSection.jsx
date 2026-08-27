@@ -627,9 +627,19 @@ function HeroSectionMobile() {
 
         {/* Carousel row — the frame is narrower than the panel so the arrows can
             sit in the gutters either side rather than overlapping the photo.
-            mx-auto centres the frame; the arrows are positioned against this
-            full-width wrapper. */}
-        <div className="relative mx-auto w-[78%]">
+
+            Position is set by an auto LEFT margin against a fixed right margin,
+            not mx-auto: at 78% wide the remaining 22% splits to 11% per side
+            when centred, so a right margin below 11% pushes the frame right.
+            7% shifts it ~4% of the panel width rightward.
+
+            Floor on the right margin: the next/prev arrows overhang the frame
+            by 13%, so dropping this much lower starts pushing the right arrow
+            past the panel gutter and off screen. */}
+        <div
+          className="relative w-[78%]"
+          style={{ marginLeft: "auto", marginRight: "10.5%" }}
+        >
           <motion.div
             className="gradient-ring w-full overflow-hidden rounded-[14px] p-[5px]"
             drag="x"
