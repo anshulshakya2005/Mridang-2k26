@@ -526,7 +526,11 @@ function HeroSectionMobile() {
           {/* 62% wide rather than 70%: StretchedText scales its glyphs to fill
               whatever width it gets, so narrowing the box is also what makes
               this heading shorter and frees vertical room for the full copy
-              below. */}
+              below.
+
+              marginRight is what positions it: the box is right-aligned, so a
+              larger right margin pulls the whole heading further left without
+              changing its width. */}
           <div className="flex shrink-0 items-end justify-end">
             <StretchedText
               text="INCOMING"
@@ -535,7 +539,7 @@ function HeroSectionMobile() {
               tone="white"
               outline={false}
               className="min-w-0"
-              style={{ width: "62%", marginRight: "18%" }}
+              style={{ width: "62%", marginRight: "28%" }}
             />
           </div>
           {/* Full copy is preserved — the fit comes from a smaller type size and
