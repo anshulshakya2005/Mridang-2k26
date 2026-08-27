@@ -29,19 +29,15 @@ const getTransporter = () => {
             pass: SMTP_PASS,
         },
 
-        // Reuse a single authenticated connection across sends.
-        // Without pooling every email pays for a fresh TCP + TLS +
-        // SMTP AUTH handshake, which is the bulk of the latency when
-        // the app server and the mail server are far apart.
-        pool: true,
-        maxConnections: 3,
-
-        // Hard ceilings so a silently stalled socket fails fast
-        // instead of hanging the request for minutes. Nodemailer's
-        // defaults are generous enough to look like a hung server.
-        connectionTimeout: 10000,
-        greetingTimeout: 10000,
-        socketTimeout: 20000,
+        // Deliberately generous. Gmail's handshake from a cloud host
+        // can legitimately take tens of seconds, and because the
+        // registration email is no longer awaited (see
+        // eventRegistration.controller.js) a slow send costs the user
+        // nothing. These exist only to stop a truly dead socket from
+        // leaking a connection forever, not to cut sends short.
+        connectionTimeout: 60000,
+        greetingTimeout: 30000,
+        socketTimeout: 120000,
     });
 
     return cachedTransporter;

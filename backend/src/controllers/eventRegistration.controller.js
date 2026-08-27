@@ -75,12 +75,18 @@ const registerForEvent = asyncHandler(async (req, res) => {
     sendEventRegistrationConfirmationEmail(req.user.email, {
         fullName: req.user.name,
         eventTitle,
-    }).catch((error) => {
-        console.error(
-            "Failed to send registration confirmation email:",
-            error.message
-        );
-    });
+    })
+        .then(() => {
+            console.log(
+                `Registration confirmation email sent to ${req.user.email} for ${eventTitle}`
+            );
+        })
+        .catch((error) => {
+            console.error(
+                "Failed to send registration confirmation email:",
+                error.message
+            );
+        });
 
     return res.status(201).json(
         new ApiResponse(
