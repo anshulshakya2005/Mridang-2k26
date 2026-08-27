@@ -266,7 +266,7 @@ export default function HeroSection() {
           animate={{
             left: isMerchVertical ? "75%" : (isMerch ? "50%" : (isAbout ? "10%" : "50%")),
             x: isMerchVertical ? "0%" : (isMerch ? "-50%" : (isAbout ? "0%" : "-50%")),
-            bottom: isMerchVertical ? "3vh" : (isAbout ? "2.5vh" : "-6vh")
+            bottom: isMerchVertical ? "2vh" : (isAbout ? "2.5vh" : "-6vh")
           }}
           transition={transitionConfig}
         >
@@ -275,7 +275,7 @@ export default function HeroSection() {
               className="gradient-ring flex flex-col items-center justify-center rounded-[2.04vh] bg-black/10 shadow-[0_0_8px_7px_rgba(0,0,0,0.5)] z-10 overflow-hidden relative"
               initial={false}
               animate={{
-                height: isMerchVertical ? "20vh" : (isAbout ? "15.6vh" : "22.5vh"),
+                height: isMerchVertical ? "18vh" : (isAbout ? "15.6vh" : "22.5vh"),
                 // Scaled up globally: 1.25x in normal states, 1.0x in About state
                 scale: isAbout ? 1 : 1.25
               }}
@@ -297,8 +297,9 @@ export default function HeroSection() {
                 }}
                 className="w-full flex justify-center overflow-hidden"
               >
-                <span className="font-serif text-white tracking-[0.4em] uppercase font-semibold" style={{ fontSize: "2.2vh", marginLeft: "0.4em" }}>
-                  MRIDANG IN
+                <span className="font-serif text-white tracking-[0.3em] uppercase font-semibold flex gap-6" style={{ fontSize: "2.2vh", marginLeft: "0.4em" }}>
+                  <span>MRIDANG</span>
+                  <span>IN</span>
                 </span>
               </motion.div>
 
