@@ -756,7 +756,18 @@ function HeroSectionMobile() {
           />
         </div>
 
-        <div className="relative mx-auto mt-6 aspect-square w-[74vw] max-w-[300px]">
+        {/* Product image. The box is centred by mx-auto; the extra translateX
+            is an OPTICAL correction, because the jacket/bandana PNGs don't have
+            their subject centred within the file. object-contain centres the
+            image's bounding box, not the visible product, so a mathematically
+            centred box still reads as sitting left.
+
+            Width is a % of the padded panel rather than 74vw — vw ignores the
+            panel gutters, so the two disagree about where centre is. */}
+        <div
+          className="relative mx-auto mt-6 aspect-square w-[60%] max-w-[300px]"
+          style={{ transform: "translateX(32%)" }}
+        >
           <AnimatePresence mode="wait">
             <motion.img
               key={merchIndex}
