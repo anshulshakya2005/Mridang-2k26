@@ -42,6 +42,20 @@ function useIsMobile() {
    past the viewport — which is where most of the phantom whitespace came from.
 
    stretch — how much taller the letters render vs. their natural ratio.
+   layer   — which passes to paint:
+               "full"    both the solid fill and the outline stroke (default)
+               "fill"    solid fill only
+               "outline" outline stroke only, marked decorative
+             Splitting them lets another element be stacked BETWEEN the two
+             passes, so the outline draws over it while the fill stays behind
+             — that's how the radio is woven into the wordmark.
+   strokeWidth — in viewBox units. The viewBox is ~200 units tall and gets
+             squashed to a phone-width box, so 1 unit renders hairline-thin.
+             The outline layer needs a heavier value to read at all.
+   fillOpacity — below 1 the glyphs become translucent bands, so anything
+             stacked UNDER them shows through. That translucency (not the
+             stacking order alone) is what makes the radio read as embedded
+             in the letters.
    ───────────────────────────────────────── */
 function StretchedText({
   text,
@@ -49,6 +63,9 @@ function StretchedText({
   tone = "gradient",
   outline = true,
   fallbackRatio = 3,
+  layer = "full",
+  strokeWidth = 1,
+  fillOpacity = 1,
   className = "",
   style,
 }) {
@@ -100,8 +117,12 @@ function StretchedText({
       }}
     >
       <svg
-        role="img"
-        aria-label={text}
+        /* The outline pass is a duplicate of text already announced by the
+           fill pass, so it's hidden from assistive tech to avoid reading the
+           wordmark twice. */
+        {...(layer === "outline"
+          ? { "aria-hidden": true, focusable: "false" }
+          : { role: "img", "aria-label": text })}
         className="block h-full w-full select-none"
         viewBox={viewBox}
         preserveAspectRatio="none"
@@ -115,17 +136,20 @@ function StretchedText({
             <stop offset="85%" stopColor="#320708" />
           </linearGradient>
         </defs>
+        {/* The measured node must always render — getBBox() drives the viewBox
+            — so on an outline-only layer it stays present but unpainted. */}
         <text
           ref={textRef}
           x="0"
           y="0"
           fontFamily="'Dorsa', sans-serif"
           fontSize={FONT_SIZE}
-          fill={paint}
+          fill={layer === "outline" ? "none" : paint}
+          fillOpacity={layer === "outline" ? undefined : fillOpacity}
         >
           {text}
         </text>
-        {outline && (
+        {outline && layer !== "fill" && (
           <text
             x="0"
             y="0"
@@ -133,7 +157,12 @@ function StretchedText({
             fontSize={FONT_SIZE}
             fill="none"
             stroke={paint}
-            strokeWidth="1"
+            strokeWidth={strokeWidth}
+            /* preserveAspectRatio="none" squashes the horizontal axis hard, so
+               a uniform stroke would render as thin verticals and thick
+               horizontals. Disabling non-scaling here is intentional: the
+               stroke distorts with the glyphs, matching the fill exactly. */
+            vectorEffect="none"
           >
             {text}
           </text>
@@ -229,23 +258,6 @@ function HeroSectionMobile() {
           />
         </div>
 
-        {/* Radio — sits in the gap between navbar and title, so it tracks the
-            wordmark's offset to keep that relationship intact. */}
-        <div
-          className={`animate-float pointer-events-none absolute right-[-15vw] top-[108px] w-[56vw] max-w-[250px] select-none ${mounted ? "animate-slide-up" : "opacity-0"}`}
-          style={{ animationFillMode: "both" }}
-        >
-          <img src={radioImg} alt="" aria-hidden="true" draggable="false" className="w-full opacity-75" />
-          <img
-            src={radioControl}
-            alt=""
-            aria-hidden="true"
-            draggable="false"
-            className="animate-rotate-cw absolute opacity-75"
-            style={{ top: "67%", left: "45%", width: "16%", animationDuration: "11s" }}
-          />
-        </div>
-
         {/* The ONLY elastic space in this column. Everything below the wordmark
             is fixed, so all slack — and any change in the wordmark's height —
             is absorbed up here. That's what makes the title grow upward off a
@@ -256,27 +268,81 @@ function HeroSectionMobile() {
         <div className="min-h-0 flex-1 shrink" aria-hidden="true" />
 
         {/* Wordmark + kickers — one group, so the title and both labels move
-            together. */}
+            together.
+
+            NOTE: no z-index here on purpose. A z-index would make this a
+            stacking context and trap the outline layer's z-[25] inside it,
+            so the radio (z-20, a sibling of this group) could never sit
+            between the wordmark's two layers. The children carry their own
+            z-values instead. */}
         <div
-          className={`relative z-10 w-full shrink-0 ${mounted ? "animate-slide-up" : "opacity-0"}`}
+          className={`relative w-full shrink-0 ${mounted ? "animate-slide-up" : "opacity-0"}`}
           style={{ animationFillMode: "both" }}
         >
-          {/* Extra inset on top of the panel gutter so the M and G don't run
-              right up to the kicker labels below them. The padding sits on a
-              wrapper, not on StretchedText itself — the box-sizing: border-box
-              reset would otherwise make padding eat into the aspect-ratio box
-              and shrink the glyph height. */}
-          <div className="w-full px-[5vw]">
-            {/* stretch only affects height: the box is always 100% wide, and a
-                higher stretch shrinks the aspect-ratio, so the glyphs grow
-                taller without gaining any width.
+          {/* Wordmark stack, mirroring desktop — three interleaved layers,
+              bottom to top:
+                z-10  MRIDANG fill (opaque)
+                z-20  radio + control knob
+                z-25  MRIDANG outline strokes
+              The outline drawing across the radio while the fill stays behind
+              it is what gives the woven-into-the-type look.
 
-                The extra height is added off the BOTTOM edge: the only elastic
-                space in this column is the spacer above, so the box grows into
-                that and the baseline stays put. */}
-            <StretchedText text="MRIDANG" stretch={2.2} fallbackRatio={3.1} />
+              The gutter padding lives on the OUTER div and the stack box has
+              none, so the outline copy can use a plain `inset-0` to register
+              exactly over the fill copy. (It previously combined the parent's
+              px-[5vw] with its own left/right-[5vw] offsets, which shifted and
+              resized the second copy — that misregistration is what read as
+              MRIDANG appearing two or three times.) */}
+          <div className="w-full px-[5vw]">
+            <div className="relative w-full">
+              {/* stretch only affects height: the box is always 100% wide, and
+                  a higher stretch shrinks the aspect-ratio, so the glyphs grow
+                  taller without gaining any width.
+
+                  The extra height is added off the BOTTOM edge: the only
+                  elastic space in this column is the spacer above, so the box
+                  grows into that and the baseline stays put. */}
+              <div className="relative z-10">
+                <StretchedText text="MRIDANG" stretch={2.2} fallbackRatio={3.1} layer="fill" />
+              </div>
+
+              {/* Radio — between the two type layers. Percentage offsets are
+                  resolved against this box, so the overlap with the letters
+                  holds at any width. The control knob is a child, so its
+                  67%/45% offsets resolve against the radio image's own box. */}
+              <div
+                className={`animate-float pointer-events-none absolute z-[20] select-none ${mounted ? "animate-slide-up" : "opacity-0"}`}
+                style={{
+                  width: "56%",
+                  right: "-8%",
+                  top: "-18%",
+                  animationDelay: "160ms",
+                  animationFillMode: "both",
+                }}
+              >
+                <img src={radioImg} alt="" aria-hidden="true" draggable="false" className="w-full opacity-95" />
+                <img
+                  src={radioControl}
+                  alt=""
+                  aria-hidden="true"
+                  draggable="false"
+                  className="animate-rotate-cw absolute opacity-95"
+                  style={{ top: "67%", left: "45%", width: "16%", animationDuration: "11s" }}
+                />
+              </div>
+
+              <div className="pointer-events-none absolute inset-0 z-[25]">
+                <StretchedText
+                  text="MRIDANG"
+                  stretch={2.2}
+                  fallbackRatio={3.1}
+                  layer="outline"
+                  strokeWidth={1}
+                />
+              </div>
+            </div>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-3">
+          <div className="relative z-[25] mt-2 flex items-baseline justify-between gap-3">
             <span
               className="font-dorsa leading-[0.8] tracking-[0.04em] text-white/75"
               style={{ fontSize: "clamp(26px, 8.5vw, 40px)" }}
@@ -294,8 +360,11 @@ function HeroSectionMobile() {
 
         {/* Fixed gap between the wordmark and the clock. Deliberately NOT
             elastic: this is the distance that pins the wordmark's bottom edge,
-            so raising `stretch` on the title extends it upward only. */}
-        <div className="h-[9vh] shrink-0" aria-hidden="true" />
+            so raising `stretch` on the title extends it upward only.
+
+            Shrinking this value is also how the whole wordmark group moves
+            DOWN — the elastic spacer above simply takes up the difference. */}
+        <div className="h-[3vh] shrink-0" aria-hidden="true" />
 
         {/* Countdown — compact box, horizontally centred, sitting on the panel
             floor so "Scroll to Explore" touches the bottom of the screen.
@@ -906,7 +975,11 @@ export default function HeroSection() {
           </div>
         </motion.div>
 
-        {/* ── Radio Image ── */}
+        {/* ── Radio Image ──
+            z-[20] sits BETWEEN the two MRIDANG layers: above the gradient fill
+            (z-10), below the outline (z-25). The outline strokes therefore draw
+            across the radio while the fill stays behind it — that interleaving
+            is the woven-into-the-type look. Leave this as-is. */}
         <div className={`absolute z-[20] top-[10vh] right-[-5%] w-[60vh] max-w-[600px] min-w-[350px] ${mounted ? "animate-slide-up" : "opacity-0"}`} style={{ animationDelay: "400ms", animationFillMode: "both" }}>
           <motion.div
             initial={false}
