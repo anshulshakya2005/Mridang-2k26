@@ -502,8 +502,12 @@ function HeroSectionMobile() {
         </div>
       </div>
 
-      {/* ══════════ PANEL 2 — ABOUT ══════════ */}
-      <div className="hero-m-panel relative w-full pb-[7vh] pt-[6vh]">
+      {/* ══════════ PANEL 2 — ABOUT ══════════
+          Sized to one viewport so the heading, copy, buttons and collage all
+          land on a single screen. It's a flex column: everything above the
+          collage is shrink-0 at content height, and the collage takes whatever
+          height is left over. */}
+      <div className="hero-m-panel hero-m-screen relative flex w-full flex-col pb-[3vh] pt-[3vh]">
         <div className="pointer-events-none absolute inset-x-0 bottom-[-25%] flex justify-center overflow-hidden opacity-[0.07]">
           <img
             src={mandala}
@@ -515,11 +519,15 @@ function HeroSectionMobile() {
           />
         </div>
 
-        <div className="relative z-10">
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col">
           {/* Narrower than the panel and inset from the left, roughly where the
               removed logo used to sit. marginRight pulls it back off the right
               gutter — that's what shifts it left without changing its width. */}
-          <div className="flex items-end justify-end">
+          {/* 62% wide rather than 70%: StretchedText scales its glyphs to fill
+              whatever width it gets, so narrowing the box is also what makes
+              this heading shorter and frees vertical room for the full copy
+              below. */}
+          <div className="flex shrink-0 items-end justify-end">
             <StretchedText
               text="INCOMING"
               stretch={1.3}
@@ -527,17 +535,70 @@ function HeroSectionMobile() {
               tone="white"
               outline={false}
               className="min-w-0"
-              style={{ width: "70%", marginRight: "18%" }}
+              style={{ width: "62%", marginRight: "18%" }}
             />
           </div>
-          <p className="font-sans mt-6 font-medium leading-[1.8] text-white/80" style={bodyText}>
+          {/* Full copy is preserved — the fit comes from a smaller type size and
+              tighter leading, not from cutting words. 12.5px is the floor at
+              which this stays comfortably legible on a phone. */}
+          <p
+            className="font-sans mt-4 shrink-0 font-medium text-white/85"
+            style={{ fontSize: "clamp(12.5px, 3.3vw, 15px)", lineHeight: 1.6 }}
+          >
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
             incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
             exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
           </p>
-          <div className="mt-7 flex items-center gap-4">
+          {/* hero-m-about-cta scales these two down. The size lives in CSS
+              rather than as inline styles because .btn-register / .btn-explore
+              set width, height and font-size as fixed px in index.css —
+              utilities on the element would lose to those rules. */}
+          <div className="hero-m-about-cta mt-7 flex shrink-0 items-center gap-3">
             <Button variant="explore">EXPLORE</Button>
             <Button variant="register">REGISTER</Button>
+          </div>
+
+          {/* ── Photo collage ──
+              Same eight images and the same percentage positions as the desktop
+              About layer, so the composition is identical rather than
+              re-invented.
+
+              Height comes from flex-1 (the space the content above leaves)
+              instead of an aspect ratio. The earlier aspect-[1/2.2] made this
+              ~730px tall on a 330px-wide panel — taller than most phone
+              screens by itself, which is why nothing fit.
+
+              The tiles are positioned in percentages, so they scale down with
+              the container automatically. The trade-off is that the collage's
+              proportions now follow the leftover space rather than matching
+              desktop's 50vw x 100vh ratio exactly; fitting one screen and
+              matching that ratio are mutually exclusive here.
+
+              grayscale with no hover counterpart: hover states stick on touch
+              devices, so an image would stay coloured after a tap. */}
+          <div className="hero-m-collage relative mt-4 min-h-0 w-full flex-1 overflow-hidden">
+            {COLLAGE_TILES.map((tile, i) => (
+              <div
+                key={i}
+                className="absolute overflow-hidden"
+                style={{
+                  top: tile.top,
+                  left: tile.left,
+                  right: tile.right,
+                  width: tile.width,
+                  height: tile.height,
+                }}
+              >
+                <img
+                  src={tile.src}
+                  alt=""
+                  aria-hidden="true"
+                  draggable="false"
+                  loading="lazy"
+                  className="h-full w-full object-cover grayscale"
+                />
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -844,6 +905,24 @@ const COLLAGE_IMAGES_COL2 = [
   "https://picsum.photos/seed/c2b/450/375", // 6:5
   "https://picsum.photos/seed/c2c/450/338", // 4:3, largest
   "https://picsum.photos/seed/c2d/450/675", // 2:3, tallest portrait
+];
+
+/* ── Collage tile geometry ──
+   The eight tile positions from the desktop About layer, extracted so the
+   mobile collage renders the same composition from one source instead of a
+   hand-copied duplicate that can drift out of sync.
+
+   All values are percentages of the container, which is why the container's
+   aspect ratio has to be pinned wherever this is used. */
+const COLLAGE_TILES = [
+  { src: COLLAGE_IMAGES_COL1[0], top: "0",       right: "0",        width: "24.3%", height: "12%" },
+  { src: COLLAGE_IMAGES_COL1[1], top: "20.6%",   left: "14.9%",     width: "39%",   height: "15.7%" },
+  { src: COLLAGE_IMAGES_COL2[0], top: "13.8%",   right: "0",        width: "42.5%", height: "22.5%" },
+  { src: COLLAGE_IMAGES_COL1[2], top: "38.4%",   left: "0",         width: "42.3%", height: "25.9%" },
+  { src: COLLAGE_IMAGES_COL2[1], top: "38.4%",   right: "0",        width: "53.7%", height: "25.9%" },
+  { src: COLLAGE_IMAGES_COL1[3], top: "66.3%",   left: "11.2%",     width: "49.2%", height: "17.5%" },
+  { src: COLLAGE_IMAGES_COL2[2], top: "66.3%",   right: "0",        width: "37%",   height: "33.7%" },
+  { src: COLLAGE_IMAGES_COL2[3], top: "86%",     left: "35.1%",     width: "25.3%", height: "14%" },
 ];
 
 /* ── Star Night Carousel Images ── */

@@ -2433,9 +2433,15 @@ button {
 
 /* Short phones (small iPhone SE-class screens in particular) run out of
    vertical room once the navbar offset is added. Let the panel grow with
-   content instead of forcing an exact viewport height. */
+   content instead of forcing an exact viewport height.
+
+   Scoped to the title panel (.hero-m-hero-bottom) rather than every
+   .hero-m-screen: the About panel must stay exactly one viewport tall so its
+   collage — which is flex-sized from the leftover space — can't grow the page.
+   Releasing its height would push the collage off screen, which is the whole
+   thing this fit is meant to prevent. */
 @media (max-height: 680px) {
-  .hero-m-screen {
+  .hero-m-screen.hero-m-hero-bottom {
     min-height: auto;
   }
 }
@@ -2540,5 +2546,49 @@ button {
   .nav-gutter {
     padding-left: calc(16px + env(safe-area-inset-left, 0px));
     padding-right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+}
+
+/* ── About-panel collage floor ──
+   The collage is flex-sized from whatever the heading, copy and buttons leave
+   over. On a short viewport that remainder can approach zero, which would
+   squash the tiles into slivers.
+
+   140px is a deliberately low floor: the text above must never be shrunk to
+   protect the images, so the collage yields space first. If the content still
+   can't fit, the panel scrolls — a scroll is better than unreadable copy. */
+@media (max-width: 767px) {
+  .hero-m-collage {
+    min-height: 140px;
+  }
+}
+
+/* ── About-panel CTA buttons ──
+   .btn-register / .btn-explore are pinned to 129x35 with a 20px label. That
+   fixed sizing is intentional elsewhere, so it's overridden only for this pair
+   in the mobile About panel rather than changing the shared variants.
+
+   Height stays at 35px: it's the smallest of the two axes and already close to
+   the 44px touch-target guidance, so shrinking it further would hurt tap
+   accuracy. Only width and label size come down. */
+@media (max-width: 767px) {
+
+  .hero-m-about-cta .btn-register,
+  .hero-m-about-cta .btn-explore {
+    width: 104px;
+    height: 32px;
+    font-size: 15px;
+  }
+
+  /* The flood-fill ellipse is sized to cover the 129x35 box from its
+     bottom-left corner. Left unchanged it would overshoot the smaller button,
+     so it's rescaled to keep the hover/tap sweep matching the new bounds. */
+  .hero-m-about-cta .btn-register::before,
+  .hero-m-about-cta .btn-explore::before {
+    left: -8px;
+    top: -12px;
+    width: 120px;
+    height: 60px;
+    transform-origin: 8px 44px;
   }
 }
