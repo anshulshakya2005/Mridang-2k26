@@ -2388,3 +2388,126 @@ button {
     transform: translateY(0) scale(1);
   }
 }
+
+/* =========================================================
+   MOBILE HERO (≤767px)
+
+   Scoped helpers for HeroSectionMobile. They live in plain CSS
+   (not Tailwind arbitrary values) for the same reason the navbar
+   capsule does: unlayered rules always win, so a JIT miss can't
+   silently drop a constraint on the one breakpoint that has no
+   room to spare.
+
+   Nothing here is reachable at ≥768px, so the desktop
+   scroll-jacked hero is untouched.
+========================================================= */
+
+/* ── Panel gutter ──
+   One shared inline inset for every mobile panel so nothing — copy,
+   headings, images, buttons — ever touches the screen edge, and the
+   left/right rhythm stays identical from panel to panel.
+
+   Scales 20px → 32px across the range, and adds the iOS notch/home
+   indicator safe-area inset on top so landscape and rounded-corner
+   devices keep a real gutter too. */
+.hero-m-panel {
+  padding-left: calc(clamp(20px, 6vw, 32px) + env(safe-area-inset-left, 0px));
+  padding-right: calc(clamp(20px, 6vw, 32px) + env(safe-area-inset-right, 0px));
+}
+
+/* ── Full-height first panel ──
+   svh tracks the *small* viewport (URL bar visible), so the title +
+   countdown are guaranteed on screen without the 100vh overflow that
+   mobile Safari/Chrome introduce. dvh is the progressive upgrade;
+   vh is the floor for older browsers. */
+.hero-m-screen {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+@supports (min-height: 100dvh) {
+  .hero-m-screen {
+    min-height: 100dvh;
+  }
+}
+
+/* Short phones (small iPhone SE-class screens in particular) run out of
+   vertical room once the navbar offset is added. Let the panel grow with
+   content instead of forcing an exact viewport height. */
+@media (max-height: 680px) {
+  .hero-m-screen {
+    min-height: auto;
+  }
+}
+
+/* ── Carousel arrows ──
+   Overlaid on the image edges rather than pushed outside it: at 320-420px
+   any outside gutter either clips or steals width from the photo. The
+   44x44 hit area meets the WCAG 2.5.8 target-size minimum. */
+.hero-m-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+
+  color: #ffffff;
+  background: rgba(20, 0, 4, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
+  transition: background-color 200ms ease, transform 200ms ease;
+}
+
+.hero-m-nav svg {
+  width: 20px;
+  height: 20px;
+}
+
+.hero-m-nav:active {
+  background: rgba(255, 195, 0, 0.85);
+  color: #280001;
+  transform: translateY(-50%) scale(0.92);
+}
+
+.hero-m-nav-left {
+  left: 10px;
+}
+
+.hero-m-nav-right {
+  right: 10px;
+}
+
+/* ── Merch thumbnails ──
+   .merch-thumb is hard-coded to 60px for desktop. Four of them plus gaps
+   overflow a 320px column once the 40px page padding is counted, so the
+   mobile pass makes them fluid with a 44px floor. */
+@media (max-width: 767px) {
+  .merch-thumb {
+    width: clamp(44px, 15vw, 60px);
+    height: clamp(44px, 15vw, 60px);
+    padding: 3px;
+  }
+
+  /* Hover states stick on touch devices — drop the scale so a tapped
+     thumbnail doesn't stay visually enlarged after the finger lifts. */
+  .merch-thumb:hover {
+    transform: none;
+  }
+
+  /* The 129px fixed-width buttons just fit two-up at 320px
+     (40px padding + 16px gap + 258px = 314px). Shrinking the type a
+     notch keeps the labels comfortably inside the box. */
+  .btn-register,
+  .btn-explore {
+    font-size: 18px;
+  }
+}

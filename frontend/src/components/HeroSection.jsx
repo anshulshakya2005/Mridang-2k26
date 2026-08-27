@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import React, { useEffect, useState, useRef, useCallback, useId } from "react";
 import { motion, useScroll, useMotionValueEvent, AnimatePresence } from "framer-motion";
 import radioImg from "../assets/Radio.webp";
 import radioControl from "../assets/radio-control.webp";
@@ -10,6 +10,620 @@ import bandanaImg from "../assets/bandana.png";
 import bandana2Img from "../assets/bandana2.png";
 import iiituLogo from "../assets/ChatGPT Image Aug 27, 2026, 02_08_45 AM.png";
 import { Button } from "./ui/Button";
+
+/* ── Mobile detection hook ── */
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const handler = (e) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+
+  return isMobile;
+}
+
+/* ── StretchedText ─────────────────────────
+   Dorsa display type that fills its container's width exactly.
+
+   The glyph ink box is measured with getBBox() (re-measured once the webfont
+   resolves) and then becomes the viewBox. With preserveAspectRatio="none" the
+   wrapper's aspect-ratio is the only thing driving the stretch, so the layout
+   box always equals what you actually see.
+
+   That matters on mobile: the old markup sized the SVG with `height: 28vw` and
+   then stretched it with `transform: scaleY(1.5) scaleX(2.1)`. Transforms don't
+   feed back into layout, so the box stayed small while the glyphs overflowed
+   past the viewport — which is where most of the phantom whitespace came from.
+
+   stretch — how much taller the letters render vs. their natural ratio.
+   ───────────────────────────────────────── */
+function StretchedText({
+  text,
+  stretch = 1.4,
+  tone = "gradient",
+  outline = true,
+  fallbackRatio = 3,
+  className = "",
+  style,
+}) {
+  const gradientId = `stretched-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const textRef = useRef(null);
+  const [box, setBox] = useState(null);
+  const FONT_SIZE = 200;
+
+  useEffect(() => {
+    let frame = 0;
+    let cancelled = false;
+
+    const measure = () => {
+      const node = textRef.current;
+      if (!node || cancelled) return;
+      try {
+        const { x, y, width, height } = node.getBBox();
+        if (width > 0 && height > 0) setBox({ x, y, width, height });
+      } catch {
+        /* getBBox throws while the node isn't rendered — the fonts.ready pass retries */
+      }
+    };
+
+    frame = requestAnimationFrame(measure);
+    document.fonts?.ready?.then(() => {
+      if (!cancelled) frame = requestAnimationFrame(measure);
+    });
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [text]);
+
+  const viewBox = box
+    ? `${box.x} ${box.y} ${box.width} ${box.height}`
+    : `0 0 ${FONT_SIZE * fallbackRatio} ${FONT_SIZE}`;
+  const aspectRatio = (box ? box.width / box.height : fallbackRatio) / stretch;
+  const paint = tone === "white" ? "#FFFFFF" : `url(#${gradientId})`;
+
+  return (
+    <div
+      className={`w-full ${className}`}
+      style={{
+        aspectRatio: `${aspectRatio}`,
+        opacity: box ? 1 : 0,
+        transition: "opacity 450ms ease-out",
+        ...style,
+      }}
+    >
+      <svg
+        role="img"
+        aria-label={text}
+        className="block h-full w-full select-none"
+        viewBox={viewBox}
+        preserveAspectRatio="none"
+        style={{ overflow: "visible" }}
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="#FFFFFF" />
+            <stop offset="40%" stopColor="#FFB6B6" />
+            <stop offset="85%" stopColor="#320708" />
+          </linearGradient>
+        </defs>
+        <text
+          ref={textRef}
+          x="0"
+          y="0"
+          fontFamily="'Dorsa', sans-serif"
+          fontSize={FONT_SIZE}
+          fill={paint}
+        >
+          {text}
+        </text>
+        {outline && (
+          <text
+            x="0"
+            y="0"
+            fontFamily="'Dorsa', sans-serif"
+            fontSize={FONT_SIZE}
+            fill="none"
+            stroke={paint}
+            strokeWidth="1"
+          >
+            {text}
+          </text>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+/* Shared arrow glyphs for the mobile carousel */
+function ArrowGlyph({ direction }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {direction === "prev" ? (
+        <>
+          <path d="M19 12H5" />
+          <path d="M11 6l-6 6 6 6" />
+        </>
+      ) : (
+        <>
+          <path d="M5 12h14" />
+          <path d="M13 6l6 6-6 6" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/* ── Mobile Hero Section ──
+   Flat document flow (no scroll-jacking) split into five poster-style panels.
+   Every type size is clamped so the layout holds from 320px up to 767px. */
+function HeroSectionMobile() {
+  const [carouselIndex, setCarouselIndex] = useState(0);
+  const [merchIndex, setMerchIndex] = useState(0);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setMounted(true), 80);
+    return () => clearTimeout(t);
+  }, []);
+
+  const nextSlide = useCallback(() => {
+    setCarouselIndex((p) => (p + 1) % STAR_NIGHT_IMAGES.length);
+  }, []);
+  const prevSlide = useCallback(() => {
+    setCarouselIndex((p) => (p - 1 + STAR_NIGHT_IMAGES.length) % STAR_NIGHT_IMAGES.length);
+  }, []);
+
+  /* Swipe: commit on a 56px throw or a fast flick */
+  const handleDragEnd = useCallback(
+    (_event, info) => {
+      if (info.offset.x < -56 || info.velocity.x < -420) nextSlide();
+      else if (info.offset.x > 56 || info.velocity.x > 420) prevSlide();
+    },
+    [nextSlide, prevSlide]
+  );
+
+  /* Auto-advance; the timer restarts on every index change, so a manual
+     tap or swipe always gets a full dwell before the next auto step. */
+  useEffect(() => {
+    const id = setInterval(nextSlide, 6500);
+    return () => clearInterval(id);
+  }, [carouselIndex, nextSlide]);
+
+  const bodyText = { fontSize: "clamp(14px, 3.9vw, 17px)" };
+  const smallText = { fontSize: "clamp(13px, 3.6vw, 16px)" };
+
+  return (
+    <section id="hero" className="relative w-full overflow-hidden">
+
+      {/* ══════════ PANEL 1 — TITLE + COUNTDOWN ══════════ */}
+      <div className="hero-m-panel hero-m-screen relative flex w-full flex-col justify-center overflow-hidden pb-12 pt-[104px]">
+        {/* Mandala — anchored bottom-centre, half of it below the fold */}
+        <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[42%] select-none">
+          <img
+            src={mandala}
+            alt=""
+            aria-hidden="true"
+            draggable="false"
+            className="animate-rotate-ccw w-[135vw] max-w-none opacity-[0.16]"
+            style={{ animationDuration: "38s" }}
+          />
+        </div>
+
+        {/* Radio — fills the gap between navbar and title */}
+        <div
+          className={`animate-float pointer-events-none absolute right-[-15vw] top-[76px] w-[56vw] max-w-[250px] select-none ${mounted ? "animate-slide-up" : "opacity-0"}`}
+          style={{ animationFillMode: "both" }}
+        >
+          <img src={radioImg} alt="" aria-hidden="true" draggable="false" className="w-full opacity-75" />
+          <img
+            src={radioControl}
+            alt=""
+            aria-hidden="true"
+            draggable="false"
+            className="animate-rotate-cw absolute opacity-75"
+            style={{ top: "67%", left: "45%", width: "16%", animationDuration: "11s" }}
+          />
+        </div>
+
+        {/* Wordmark + kickers */}
+        <div
+          className={`relative z-10 w-full ${mounted ? "animate-slide-up" : "opacity-0"}`}
+          style={{ animationFillMode: "both" }}
+        >
+          <StretchedText text="MRIDANG" stretch={1.6} fallbackRatio={3.1} />
+          <div className="mt-2 flex items-baseline justify-between gap-3">
+            <span
+              className="font-dorsa leading-[0.8] tracking-[0.04em] text-white/75"
+              style={{ fontSize: "clamp(26px, 8.5vw, 40px)" }}
+            >
+              IIITU PRESENTS
+            </span>
+            <span
+              className="font-dorsa leading-[0.8] tracking-[0.04em] text-white/75"
+              style={{ fontSize: "clamp(26px, 8.5vw, 40px)" }}
+            >
+              INCOMING
+            </span>
+          </div>
+        </div>
+
+        {/* Countdown */}
+        <div
+          className={`relative z-10 mt-[7vh] flex w-full justify-center ${mounted ? "animate-slide-up" : "opacity-0"}`}
+          style={{ animationDelay: "220ms", animationFillMode: "both" }}
+        >
+          <div className="gradient-ring w-[80vw] max-w-[330px] rounded-[14px] bg-black/15 px-3 pb-3 pt-3.5 shadow-[0_0_8px_7px_rgba(0,0,0,0.45)]">
+            <div className="flex items-center justify-center rounded-[11px] border border-white/20 bg-black/35 py-2.5 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)]">
+              <div className="flex items-baseline justify-center gap-[3px]">
+                {COUNTDOWN_UNITS.map((unit, i) => (
+                  <React.Fragment key={unit.label}>
+                    <div
+                      className="flex flex-col items-center"
+                      style={{ minWidth: "clamp(38px, 11vw, 54px)" }}
+                    >
+                      <span
+                        className="font-imbue leading-[0.95] text-white"
+                        style={{ fontSize: "clamp(34px, 10.5vw, 50px)" }}
+                      >
+                        {unit.value}
+                      </span>
+                      <span
+                        className="font-imbue leading-tight text-white/70"
+                        style={{ fontSize: "clamp(11px, 3.2vw, 14px)" }}
+                      >
+                        {unit.label}
+                      </span>
+                    </div>
+                    {i < COUNTDOWN_UNITS.length - 1 && (
+                      <span
+                        className="font-imbue animate-colon-blink leading-[0.95] text-white/75"
+                        style={{ fontSize: "clamp(30px, 9vw, 44px)" }}
+                      >
+                        :
+                      </span>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+            <p
+              className="font-dorsa mt-2.5 text-center uppercase tracking-[0.22em] text-white/60"
+              style={{ fontSize: "clamp(15px, 4.6vw, 19px)" }}
+            >
+              Scroll to Explore
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* ══════════ PANEL 2 — ABOUT ══════════ */}
+      <div className="hero-m-panel relative w-full pb-[7vh] pt-[6vh]">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[-25%] flex justify-center overflow-hidden opacity-[0.07]">
+          <img
+            src={mandala}
+            alt=""
+            aria-hidden="true"
+            draggable="false"
+            className="animate-rotate-cw w-[130vw] max-w-none"
+            style={{ animationDuration: "45s" }}
+          />
+        </div>
+
+        <div className="relative z-10">
+          <div className="flex items-end gap-2.5">
+            <img src={mrImg} alt="Mridang" className="h-[54px] w-auto shrink-0 object-contain" />
+            <StretchedText
+              text="INCOMING"
+              stretch={1.3}
+              fallbackRatio={3.2}
+              tone="white"
+              outline={false}
+              className="min-w-0 flex-1"
+            />
+          </div>
+          <p className="font-sans mt-6 font-medium leading-[1.8] text-white/80" style={bodyText}>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
+            incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
+            exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+          </p>
+          <div className="mt-7 flex items-center gap-4">
+            <Button variant="explore">EXPLORE</Button>
+            <Button variant="register">REGISTER</Button>
+          </div>
+        </div>
+      </div>
+
+      {/* ══════════ PANEL 3 — STAR NIGHT ══════════ */}
+      <div className="hero-m-panel relative w-full pb-[7vh] pt-[4vh]">
+        <div className="relative w-full">
+          <motion.div
+            className="gradient-ring w-full overflow-hidden rounded-[14px] p-[5px]"
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.12}
+            dragMomentum={false}
+            onDragEnd={handleDragEnd}
+          >
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[10px] bg-black/25">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={carouselIndex}
+                  src={STAR_NIGHT_IMAGES[carouselIndex]}
+                  alt={`Star Night highlight ${carouselIndex + 1}`}
+                  className="h-full w-full object-cover"
+                  draggable="false"
+                  initial={{ opacity: 0, x: 32 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -32 }}
+                  transition={{ duration: 0.4, ease: "easeInOut" }}
+                />
+              </AnimatePresence>
+            </div>
+          </motion.div>
+
+          <button type="button" onClick={prevSlide} aria-label="Previous slide" className="hero-m-nav hero-m-nav-left">
+            <ArrowGlyph direction="prev" />
+          </button>
+          <button type="button" onClick={nextSlide} aria-label="Next slide" className="hero-m-nav hero-m-nav-right">
+            <ArrowGlyph direction="next" />
+          </button>
+        </div>
+
+        {/* Dots */}
+        <div className="mt-4 flex justify-center gap-2">
+          {STAR_NIGHT_IMAGES.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setCarouselIndex(i)}
+              aria-label={`Go to slide ${i + 1}`}
+              aria-current={i === carouselIndex}
+              className={`h-2 rounded-full transition-all duration-300 ${i === carouselIndex ? "w-6 bg-white" : "w-2 bg-white/30"}`}
+            />
+          ))}
+        </div>
+
+        <StretchedText
+          text="STAR-NIGHT"
+          stretch={1.25}
+          fallbackRatio={4}
+          tone="white"
+          outline={false}
+          className="mx-auto mt-5 max-w-[300px]"
+          style={{ width: "72%" }}
+        />
+        <p
+          className="font-sans mx-auto mt-3 max-w-[38ch] text-center font-medium leading-[1.7] text-white/70"
+          style={smallText}
+        >
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+          Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+        </p>
+        <div className="mt-6 flex justify-center">
+          <Button variant="explore">EXPLORE</Button>
+        </div>
+      </div>
+
+      {/* ══════════ PANEL 4 — MERCHANDISE ══════════ */}
+      <div className="hero-m-panel relative w-full pb-[7vh] pt-[4vh]">
+        <div className="flex items-end gap-2.5">
+          <img src={mrImg} alt="Mridang" className="h-[46px] w-auto shrink-0 object-contain" />
+          <StretchedText
+            text="MERCHANDISE"
+            stretch={1.25}
+            fallbackRatio={4.6}
+            tone="white"
+            outline={false}
+            className="min-w-0 flex-1"
+          />
+        </div>
+
+        <div className="relative mx-auto mt-6 aspect-square w-[74vw] max-w-[300px]">
+          <AnimatePresence mode="wait">
+            <motion.img
+              key={merchIndex}
+              src={MERCH_PRODUCTS[merchIndex].src}
+              alt={MERCH_PRODUCTS[merchIndex].label}
+              className="h-full w-full select-none object-contain drop-shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+              draggable="false"
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.92 }}
+              transition={{ duration: 0.35, ease: "easeInOut" }}
+            />
+          </AnimatePresence>
+        </div>
+
+        <div className="mt-5 flex justify-center gap-2.5">
+          {MERCH_PRODUCTS.map((product, i) => (
+            <button
+              key={product.label}
+              type="button"
+              onClick={() => setMerchIndex(i)}
+              aria-label={`Show ${product.label}`}
+              aria-pressed={i === merchIndex}
+              className={`merch-thumb overflow-hidden rounded-md transition-colors duration-300 ${i === merchIndex ? "merch-thumb-active" : "opacity-70"}`}
+            >
+              <img src={product.src} alt="" className="h-full w-full rounded-[6px] object-cover" />
+            </button>
+          ))}
+        </div>
+
+        <p
+          className="font-sans mx-auto mt-5 max-w-[38ch] text-center font-medium leading-[1.8] text-white/80"
+          style={smallText}
+        >
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
+          incididunt ut labore et dolore magna aliqua.
+        </p>
+        <div className="mt-6 flex justify-center">
+          <Button variant="explore">Shop Now</Button>
+        </div>
+      </div>
+
+      {/* ══════════ PANEL 5 — FOOTER INFO ══════════ */}
+      <div
+        className="hero-m-panel w-full pb-12 pt-9"
+        style={{
+          background:
+            "linear-gradient(105deg, #5E0000 0%, rgba(94,0,0,0.55) 45%, rgba(54,7,10,0) 100%)",
+        }}
+      >
+        <div className="flex items-center gap-4">
+          <img
+            src={mrImg}
+            alt="Mridang"
+            className="h-[52px] w-auto object-contain"
+            style={{ filter: "drop-shadow(2px 0 2px rgba(0,0,0,0.9))" }}
+          />
+          <img src={iiituLogo} alt="IIIT Una" className="h-[44px] w-auto object-contain" />
+        </div>
+
+        <p
+          className="font-serif mt-5 font-bold leading-[1.5] text-white"
+          style={{ fontSize: "clamp(12.5px, 3.4vw, 15px)" }}
+        >
+          Indian Institute of Information Technology Una,
+          <br />
+          Himachal Pradesh 177209
+        </p>
+
+        <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-7">
+          {/* Navigations */}
+          <nav aria-label="Footer navigation" className="flex flex-col gap-1.5">
+            <span
+              className="font-serif mb-0.5 font-bold text-white"
+              style={{ fontSize: "clamp(13px, 3.6vw, 15px)" }}
+            >
+              Navigations
+            </span>
+            {[
+              { label: "Schedule", href: "/schedule" },
+              { label: "Events", href: "/events" },
+              { label: "Sponsors", href: "#sponsors" },
+              { label: "Our Team", href: "#teams" },
+              { label: "About Us", href: "#hero" },
+            ].map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                className="font-sans font-light text-white/80 transition-colors active:text-white"
+                style={{ fontSize: "clamp(12.5px, 3.3vw, 14px)" }}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Socials */}
+          <div className="flex flex-col gap-2">
+            <span
+              className="font-serif mb-0.5 font-bold text-white"
+              style={{ fontSize: "clamp(13px, 3.6vw, 15px)" }}
+            >
+              Socials
+            </span>
+            {[
+              {
+                label: "mridang.iiitu",
+                href: "https://www.instagram.com/mridang.iiitu",
+                icon: (
+                  <>
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                  </>
+                ),
+              },
+              {
+                label: "mridang.iiitu.ac.in",
+                href: "https://mridang.iiitu.ac.in",
+                icon: (
+                  <>
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </>
+                ),
+              },
+              {
+                label: "Mridang IIITU",
+                href: "https://www.youtube.com/@MridangIIITU",
+                icon: (
+                  <>
+                    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"></path>
+                    <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+                  </>
+                ),
+              },
+            ].map((social) => (
+              <a
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-sans flex items-center gap-2 font-light text-white/80 transition-colors active:text-white"
+                style={{ fontSize: "clamp(12.5px, 3.3vw, 14px)" }}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="shrink-0"
+                  aria-hidden="true"
+                >
+                  {social.icon}
+                </svg>
+                <span className="truncate">{social.label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {/* Contacts */}
+        <div className="mt-7 flex flex-col gap-1 border-t border-white/15 pt-4">
+          <span
+            className="font-serif font-bold text-white"
+            style={{ fontSize: "clamp(13px, 3.6vw, 15px)" }}
+          >
+            Contacts
+          </span>
+          <a
+            href="mailto:mridang@iiitu.ac.in"
+            className="font-sans font-light text-white/80 transition-colors active:text-white"
+            style={{ fontSize: "clamp(12.5px, 3.3vw, 14px)" }}
+          >
+            mridang@iiitu.ac.in
+          </a>
+          <a
+            href="https://www.iiitu.ac.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-sans font-light text-white/80 transition-colors active:text-white"
+            style={{ fontSize: "clamp(12.5px, 3.3vw, 14px)" }}
+          >
+            www.iiitu.ac.in
+          </a>
+        </div>
+      </div>
+
+    </section>
+  );
+}
 
 const COUNTDOWN_UNITS = [
   { value: "45", label: "days" },
@@ -50,6 +664,7 @@ const MERCH_PRODUCTS = [
 ];
 
 export default function HeroSection() {
+  const isMobile = useIsMobile();
   const [mounted, setMounted] = useState(false);
   const containerRef = useRef(null);
 
@@ -128,6 +743,9 @@ export default function HeroSection() {
   /* Helpers */
   const aboutOnly = isAbout && !isStarNight;
   const starNightOnly = isStarNight && !isMerch;
+
+  /* ── Mobile layout — no scroll-jacking ── */
+  if (isMobile) return <HeroSectionMobile />;
 
   return (
     <section ref={containerRef} id="hero" className="relative w-full h-[450vh]">
