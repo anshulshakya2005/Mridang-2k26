@@ -1,0 +1,122 @@
+import { asyncHandler } from "../middlewares/asyncHandler.middleware.js";
+import { ApiError } from "../utils/apiError.util.js";
+import { ApiResponse } from "../utils/apiResponse.util.js";
+import { validateEventRegistrationInput } from "../utils/validateEventRegistrationInput.util.js";
+import { sendEventRegistrationConfirmationEmail } from "../utils/mailer.util.js";
+
+import {
+    createRegistration,
+    findByUserAndEvent,
+    countByEvent,
+} from "../repository/eventRegistration.repository.js";
+
+const DUPLICATE_KEY_ERROR_CODE = 11000;
+
+/**
+ * POST /api/registrations
+ * Requires `protect` - registers the authenticated user for a
+ * (frontend-hardcoded) event. Contact fields are always taken
+ * from req.user, never from the request body, so they can't
+ * be spoofed even via a direct API call.
+ */
+const registerForEvent = asyncHandler(async (req, res) => {
+    const errors = validateEventRegistrationInput(req.body);
+
+    if (errors.length > 0) {
+        throw new ApiError(400, errors[0], errors);
+    }
+
+    const eventTitle = req.body.eventTitle.trim();
+
+    const existingRegistration = await findByUserAndEvent(
+        req.user._id,
+        eventTitle
+    );
+
+    if (existingRegistration) {
+        throw new ApiError(
+            409,
+            "You have already registered for this event"
+        );
+    }
+
+    let registration;
+
+    try {
+        registration = await createRegistration({
+            user: req.user._id,
+            eventTitle,
+            firstName: req.body.firstName.trim(),
+            middleName: req.body.middleName?.trim() || "",
+            lastName: req.body.lastName.trim(),
+            email: req.user.email,
+            phone: req.user.phone,
+            college: req.user.college,
+            rollNo: req.user.rollNo,
+            numberOfMembers: Number(req.body.numberOfMembers),
+            performanceLink: req.body.performanceLink?.trim() || "",
+            message: req.body.message?.trim() || "",
+        });
+    } catch (error) {
+        if (error?.code === DUPLICATE_KEY_ERROR_CODE) {
+            throw new ApiError(
+                409,
+                "You have already registered for this event"
+            );
+        }
+
+        throw error;
+    }
+
+    // Best-effort - a flaky SMTP connection should not make an
+    // otherwise-successful registration look like it failed.
+    try {
+        await sendEventRegistrationConfirmationEmail(req.user.email, {
+            fullName: req.user.name,
+            eventTitle,
+        });
+    } catch (error) {
+        console.error(
+            "Failed to send registration confirmation email:",
+            error.message
+        );
+    }
+
+    return res.status(201).json(
+        new ApiResponse(
+            201,
+            {
+                id: registration._id,
+                eventTitle: registration.eventTitle,
+                status: registration.status,
+                paymentStatus: registration.paymentStatus,
+            },
+            "Registration successful"
+        )
+    );
+});
+
+/**
+ * GET /api/registrations/count/:eventTitle
+ * Requires `protect` - returns how many people have registered
+ * for the given event title. Any logged-in user can check this;
+ * it does not expose any personal data.
+ */
+const getEventRegistrationCount = asyncHandler(async (req, res) => {
+    const eventTitle = req.params.eventTitle?.trim();
+
+    if (!eventTitle) {
+        throw new ApiError(400, "Event title is required");
+    }
+
+    const count = await countByEvent(eventTitle);
+
+    return res.status(200).json(
+        new ApiResponse(200, { eventTitle, count }, "Registration count")
+    );
+});
+
+export {
+    registerForEvent,
+    getEventRegistrationCount,
+};

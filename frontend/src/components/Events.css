@@ -1538,6 +1538,37 @@
   background: rgba(92, 0, 4, 0.82);
 }
 
+/* =========================================
+   LOCKED FIELDS (from logged-in account)
+========================================= */
+
+.registration-field-locked {
+  background: rgba(50, 0, 0, 0.55) !important;
+  color: rgba(255, 255, 255, 0.75) !important;
+  cursor: not-allowed;
+}
+
+.registration-field-locked:focus {
+  border-color: rgba(255, 255, 255, 0.55) !important;
+  background: rgba(50, 0, 0, 0.55) !important;
+}
+
+
+/* =========================================
+   FORM ERROR MESSAGE
+========================================= */
+
+.registration-error-message {
+  margin: 0 0 12px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  color: #ff9797;
+
+  text-align: center;
+}
+
 
 /* =========================================
    MESSAGE

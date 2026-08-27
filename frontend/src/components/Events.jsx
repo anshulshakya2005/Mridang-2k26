@@ -8,6 +8,9 @@ import mridang from "../assets/events/Group 3.png";
 import "./Events.css";
 import { MdOutlineSearch } from "react-icons/md";
 import { Button } from "../components/ui/Button";
+import AuthModal from "../components/AuthModal";
+import { useAuth } from "../context/AuthContext";
+import { registerForEvent } from "../lib/authApi";
 const events = [
   {
     title: "STAR-NIGHT",
@@ -76,11 +79,14 @@ const events = [
 ];
 
 export default function Events() {
+  const { user } = useAuth();
+
   const [search, setSearch] = useState("");
 const [selectedEvent, setSelectedEvent] = useState(null);
 const [isModalOpen, setIsModalOpen] = useState(false);
 const [isRegistering, setIsRegistering] = useState(false);
 const [isAnimating, setIsAnimating] = useState(false);
+const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
 const [formData, setFormData] = useState({
   firstName: "",
@@ -96,6 +102,7 @@ const [formData, setFormData] = useState({
 });
 
 const [isSubmitting, setIsSubmitting] = useState(false);
+const [formError, setFormError] = useState("");
 const modalRef = useRef(null);
 const registerButtonRef = useRef(null);
 const registrationScreenRef = useRef(null);
@@ -143,10 +150,10 @@ const resetRegistrationForm = () => {
     firstName: "",
     middleName: "",
     lastName: "",
-    email: "",
-    phone: "",
-    institution: "",
-    rollNumber: "",
+    email: user?.email || "",
+    phone: user?.phone || "",
+    institution: user?.college || "",
+    rollNumber: user?.rollNo || "",
     numberOfMembers: "",
     performanceLink: "",
     message: "",
@@ -158,58 +165,36 @@ const handleSubmit = async (e) => {
 
   if (isSubmitting) return;
 
-  const registrationApiUrl = import.meta.env.VITE_REGISTRATION_API_URL;
-
-  if (!registrationApiUrl) {
-    console.error(
-      "Missing VITE_REGISTRATION_API_URL. Add it to your frontend .env file."
-    );
-    alert("Registration API URL is not configured yet.");
-    return;
-  }
-
+  // Contact fields (email/phone/institution/rollNumber) are locked
+  // to the logged-in user's account and are not sent as free text -
+  // the backend always fills those from the authenticated session.
   const payload = {
-    ...formData,
+    eventTitle: selectedEvent?.title || "",
+    firstName: formData.firstName,
+    middleName: formData.middleName,
+    lastName: formData.lastName,
     numberOfMembers: formData.numberOfMembers
       ? Number(formData.numberOfMembers)
       : 0,
-    event: selectedEvent?.title || "",
+    performanceLink: formData.performanceLink,
+    message: formData.message,
   };
 
   try {
     setIsSubmitting(true);
+    setFormError("");
 
-    const response = await fetch(registrationApiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify(payload),
-    });
+    const data = await registerForEvent(payload);
 
-    let data = {};
-
-    try {
-      data = await response.json();
-    } catch {
-      data = {};
-    }
-
-    if (!response.ok) {
-      throw new Error(
-        data.message || data.error || "Registration failed. Please try again."
-      );
-    }
-
-    console.log("Registration successful:", data);
-    alert(data.message || "Registration successful!");
+    alert(data?.message || "Registration successful!");
 
     resetRegistrationForm();
     backToEventDetails();
   } catch (error) {
     console.error("Registration error:", error);
-    alert(error.message || "Registration failed. Please try again.");
+    setFormError(
+      error.message || "Registration failed. Please try again."
+    );
   } finally {
     setIsSubmitting(false);
   }
@@ -292,6 +277,24 @@ const cancelRegistrationAnimation = () => {
 
 const openRegistrationForm = () => {
   if (isAnimating || isRegistering) return;
+
+  // Registration requires an account - if the visitor isn't
+  // logged in, send them to the login modal instead of the form.
+  if (!user) {
+    setIsAuthModalOpen(true);
+    return;
+  }
+
+  // Prefill + lock the fields that come from the verified
+  // account rather than free text.
+  setFormError("");
+  setFormData((prev) => ({
+    ...prev,
+    email: user.email || "",
+    phone: user.phone || "",
+    institution: user.college || "",
+    rollNumber: user.rollNo || "",
+  }));
 
   const morph = registrationMorphRef.current;
   const label = registrationMorphLabelRef.current;
@@ -600,6 +603,11 @@ const closeModal = () => {
  return (
     <>
     <Navbar/>
+  <AuthModal
+    isOpen={isAuthModalOpen}
+    onClose={() => setIsAuthModalOpen(false)}
+    initialMode="login"
+  />
   <section className="events-page">
 
     <div className="events-header">
@@ -841,6 +849,10 @@ const closeModal = () => {
 
       <form className="event-registration-form" onSubmit={handleSubmit}>
 
+        {formError && (
+          <p className="registration-error-message">{formError}</p>
+        )}
+
         {/* ROW 1 */}
         <div className="registration-row registration-three-columns">
 
@@ -901,6 +913,9 @@ const closeModal = () => {
               placeholder="example@gmail.com"
               value={formData.email}
               onChange={handleFormChange}
+              readOnly
+              title="Locked to your account email"
+              className="registration-field-locked"
               required
             />
           </div>
@@ -915,6 +930,9 @@ const closeModal = () => {
               placeholder="Eg 7932263350"
               value={formData.phone}
               onChange={handleFormChange}
+              readOnly
+              title="Locked to your account phone number"
+              className="registration-field-locked"
               required
             />
           </div>
@@ -934,6 +952,9 @@ const closeModal = () => {
               placeholder="Eg Indian Institute of Information Technology, Una"
               value={formData.institution}
               onChange={handleFormChange}
+              readOnly
+              title="Locked to your account college"
+              className="registration-field-locked"
               required
             />
           </div>
@@ -948,6 +969,9 @@ const closeModal = () => {
               placeholder="Eg 123BTEC456"
               value={formData.rollNumber}
               onChange={handleFormChange}
+              readOnly
+              title="Locked to your account roll number"
+              className="registration-field-locked"
               required
             />
           </div>

@@ -221,7 +221,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center px-4 auth-modal-overlay"
+      className="fixed inset-0 z-[10000] flex items-center justify-center px-4 auth-modal-overlay"
       onClick={onClose}
     >
       <div
