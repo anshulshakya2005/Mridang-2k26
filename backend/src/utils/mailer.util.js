@@ -58,6 +58,60 @@ const sendOtpEmail = async (to, otp) => {
     });
 };
 
+/**
+ * Sends a confirmation email after a successful event
+ * registration, including social links so attendees can
+ * follow along for updates.
+ */
+const sendEventRegistrationConfirmationEmail = async (
+    to,
+    { fullName, eventTitle }
+) => {
+    const transporter = getTransporter();
+
+    const fromAddress =
+        process.env.SMTP_USER;
+
+    const youtubeUrl = "https://www.youtube.com/@MridangIIITU";
+    const instagramUrl = "https://www.instagram.com/mridang_iiitu/";
+
+    await transporter.sendMail({
+        from: `"Mridang 2k26" <${fromAddress}>`,
+        to,
+        subject: `Registration confirmed - ${eventTitle} | Mridang 2k26`,
+        text:
+            `Hi ${fullName},\n\n` +
+            `You have registered for ${eventTitle} successfully.\n\n` +
+            `The team will review your application and will contact you shortly.\n\n` +
+            `Follow us:\n` +
+            `YouTube - ${youtubeUrl}\n` +
+            `Instagram - ${instagramUrl}\n`,
+        html: `
+            <div style="font-family: sans-serif; font-size: 15px; color: #1a0a10; line-height: 1.6;">
+                <p>Hi ${fullName},</p>
+                <p>
+                    You have registered for <strong>${eventTitle}</strong> successfully.
+                </p>
+                <p>
+                    The team will review your application and will contact you shortly.
+                </p>
+                <p style="margin-top: 24px;">Follow us:</p>
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <a href="${youtubeUrl}" style="text-decoration: none; color: #1a0a10; display: inline-flex; align-items: center; gap: 6px;">
+                        <img src="https://cdn.simpleicons.org/youtube/FF0000" alt="YouTube" width="20" height="20" style="vertical-align: middle;" />
+                        YouTube
+                    </a>
+                    <a href="${instagramUrl}" style="text-decoration: none; color: #1a0a10; display: inline-flex; align-items: center; gap: 6px;">
+                        <img src="https://cdn.simpleicons.org/instagram/E1306C" alt="Instagram" width="20" height="20" style="vertical-align: middle;" />
+                        Instagram
+                    </a>
+                </div>
+            </div>
+        `,
+    });
+};
+
 export {
     sendOtpEmail,
+    sendEventRegistrationConfirmationEmail,
 };

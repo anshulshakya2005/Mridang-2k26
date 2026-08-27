@@ -3,6 +3,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 
 import authRoutes from "./routes/auth.routes.js";
+import registrationRoutes from "./routes/registration.routes.js";
 
 const app =
     express();
@@ -63,6 +64,11 @@ app.get(
 app.use(
     "/api/auth",
     authRoutes
+);
+
+app.use(
+    "/api/registrations",
+    registrationRoutes
 );
 
 app.use(
