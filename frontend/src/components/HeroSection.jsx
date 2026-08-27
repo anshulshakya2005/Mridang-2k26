@@ -618,8 +618,27 @@ function HeroSectionMobile() {
         </div>
       </div>
 
-      {/* ══════════ PANEL 3 — STAR NIGHT ══════════ */}
-      <div className="hero-m-panel relative w-full pb-[7vh] pt-[4vh]">
+      {/* ══════════ PANEL 3 — STAR NIGHT ══════════
+          Mobile order is heading → carousel → dots → copy → CTA. Desktop keeps
+          the carousel first with the title underneath; the two layouts are
+          separate trees, so this reorder doesn't touch it. */}
+      <div className="hero-m-panel relative w-full pb-[7vh] pt-[11vh]">
+        {/* Title sits above the carousel so the section is named before its
+            content, matching the other mobile panels.
+
+            Horizontal position is set by marginRight against an auto left
+            margin: at 72% wide, centring implies 14% either side, so values
+            below 14% sit right of centre and above 14% sit left of it. */}
+        <StretchedText
+          text="STAR-NIGHT"
+          stretch={1.25}
+          fallbackRatio={4}
+          tone="white"
+          outline={false}
+          className="mb-5 max-w-[300px]"
+          style={{ width: "72%", marginLeft: "auto", marginRight: "16%" }}
+        />
+
         <div className="relative w-full">
           <motion.div
             className="gradient-ring w-full overflow-hidden rounded-[14px] p-[5px]"
@@ -668,17 +687,8 @@ function HeroSectionMobile() {
           ))}
         </div>
 
-        <StretchedText
-          text="STAR-NIGHT"
-          stretch={1.25}
-          fallbackRatio={4}
-          tone="white"
-          outline={false}
-          className="mx-auto mt-5 max-w-[300px]"
-          style={{ width: "72%" }}
-        />
         <p
-          className="font-sans mx-auto mt-3 max-w-[38ch] text-center font-medium leading-[1.7] text-white/70"
+          className="font-sans mx-auto mt-4 max-w-[38ch] text-center font-medium leading-[1.7] text-white/70"
           style={smallText}
         >
           Lorem ipsum dolor sit amet, consectetur adipiscing elit.
