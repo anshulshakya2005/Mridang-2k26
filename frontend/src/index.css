@@ -2457,50 +2457,18 @@ button {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* ── Carousel arrows ──
-   Overlaid on the image edges rather than pushed outside it: at 320-420px
-   any outside gutter either clips or steals width from the photo. The
-   44x44 hit area meets the WCAG 2.5.8 target-size minimum. */
-.hero-m-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 10;
+/* ── Carousel arrows on mobile ──
+   The mobile Star Night carousel uses the shared .carousel-arrow classes so it
+   matches desktop. Only the tap target needs adjusting: the desktop rules give
+   a 40x36 box, below the 44px WCAG 2.5.8 minimum, which matters far more on
+   touch. Padding grows the hit area without moving the glyph, since the SVG
+   keeps its own fixed size. */
+@media (max-width: 767px) {
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 44px;
-  height: 44px;
-  border-radius: 9999px;
-
-  color: #ffffff;
-  background: rgba(20, 0, 4, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-
-  transition: background-color 200ms ease, transform 200ms ease;
-}
-
-.hero-m-nav svg {
-  width: 20px;
-  height: 20px;
-}
-
-.hero-m-nav:active {
-  background: rgba(255, 195, 0, 0.85);
-  color: #280001;
-  transform: translateY(-50%) scale(0.92);
-}
-
-.hero-m-nav-left {
-  left: 10px;
-}
-
-.hero-m-nav-right {
-  right: 10px;
+  .carousel-arrow {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 /* ── Merch thumbnails ──

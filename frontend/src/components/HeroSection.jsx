@@ -172,25 +172,6 @@ function StretchedText({
   );
 }
 
-/* Shared arrow glyphs for the mobile carousel */
-function ArrowGlyph({ direction }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {direction === "prev" ? (
-        <>
-          <path d="M19 12H5" />
-          <path d="M11 6l-6 6 6 6" />
-        </>
-      ) : (
-        <>
-          <path d="M5 12h14" />
-          <path d="M13 6l6 6-6 6" />
-        </>
-      )}
-    </svg>
-  );
-}
-
 /* ── Mobile Hero Section ──
    Flat document flow (no scroll-jacking) split into five poster-style panels.
    Every type size is clamped so the layout holds from 320px up to 767px. */
@@ -635,11 +616,20 @@ function HeroSectionMobile() {
           fallbackRatio={4}
           tone="white"
           outline={false}
-          className="mb-5 max-w-[300px]"
-          style={{ width: "72%", marginLeft: "auto", marginRight: "16%" }}
+          className="max-w-[300px]"
+          style={{
+            width: "72%",
+            marginLeft: "auto",
+            marginRight: "16%",
+            marginBottom: "clamp(56px, 9vh, 96px)",
+          }}
         />
 
-        <div className="relative w-full">
+        {/* Carousel row — the frame is narrower than the panel so the arrows can
+            sit in the gutters either side rather than overlapping the photo.
+            mx-auto centres the frame; the arrows are positioned against this
+            full-width wrapper. */}
+        <div className="relative mx-auto w-[78%]">
           <motion.div
             className="gradient-ring w-full overflow-hidden rounded-[14px] p-[5px]"
             drag="x"
@@ -665,11 +655,33 @@ function HeroSectionMobile() {
             </div>
           </motion.div>
 
-          <button type="button" onClick={prevSlide} aria-label="Previous slide" className="hero-m-nav hero-m-nav-left">
-            <ArrowGlyph direction="prev" />
+          {/* Arrows use the shared .carousel-arrow classes — the same bare
+              stroked glyph and horizontal stretch-on-press as desktop, rather
+              than the circular buttons this panel had before.
+
+              Negative offsets place them outside the frame, in the space freed
+              by narrowing it to 78%. */}
+          <button
+            type="button"
+            onClick={prevSlide}
+            aria-label="Previous slide"
+            className="carousel-arrow carousel-arrow-prev absolute left-[-13%] top-1/2 z-10"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.7" strokeLinecap="butt" strokeLinejoin="miter">
+              <path d="M20 12H5" />
+              <path d="M10 7L5 12L10 17" />
+            </svg>
           </button>
-          <button type="button" onClick={nextSlide} aria-label="Next slide" className="hero-m-nav hero-m-nav-right">
-            <ArrowGlyph direction="next" />
+          <button
+            type="button"
+            onClick={nextSlide}
+            aria-label="Next slide"
+            className="carousel-arrow carousel-arrow-next absolute right-[-13%] top-1/2 z-10"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.7" strokeLinecap="butt" strokeLinejoin="miter">
+              <path d="M4 12h15" />
+              <path d="M14 7l5 5-5 5" />
+            </svg>
           </button>
         </div>
 
