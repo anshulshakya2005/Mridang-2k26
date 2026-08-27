@@ -1,0 +1,69 @@
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api/auth";
+
+async function request(path, options = {}) {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+
+  let data = null;
+
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const message =
+      data?.message || "Something went wrong. Please try again.";
+    throw new Error(message);
+  }
+
+  return data;
+}
+
+export function initiateSignup(payload) {
+  return request("/signup/initiate", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function resendSignupOtp(email) {
+  return request("/signup/resend-otp", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function verifySignupOtp(email, otp) {
+  return request("/signup/verify", {
+    method: "POST",
+    body: JSON.stringify({ email, otp }),
+  });
+}
+
+export function login(email, password) {
+  return request("/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export function getMe() {
+  return request("/me", {
+    method: "GET",
+  });
+}
+
+export function logout() {
+  return request("/logout", {
+    method: "POST",
+  });
+}

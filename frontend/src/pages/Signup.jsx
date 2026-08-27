@@ -1,13 +1,126 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { EyeOff, Eye, ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { Button } from '../components/ui/Button';
+import { initiateSignup, resendSignupOtp, verifySignupOtp } from '../lib/authApi';
+
+const RESEND_COOLDOWN_SECONDS = 30;
+
+const emptyForm = {
+  fullName: '',
+  rollNo: '',
+  college: '',
+  email: '',
+  phone: '',
+  password: '',
+  confirmPassword: '',
+};
 
 export default function Signup() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [step, setStep] = useState(1);
+
+  const [form, setForm] = useState(emptyForm);
+  const [otp, setOtp] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  const navigate = useNavigate();
+  const cooldownIntervalRef = useRef(null);
+
+  const startResendCooldown = () => {
+    setResendCooldown(RESEND_COOLDOWN_SECONDS);
+
+    if (cooldownIntervalRef.current) {
+      clearInterval(cooldownIntervalRef.current);
+    }
+
+    cooldownIntervalRef.current = setInterval(() => {
+      setResendCooldown((prev) => {
+        if (prev <= 1) {
+          clearInterval(cooldownIntervalRef.current);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (cooldownIntervalRef.current) {
+        clearInterval(cooldownIntervalRef.current);
+      }
+    };
+  }, []);
+
+  const handleFieldChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSignupSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+
+    if (form.password !== form.confirmPassword) {
+      setError('Password and confirm password do not match');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      await initiateSignup(form);
+      setStep(2);
+      setInfo('OTP sent to your email.');
+      startResendCooldown();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    setIsSubmitting(true);
+
+    try {
+      await verifySignupOtp(form.email, otp);
+      setInfo('Account verified! Redirecting to login...');
+      setTimeout(() => navigate('/login'), 1200);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (resendCooldown > 0 || isSubmitting) return;
+
+    setError('');
+    setInfo('');
+    setIsSubmitting(true);
+
+    try {
+      await resendSignupOtp(form.email);
+      setInfo('A new OTP has been sent to your email.');
+      startResendCooldown();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="relative min-h-screen w-full flex flex-col pt-48 pb-12 font-sans">
@@ -16,7 +129,6 @@ export default function Signup() {
       {/* Container for the form */}
       <div className="flex-1 flex items-center justify-center px-4 w-full h-full relative z-10 mt-16 lg:mt-24 animate-page-in">
 
-        {/* Glassmorphism Card */}
         {/* Glassmorphism Card */}
         <div className={`w-full ${step === 1 ? 'max-w-[650px]' : 'max-w-[420px]'} bg-[#1a0a10]/80 backdrop-blur-2xl border-[2px] border-white/80 rounded-[20px] py-8 md:py-10 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300`}>
           {step === 1 ? (
@@ -33,14 +145,28 @@ export default function Signup() {
               </h2>
             </div>
 
-            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={(e) => { e.preventDefault(); setStep(2); }}>
+            {(error || info) && (
+              <p
+                className={`text-center text-[13px] font-[600] px-[16px] mb-2 ${
+                  error ? 'text-red-400' : 'text-emerald-400'
+                }`}
+              >
+                {error || info}
+              </p>
+            )}
+
+            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleSignupSubmit}>
               {/* Row 1: Full Name & Roll No */}
               <div className="flex flex-col md:flex-row gap-5 md:gap-[24px]">
                 <div className="flex flex-col gap-1.5 md:w-[348px] shrink-0">
                   <label className="text-white/90 text-[15px] font-[650]">Full Name</label>
                   <input
                     type="text"
+                    name="fullName"
+                    value={form.fullName}
+                    onChange={handleFieldChange}
                     placeholder="Neil Nitin Mukesh"
+                    required
                     className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
@@ -48,7 +174,11 @@ export default function Signup() {
                   <label className="text-white/90 text-[15px] font-[650]">College Roll No.</label>
                   <input
                     type="text"
+                    name="rollNo"
+                    value={form.rollNo}
+                    onChange={handleFieldChange}
                     placeholder="214BTEC2026"
+                    required
                     className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
@@ -59,7 +189,11 @@ export default function Signup() {
                 <label className="text-white/90 text-[15px] font-[650]">College Name</label>
                 <input
                   type="text"
+                  name="college"
+                  value={form.college}
+                  onChange={handleFieldChange}
                   placeholder="Indian Institute of Information Technology, Una"
+                  required
                   className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                 />
               </div>
@@ -70,7 +204,11 @@ export default function Signup() {
                   <label className="text-white/90 text-[15px] font-[650]">Email</label>
                   <input
                     type="email"
+                    name="email"
+                    value={form.email}
+                    onChange={handleFieldChange}
                     placeholder="example@gmail.com"
+                    required
                     className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
@@ -78,7 +216,11 @@ export default function Signup() {
                   <label className="text-white/90 text-[15px] font-[650]">Phone No.</label>
                   <input
                     type="tel"
+                    name="phone"
+                    value={form.phone}
+                    onChange={handleFieldChange}
                     placeholder="0000000000"
+                    required
                     className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
@@ -90,7 +232,12 @@ export default function Signup() {
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
+                    name="password"
+                    value={form.password}
+                    onChange={handleFieldChange}
                     placeholder="***********"
+                    required
+                    minLength={8}
                     className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
                   />
                   <button
@@ -109,7 +256,12 @@ export default function Signup() {
                 <div className="relative">
                   <input
                     type={showConfirmPassword ? "text" : "password"}
+                    name="confirmPassword"
+                    value={form.confirmPassword}
+                    onChange={handleFieldChange}
                     placeholder="***********"
+                    required
+                    minLength={8}
                     className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
                   />
                   <button
@@ -127,9 +279,10 @@ export default function Signup() {
                 <Button
                   variant="register"
                   type="submit"
+                  disabled={isSubmitting}
                   className="!w-full !h-[45px] text-lg rounded-[6px] register-full-width"
                 >
-                  SIGN UP
+                  {isSubmitting ? 'PLEASE WAIT...' : 'SIGN UP'}
                 </Button>
               </div>
 
@@ -144,7 +297,7 @@ export default function Signup() {
             <div className="relative flex items-center justify-center mb-6" style={{ marginTop: '20px' }}>
               <button 
                 type="button"
-                onClick={() => setStep(1)}
+                onClick={() => { setStep(1); setError(''); setInfo(''); }}
                 className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-xl text-white/70 hover:text-white transition-all shadow-[0_4px_12px_rgba(0,0,0,0.1)]"
               >
                 <ArrowLeft size={20} strokeWidth={2.5} />
@@ -154,13 +307,26 @@ export default function Signup() {
               </h2>
             </div>
 
-            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={(e) => e.preventDefault()}>
+            {(error || info) && (
+              <p
+                className={`text-center text-[13px] font-[600] px-[16px] mb-2 ${
+                  error ? 'text-red-400' : 'text-emerald-400'
+                }`}
+              >
+                {error || info}
+              </p>
+            )}
+
+            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleVerifyOtp}>
               <div className="flex flex-col gap-1.5">
                 <label className="text-white/90 text-[15px] font-[650]">OTP</label>
                 <input
                   type="text"
                   maxLength="4"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
                   placeholder="0 0 0 0"
+                  required
                   className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[16px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors text-center tracking-[0.5em]"
                 />
               </div>
@@ -169,14 +335,22 @@ export default function Signup() {
                 <Button
                   variant="register"
                   type="submit"
+                  disabled={isSubmitting}
                   className="!w-full !h-[45px] text-lg rounded-[6px] register-full-width"
                 >
-                  Verify
+                  {isSubmitting ? 'PLEASE WAIT...' : 'Verify'}
                 </Button>
               </div>
 
-              <p className="text-center text-white/70 text-[14px] mt-2 font-[650] tracking-wider cursor-pointer hover:text-white transition-colors">
-                RESEND CODE
+              <p
+                onClick={handleResendOtp}
+                className={`text-center text-white/70 text-[14px] mt-2 font-[650] tracking-wider transition-colors ${
+                  resendCooldown > 0 || isSubmitting
+                    ? 'opacity-50 cursor-not-allowed'
+                    : 'cursor-pointer hover:text-white'
+                }`}
+              >
+                {resendCooldown > 0 ? `RESEND CODE (${resendCooldown}s)` : 'RESEND CODE'}
               </p>
             </form>
           </div>

@@ -1,12 +1,80 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { EyeOff, Eye, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from './ui/Button';
+import { initiateSignup, resendSignupOtp, verifySignupOtp } from '../lib/authApi';
+import { useAuth } from '../context/AuthContext';
+
+const RESEND_COOLDOWN_SECONDS = 30;
+
+const emptySignupForm = {
+  fullName: '',
+  rollNo: '',
+  college: '',
+  email: '',
+  phone: '',
+  password: '',
+  confirmPassword: '',
+};
+
+const emptyLoginForm = {
+  email: '',
+  password: '',
+};
 
 export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
   const [mode, setMode] = useState(initialMode); // 'signup' or 'login'
   const [step, setStep] = useState(1); // 1 for form, 2 for OTP
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [signupForm, setSignupForm] = useState(emptySignupForm);
+  const [loginForm, setLoginForm] = useState(emptyLoginForm);
+  const [otp, setOtp] = useState('');
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const cooldownIntervalRef = useRef(null);
+
+  const startResendCooldown = () => {
+    setResendCooldown(RESEND_COOLDOWN_SECONDS);
+
+    if (cooldownIntervalRef.current) {
+      clearInterval(cooldownIntervalRef.current);
+    }
+
+    cooldownIntervalRef.current = setInterval(() => {
+      setResendCooldown((prev) => {
+        if (prev <= 1) {
+          clearInterval(cooldownIntervalRef.current);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
+  const resetAllState = () => {
+    setStep(1);
+    setMode(initialMode);
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+    setSignupForm(emptySignupForm);
+    setLoginForm(emptyLoginForm);
+    setOtp('');
+    setError('');
+    setInfo('');
+    setResendCooldown(0);
+
+    if (cooldownIntervalRef.current) {
+      clearInterval(cooldownIntervalRef.current);
+    }
+  };
 
   // Prevent background scrolling when modal is open
   useEffect(() => {
@@ -27,23 +95,118 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
   // Reset state when modal closes
   useEffect(() => {
     if (!isOpen) {
-      setStep(1);
-      setMode(initialMode);
-      setShowPassword(false);
-      setShowConfirmPassword(false);
+      resetAllState();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialMode]);
+
+  // Clean up the resend cooldown timer on unmount
+  useEffect(() => {
+    return () => {
+      if (cooldownIntervalRef.current) {
+        clearInterval(cooldownIntervalRef.current);
+      }
+    };
+  }, []);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSignupFieldChange = (e) => {
+    const { name, value } = e.target;
+    setSignupForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleLoginFieldChange = (e) => {
+    const { name, value } = e.target;
+    setLoginForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSignupSubmit = async (e) => {
     e.preventDefault();
-    setStep(2); // Move to OTP verification
+    setError('');
+    setInfo('');
+
+    if (signupForm.password !== signupForm.confirmPassword) {
+      setError('Password and confirm password do not match');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      await initiateSignup(signupForm);
+      setStep(2);
+      setInfo('OTP sent to your email.');
+      startResendCooldown();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleLoginSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    setIsSubmitting(true);
+
+    try {
+      await login(loginForm.email, loginForm.password);
+      onClose();
+      navigate('/');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    setIsSubmitting(true);
+
+    try {
+      await verifySignupOtp(signupForm.email, otp);
+      setInfo('Account verified. You can now log in.');
+      setMode('login');
+      setStep(1);
+      setLoginForm({ email: signupForm.email, password: '' });
+      setSignupForm(emptySignupForm);
+      setOtp('');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (resendCooldown > 0 || isSubmitting) return;
+
+    setError('');
+    setInfo('');
+    setIsSubmitting(true);
+
+    try {
+      await resendSignupOtp(signupForm.email);
+      setInfo('A new OTP has been sent to your email.');
+      startResendCooldown();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleBackClick = () => {
     if (step === 2) {
       setStep(1);
+      setOtp('');
+      setError('');
+      setInfo('');
     } else {
       onClose();
     }
@@ -52,6 +215,8 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
   const switchMode = () => {
     setMode(mode === 'signup' ? 'login' : 'signup');
     setStep(1);
+    setError('');
+    setInfo('');
   };
 
   return (
@@ -81,14 +246,28 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
             </h2>
           </div>
 
+          {(error || info) && (
+            <p
+              className={`text-center text-[13px] font-[600] px-[16px] mb-2 ${
+                error ? 'text-red-400' : 'text-emerald-400'
+              }`}
+            >
+              {error || info}
+            </p>
+          )}
+
           {step === 1 && mode === 'signup' && (
-            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleSubmit}>
+            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleSignupSubmit}>
               <div className="flex flex-col md:flex-row gap-5 md:gap-[24px]">
                 <div className="flex flex-col gap-1.5 md:w-[348px] shrink-0">
                   <label className="text-white/90 text-[15px] font-[650]">Full Name</label>
                   <input
                     type="text"
+                    name="fullName"
+                    value={signupForm.fullName}
+                    onChange={handleSignupFieldChange}
                     placeholder="Neil Nitin Mukesh"
+                    required
                     className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
@@ -96,7 +275,11 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                   <label className="text-white/90 text-[15px] font-[650]">College Roll No.</label>
                   <input
                     type="text"
+                    name="rollNo"
+                    value={signupForm.rollNo}
+                    onChange={handleSignupFieldChange}
                     placeholder="214BTEC2026"
+                    required
                     className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
@@ -106,7 +289,11 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                 <label className="text-white/90 text-[15px] font-[650]">College Name</label>
                 <input
                   type="text"
+                  name="college"
+                  value={signupForm.college}
+                  onChange={handleSignupFieldChange}
                   placeholder="Indian Institute of Information Technology, Una"
+                  required
                   className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                 />
               </div>
@@ -116,7 +303,11 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                   <label className="text-white/90 text-[15px] font-[650]">Email</label>
                   <input
                     type="email"
+                    name="email"
+                    value={signupForm.email}
+                    onChange={handleSignupFieldChange}
                     placeholder="example@gmail.com"
+                    required
                     className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
@@ -124,7 +315,11 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                   <label className="text-white/90 text-[15px] font-[650]">Phone No.</label>
                   <input
                     type="tel"
+                    name="phone"
+                    value={signupForm.phone}
+                    onChange={handleSignupFieldChange}
                     placeholder="0000000000"
+                    required
                     className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
@@ -135,7 +330,12 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
+                    name="password"
+                    value={signupForm.password}
+                    onChange={handleSignupFieldChange}
                     placeholder="***********"
+                    required
+                    minLength={8}
                     className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
                   />
                   <button
@@ -153,7 +353,12 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                 <div className="relative">
                   <input
                     type={showConfirmPassword ? "text" : "password"}
+                    name="confirmPassword"
+                    value={signupForm.confirmPassword}
+                    onChange={handleSignupFieldChange}
                     placeholder="***********"
+                    required
+                    minLength={8}
                     className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
                   />
                   <button
@@ -170,9 +375,10 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                 <Button
                   variant="register"
                   type="submit"
+                  disabled={isSubmitting}
                   className="!w-full !h-[45px] text-lg rounded-[6px] register-full-width"
                 >
-                  SIGN UP
+                  {isSubmitting ? 'PLEASE WAIT...' : 'SIGN UP'}
                 </Button>
               </div>
 
@@ -193,12 +399,16 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
           )}
 
           {step === 1 && mode === 'login' && (
-            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleSubmit}>
+            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleLoginSubmit}>
               <div className="flex flex-col gap-1.5">
                 <label className="text-white/90 text-[15px] font-[650]">Email</label>
                 <input
                   type="email"
+                  name="email"
+                  value={loginForm.email}
+                  onChange={handleLoginFieldChange}
                   placeholder="example@gmail.com"
+                  required
                   className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
                 />
               </div>
@@ -208,7 +418,11 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
+                    name="password"
+                    value={loginForm.password}
+                    onChange={handleLoginFieldChange}
                     placeholder="***********"
+                    required
                     className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
                   />
                   <button
@@ -230,9 +444,10 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                 <Button
                   variant="register"
                   type="submit"
+                  disabled={isSubmitting}
                   className="!w-full !h-[45px] text-lg rounded-[6px] register-full-width"
                 >
-                  LOGIN
+                  {isSubmitting ? 'PLEASE WAIT...' : 'LOGIN'}
                 </Button>
               </div>
 
@@ -253,13 +468,16 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
           )}
 
           {step === 2 && (
-            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={(e) => e.preventDefault()}>
+            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleVerifyOtp}>
               <div className="flex flex-col gap-1.5">
                 <label className="text-white/90 text-[15px] font-[650]">OTP</label>
                 <input
                   type="text"
                   maxLength="4"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
                   placeholder="0 0 0 0"
+                  required
                   className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[16px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors text-center tracking-[0.5em]"
                 />
               </div>
@@ -268,14 +486,22 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                 <Button
                   variant="register"
                   type="submit"
+                  disabled={isSubmitting}
                   className="!w-full !h-[45px] text-lg rounded-[6px] register-full-width"
                 >
-                  VERIFY
+                  {isSubmitting ? 'PLEASE WAIT...' : 'VERIFY'}
                 </Button>
               </div>
 
-              <p className="text-center text-white/70 text-[14px] mt-2 font-[650] tracking-wider cursor-pointer hover:text-white transition-colors">
-                RESEND CODE
+              <p
+                onClick={handleResendOtp}
+                className={`text-center text-white/70 text-[14px] mt-2 font-[650] tracking-wider transition-colors ${
+                  resendCooldown > 0 || isSubmitting
+                    ? 'opacity-50 cursor-not-allowed'
+                    : 'cursor-pointer hover:text-white'
+                }`}
+              >
+                {resendCooldown > 0 ? `RESEND CODE (${resendCooldown}s)` : 'RESEND CODE'}
               </p>
 
               <button

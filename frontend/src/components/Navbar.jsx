@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { LogOut, User as UserIcon } from "lucide-react";
 import logoImg from "../assets/mr.webp";
 import titleImg from "../assets/titles.svg";
 import { Button } from "./ui/Button";
 import AuthModal from "./AuthModal";
+import { useAuth } from "../context/AuthContext";
 
 const NAV_LINKS = [
  { label: "Schedule", target: "schedule", isRoute: true },
@@ -18,15 +20,44 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState('signup');
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const profileMenuRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Close the profile dropdown when clicking outside it
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(e.target)
+      ) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () =>
+      document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleLogout = async () => {
+    setIsProfileMenuOpen(false);
+
+    try {
+      await logout();
+    } finally {
+      navigate("/");
+    }
+  };
 
   const scrollTo = (e, id) => {
     e.preventDefault();
@@ -136,13 +167,43 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* ── Right: SIGN UP button ── */}
+        {/* ── Right: SIGN UP button, or profile badge when logged in ── */}
         <div className="hidden lg:flex flex-1 min-w-0 justify-end">
-          <button onClick={() => openAuthModal('signup')}>
-            <Button variant="register">
-              SIGN UP
-            </Button>
-          </button>
+          {user ? (
+            <div className="relative" ref={profileMenuRef}>
+              <button
+                type="button"
+                onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+                className="flex items-center gap-2 h-9 pl-2 pr-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/30 text-white transition-colors"
+              >
+                <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/90 text-[#1a0a10] text-[13px] font-bold uppercase">
+                  {user.name?.charAt(0) || <UserIcon size={14} />}
+                </span>
+                <span className="text-[13px] font-[650] max-w-[120px] truncate">
+                  {user.name}
+                </span>
+              </button>
+
+              {isProfileMenuOpen && (
+                <div className="absolute right-0 mt-2 w-44 rounded-xl bg-[#1a0a10]/95 backdrop-blur-xl border border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.5)] overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-2 px-4 py-2.5 text-left text-[14px] font-[600] text-white/85 hover:bg-white/10 hover:text-white transition-colors"
+                  >
+                    <LogOut size={16} />
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button onClick={() => openAuthModal('signup')}>
+              <Button variant="register">
+                SIGN UP
+              </Button>
+            </button>
+          )}
         </div>
       </div>
     </nav>
