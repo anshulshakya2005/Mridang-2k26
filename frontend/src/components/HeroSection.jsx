@@ -608,15 +608,14 @@ export default function HeroSection() {
                 className="h-[12vh] lg:h-[14.5vh] w-auto object-contain"
                 initial={false}
                 animate={{
-                  opacity: isMerchVertical ? 1 : 0,
-                  x: isMerchVertical ? 0 : -80
+                  opacity: isMerchVertical ? 1 : 0
                 }}
                 transition={{
                   duration: 0.8,
                   delay: isMerchVertical ? 2 : 0,
                   ease: "easeOut"
                 }}
-                style={{ minWidth: "27vh" }}
+                style={{ minWidth: "27vh", marginLeft: "10vh" }}
               />
             </div>
 
