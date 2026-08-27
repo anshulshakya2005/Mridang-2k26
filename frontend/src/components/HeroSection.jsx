@@ -619,7 +619,7 @@ export default function HeroSection() {
                   delay: isMerchVertical ? 2 : 0,
                   ease: "easeOut"
                 }}
-                style={{ minWidth: "27vh", marginLeft: "10vh" }}
+                style={{ minWidth: "27vh"}}
               />
             </div>
 
