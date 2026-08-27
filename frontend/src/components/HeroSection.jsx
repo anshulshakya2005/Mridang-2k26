@@ -724,8 +724,19 @@ function HeroSectionMobile() {
         </div>
       </div>
 
-      {/* ══════════ PANEL 4 — MERCHANDISE ══════════ */}
-      <div className="hero-m-panel relative w-full pb-[7vh] pt-[4vh]">
+      {/* ══════════ PANEL 4 — MERCHANDISE ══════════
+          The top padding is what separates this heading from the star-night
+          EXPLORE button above — that boundary is the sum of the previous
+          panel's pb-[7vh] and this value.
+
+          Set inline rather than as a pt-[...] utility: a brand-new Tailwind
+          arbitrary value only exists if the JIT scanner regenerated the sheet,
+          and a missed regeneration drops the class silently with no error. An
+          inline style always applies. */}
+      <div
+        className="hero-m-panel relative w-full pb-[7vh]"
+        style={{ paddingTop: "clamp(140px, 24vh, 260px)" }}
+      >
         <div className="flex items-end gap-2.5">
           <img src={mrImg} alt="Mridang" className="h-[46px] w-auto shrink-0 object-contain" />
           <StretchedText
