@@ -737,15 +737,22 @@ function HeroSectionMobile() {
         className="hero-m-panel relative w-full pb-[7vh]"
         style={{ paddingTop: "clamp(140px, 24vh, 260px)" }}
       >
-        <div className="flex items-end gap-2.5">
-          <img src={mrImg} alt="Mridang" className="h-[46px] w-auto shrink-0 object-contain" />
+        {/* No Mridang logo here — mobile only. The desktop merchandise layer is
+            a separate render tree and keeps its logo beside the heading.
+
+            justify-end plus a fixed width right-aligns the heading, and the
+            marginRight then pulls it back off the gutter — the same pattern the
+            INCOMING and STAR-NIGHT headings use. Narrowing the box also
+            shortens the glyphs, since StretchedText scales to fill its width. */}
+        <div className="flex items-end justify-end">
           <StretchedText
             text="MERCHANDISE"
             stretch={1.25}
             fallbackRatio={4.6}
             tone="white"
             outline={false}
-            className="min-w-0 flex-1"
+            className="min-w-0"
+            style={{ width: "65%", marginRight: "24%" }}
           />
         </div>
 
