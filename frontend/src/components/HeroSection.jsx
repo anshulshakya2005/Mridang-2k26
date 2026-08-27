@@ -8,8 +8,7 @@ import jacketImg from "../assets/jacket.png";
 import jacket2Img from "../assets/jacket2.png";
 import bandanaImg from "../assets/bandana.png";
 import bandana2Img from "../assets/bandana2.png";
-import iiituLogo from "../assets/iiitu-logo.png";
-import mridangxIIITULogo from "../assets/mridang x iiitu.png";
+import iiituLogo from "../assets/ChatGPT Image Aug 27, 2026, 02_08_45 AM.png";
 import { Button } from "./ui/Button";
 
 const COUNTDOWN_UNITS = [
@@ -571,18 +570,53 @@ export default function HeroSection() {
           }}
           transition={transitionConfig}
         >
+          {/* Mridang Logo - emerges immediately with footer */}
+          <motion.div
+            className="absolute left-[14vw] bottom-[3vh] z-10"
+            initial={false}
+            animate={{
+              opacity: isMerchVertical ? 1 : 0,
+              scale: isMerchVertical ? 1 : 0.8
+            }}
+            transition={{
+              duration: 0.6,
+              delay: 0,
+              ease: "easeOut"
+            }}
+          >
+            <img
+              src={mrImg}
+              alt="Mridang"
+              className="h-[9vh] lg:h-[16vh] w-auto object-contain"
+            />
+          </motion.div>
+
+         
+
           {/* Content Wrapper */}
           <div
             className="w-full flex items-center h-full"
             style={{ paddingLeft: "14vw", paddingRight: "28vw", gap: "5vw" }}
           >
 
-            {/* 1. Single Logo */}
-            <div className="shrink-0 flex items-center">
-              <img
-                src={mridangxIIITULogo}
-                alt="Mridang x IIITU"
-                className="h-[12vh] lg:h-[15vh] w-auto object-contain"
+            {/* 1. IIITU Logo sliding in from left to right */}
+            <div className="shrink-0 flex items-center relative" style={{ width: "auto", minWidth: "35vh" }}>
+              {/* IIITU Logo - slides from left to right with fade */}
+              <motion.img
+                src={iiituLogo}
+                alt="IIIT Una"
+                className="h-[12vh] lg:h-[14.5vh] w-auto object-contain"
+                initial={false}
+                animate={{
+                  opacity: isMerchVertical ? 1 : 0,
+                  x: isMerchVertical ? 0 : -80
+                }}
+                transition={{
+                  duration: 0.8,
+                  delay: isMerchVertical ? 2 : 0,
+                  ease: "easeOut"
+                }}
+                style={{ minWidth: "27vh" }}
               />
             </div>
 
