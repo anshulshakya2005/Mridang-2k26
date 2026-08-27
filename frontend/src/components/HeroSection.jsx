@@ -847,9 +847,22 @@ function HeroSectionMobile() {
           />
           <img src={iiituLogo} alt="IIIT Una" className="h-[38px] w-auto shrink-0 object-contain" />
 
+          {/* Shifted with translateX, not margins.
+
+              ml-auto and a negative margin-right were both tried and did
+              nothing: the two logos, the gap and the three nowrap lines already
+              consume the row's full width, so there is no free space for auto
+              margins to distribute. A transform is a paint-time offset — it
+              doesn't depend on layout slack, so it can't be absorbed.
+
+              The text is right-aligned too, so the shorter first and third
+              lines move with the block instead of staying left. */}
           <p
-            className="font-serif min-w-0 font-bold leading-[1.4] text-white"
-            style={{ fontSize: "clamp(8px, 2.3vw, 11px)" }}
+            className="font-serif ml-auto min-w-0 text-right font-bold leading-[1.4] text-white"
+            style={{
+              fontSize: "clamp(8px, 2.3vw, 13px)",
+              transform: "translateX(150px)",
+            }}
           >
             <span className="block whitespace-nowrap">Indian Institute of</span>
             <span className="block whitespace-nowrap">Information Technology Una</span>
