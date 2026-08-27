@@ -2567,3 +2567,240 @@ button {
     transform-origin: 8px 44px;
   }
 }
+
+/* =========================================================
+   MOBILE NAV — HAMBURGER & DRAWER
+
+   Only reachable below lg (1024px), where the navbar's centre pill and SIGN UP
+   button are both `hidden lg:flex`. Written as plain CSS rather than Tailwind
+   arbitrary values for the same reason the navbar capsule is: unlayered rules
+   always win, so a JIT miss can't silently drop a rule the mobile nav depends
+   on to be usable at all.
+========================================================= */
+
+/* ── Hamburger / close button ──
+   Sits directly on the page background like the logo, with no fill of its own,
+   so it reads as part of the bar rather than a floating chip. 44x44 meets the
+   WCAG 2.5.8 target size. */
+.nav-burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  color: #ffffff;
+  background: none;
+  border: none;
+  border-radius: 10px;
+
+  /* The bar is transparent over artwork of varying brightness, so the glyph
+     gets a shadow to stay legible against a light background (e.g. the radio). */
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
+
+  transition: transform 200ms var(--ease-spring), opacity 200ms ease;
+}
+
+.nav-burger:active {
+  transform: scale(0.9);
+  opacity: 0.75;
+}
+
+.nav-burger:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
+}
+
+/* ── Scrim ──
+   Dims and blurs the page behind the drawer. Fades rather than appearing
+   instantly, and is not clickable when closed so it can't swallow taps. */
+.nav-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+
+  background: rgba(12, 0, 2, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.nav-drawer-scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ── Drawer panel ──
+   z-index sits above the scrim (110) and the navbar (100).
+
+   Slides on translateX and stays mounted, so it animates in both directions.
+   visibility is transitioned with a delay on close so the panel stays painted
+   for the full slide-out, then drops out of the a11y tree. */
+.nav-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 120;
+
+  display: flex;
+  flex-direction: column;
+
+  width: min(82vw, 330px);
+  height: 100vh;
+  height: 100dvh;
+
+  /* Opaque, unlike the transparent bar: nav labels have to stay readable over
+     whatever section happens to be behind the drawer. */
+  background: linear-gradient(180deg, #2b0206 0%, #170003 100%);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.55);
+
+  padding: 18px 22px calc(22px + env(safe-area-inset-bottom, 0px));
+  padding-right: calc(22px + env(safe-area-inset-right, 0px));
+
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 340ms;
+
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nav-drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition:
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
+}
+
+.nav-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Negative margin pulls the close button's 44px box out to the panel edge, so
+   the glyph aligns optically with the padding rather than sitting inset. */
+.nav-drawer-head .nav-burger {
+  margin-right: -10px;
+}
+
+.nav-drawer-links {
+  display: flex;
+  flex-direction: column;
+  padding-top: 10px;
+}
+
+.nav-drawer-link {
+  display: block;
+  padding: 14px 2px;
+
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  transition: color 200ms ease, padding-left 200ms ease;
+}
+
+/* :active rather than :hover — hover states stick on touch devices, leaving a
+   link looking permanently selected after a tap. */
+.nav-drawer-link:active {
+  color: #ffffff;
+  padding-left: 8px;
+}
+
+.nav-drawer-link.is-active {
+  color: var(--color-coral);
+}
+
+.nav-drawer-foot {
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+.nav-drawer-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.nav-drawer-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+
+  background: rgba(255, 255, 255, 0.9);
+  color: #1a0a10;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.nav-drawer-logout {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 12px 14px;
+
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.nav-drawer-logout:active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+/* The SIGN UP button is fixed at 129px wide by .btn-register; in the drawer it
+   spans the full width instead. */
+.nav-drawer-foot .btn-register {
+  width: 100%;
+  height: 44px;
+}
+
+/* Slide is decorative — the drawer still opens and closes, just without motion. */
+@media (prefers-reduced-motion: reduce) {
+
+  .nav-drawer,
+  .nav-drawer.is-open {
+    transition: visibility 0s;
+  }
+
+  .nav-drawer-scrim {
+    transition: none;
+  }
+}
