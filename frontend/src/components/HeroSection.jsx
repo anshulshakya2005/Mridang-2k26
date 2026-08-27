@@ -733,9 +733,16 @@ function HeroSectionMobile() {
           arbitrary value only exists if the JIT scanner regenerated the sheet,
           and a missed regeneration drops the class silently with no error. An
           inline style always applies. */}
+      {/* paddingBottom is what separates Shop Now from the footer below. It sits
+          on this panel rather than the footer's paddingTop because the footer
+          carries a gradient background — padding there would add empty gradient
+          above the logos instead of clear space between the sections. */}
       <div
-        className="hero-m-panel relative w-full pb-[7vh]"
-        style={{ paddingTop: "clamp(140px, 24vh, 260px)" }}
+        className="hero-m-panel relative w-full"
+        style={{
+          paddingTop: "clamp(140px, 24vh, 140px)",
+          paddingBottom: "clamp(96px, 16vh, 90px)",
+        }}
       >
         {/* No Mridang logo here — mobile only. The desktop merchandise layer is
             a separate render tree and keeps its logo beside the heading.
@@ -825,31 +832,40 @@ function HeroSectionMobile() {
             "linear-gradient(105deg, #5E0000 0%, rgba(94,0,0,0.55) 45%, rgba(54,7,10,0) 100%)",
         }}
       >
-        <div className="flex items-center gap-4">
+        {/* Logos and address on one row, mirroring the desktop footer.
+
+            The address block is min-w-0 so it can shrink rather than force the
+            row wider than the panel; the logos are shrink-0 so they hold their
+            size. Each address line is nowrap, so it breaks exactly where
+            written instead of re-wrapping mid-phrase. */}
+        <div className="flex items-center gap-3">
           <img
             src={mrImg}
             alt="Mridang"
-            className="h-[52px] w-auto object-contain"
+            className="h-[46px] w-auto shrink-0 object-contain"
             style={{ filter: "drop-shadow(2px 0 2px rgba(0,0,0,0.9))" }}
           />
-          <img src={iiituLogo} alt="IIIT Una" className="h-[44px] w-auto object-contain" />
+          <img src={iiituLogo} alt="IIIT Una" className="h-[38px] w-auto shrink-0 object-contain" />
+
+          <p
+            className="font-serif min-w-0 font-bold leading-[1.4] text-white"
+            style={{ fontSize: "clamp(8px, 2.3vw, 11px)" }}
+          >
+            <span className="block whitespace-nowrap">Indian Institute of</span>
+            <span className="block whitespace-nowrap">Information Technology Una</span>
+            <span className="block whitespace-nowrap">Himachal Pradesh 177209</span>
+          </p>
         </div>
 
-        <p
-          className="font-serif mt-5 font-bold leading-[1.5] text-white"
-          style={{ fontSize: "clamp(12.5px, 3.4vw, 15px)" }}
-        >
-          Indian Institute of Information Technology Una,
-          <br />
-          Himachal Pradesh 177209
-        </p>
-
-        <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-7">
+        {/* Three columns: Navigations · Socials · Contacts.
+            items-start so the columns align at their headings rather than
+            stretching to equal height. */}
+        <div className="mt-7 grid grid-cols-3 items-start gap-x-3">
           {/* Navigations */}
-          <nav aria-label="Footer navigation" className="flex flex-col gap-1.5">
+          <nav aria-label="Footer navigation" className="flex min-w-0 flex-col gap-1.5">
             <span
               className="font-serif mb-0.5 font-bold text-white"
-              style={{ fontSize: "clamp(13px, 3.6vw, 15px)" }}
+              style={{ fontSize: "clamp(11.5px, 3.1vw, 13.5px)" }}
             >
               Navigations
             </span>
@@ -863,8 +879,8 @@ function HeroSectionMobile() {
               <a
                 key={link.label}
                 href={link.href}
-                className="font-sans font-light text-white/80 transition-colors active:text-white"
-                style={{ fontSize: "clamp(12.5px, 3.3vw, 14px)" }}
+                className="font-sans whitespace-nowrap font-light text-white/80 transition-colors active:text-white"
+                style={{ fontSize: "clamp(9px, 2.4vw, 11.5px)" }}
               >
                 {link.label}
               </a>
@@ -872,10 +888,10 @@ function HeroSectionMobile() {
           </nav>
 
           {/* Socials */}
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <span
               className="font-serif mb-0.5 font-bold text-white"
-              style={{ fontSize: "clamp(13px, 3.6vw, 15px)" }}
+              style={{ fontSize: "clamp(11.5px, 3.1vw, 13.5px)" }}
             >
               Socials
             </span>
@@ -917,13 +933,13 @@ function HeroSectionMobile() {
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-sans flex items-center gap-2 font-light text-white/80 transition-colors active:text-white"
-                style={{ fontSize: "clamp(12.5px, 3.3vw, 14px)" }}
+                className="font-sans flex min-w-0 items-center gap-1 font-light text-white/80 transition-colors active:text-white"
+                style={{ fontSize: "clamp(9px, 2.4vw, 11.5px)" }}
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  width="14"
-                  height="14"
+                  width="12"
+                  height="12"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -935,36 +951,42 @@ function HeroSectionMobile() {
                 >
                   {social.icon}
                 </svg>
-                <span className="truncate">{social.label}</span>
+                {/* break-all rather than nowrap: at a third of the panel width
+                    "mridang.iiitu.ac.in" can't fit on one line, and nowrap
+                    would push it out past the column. */}
+                <span className="min-w-0 break-all">{social.label}</span>
               </a>
             ))}
           </div>
-        </div>
 
-        {/* Contacts */}
-        <div className="mt-7 flex flex-col gap-1 border-t border-white/15 pt-4">
-          <span
-            className="font-serif font-bold text-white"
-            style={{ fontSize: "clamp(13px, 3.6vw, 15px)" }}
-          >
-            Contacts
-          </span>
-          <a
-            href="mailto:mridang@iiitu.ac.in"
-            className="font-sans font-light text-white/80 transition-colors active:text-white"
-            style={{ fontSize: "clamp(12.5px, 3.3vw, 14px)" }}
-          >
-            mridang@iiitu.ac.in
-          </a>
-          <a
-            href="https://www.iiitu.ac.in"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-sans font-light text-white/80 transition-colors active:text-white"
-            style={{ fontSize: "clamp(12.5px, 3.3vw, 14px)" }}
-          >
-            www.iiitu.ac.in
-          </a>
+          {/* Contacts — third column. mridang@iiitu.ac.in is the longest string
+              in the footer and a third of the panel is narrow, so this column's
+              links are allowed to wrap at the "@" rather than being forced
+              nowrap, which would overflow the gutter. */}
+          <div className="flex min-w-0 flex-col gap-1">
+            <span
+              className="font-serif mb-0.5 font-bold text-white"
+              style={{ fontSize: "clamp(11.5px, 3.1vw, 13.5px)" }}
+            >
+              Contacts
+            </span>
+            <a
+              href="mailto:mridang@iiitu.ac.in"
+              className="font-sans font-light break-all text-white/80 transition-colors active:text-white"
+              style={{ fontSize: "clamp(9px, 2.4vw, 11.5px)" }}
+            >
+              mridang@iiitu.ac.in
+            </a>
+            <a
+              href="https://www.iiitu.ac.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-sans font-light break-all text-white/80 transition-colors active:text-white"
+              style={{ fontSize: "clamp(9px, 2.4vw, 11.5px)" }}
+            >
+              www.iiitu.ac.in
+            </a>
+          </div>
         </div>
       </div>
 
