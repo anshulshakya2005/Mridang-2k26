@@ -305,11 +305,25 @@ function HeroSectionMobile() {
           className={`relative z-10 flex w-full shrink-0 justify-center ${mounted ? "animate-slide-up" : "opacity-0"}`}
           style={{ animationDelay: "220ms", animationFillMode: "both" }}
         >
+          {/* Outer ring. min-height makes the box a little taller than its
+              contents need; the surplus falls below the digit row because the
+              label under it is pushed down with mt-auto.
+
+              The padding here is what reads as a "double boundary" — it is the
+              visible gap between this gradient ring and the inner bordered
+              digit box, so the two edges register as separate frames rather
+              than one thick one. */}
           <div
-            className="gradient-ring flex flex-col rounded-t-[14px] bg-black/15 px-2 pt-2.5 shadow-[0_0_8px_7px_rgba(0,0,0,0.45)]"
-            style={{ width: "clamp(168px, 45vw, 210px)" }}
+            className="gradient-ring flex flex-col rounded-t-[14px] bg-black/15 shadow-[0_0_8px_7px_rgba(0,0,0,0.45)]"
+            style={{
+              width: "clamp(168px, 45vw, 210px)",
+              minHeight: "clamp(118px, 17vh, 152px)",
+              paddingLeft: "7px",
+              paddingRight: "7px",
+              paddingTop: "7px",
+            }}
           >
-            <div className="flex items-center justify-center rounded-[11px] border border-white/20 bg-black/35 px-1 py-1.5 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)]">
+            <div className="flex items-center justify-center rounded-[10px] border border-white/20 bg-black/35 px-1.5 py-2 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)]">
               <div className="flex items-baseline justify-center gap-[1px]">
                 {COUNTDOWN_UNITS.map((unit, i) => (
                   <React.Fragment key={unit.label}>
@@ -342,9 +356,17 @@ function HeroSectionMobile() {
                 ))}
               </div>
             </div>
+            {/* "Scroll to Explore" sits in the gap between the inner box and
+                the bottom of the ring; mt-auto pins it to the bottom of the
+                taller outer box. Bottom padding is kept close to the 7px side
+                inset so the gap reads evenly on all four sides. */}
             <p
-              className="font-dorsa py-1.5 text-center uppercase tracking-[0.12em] text-white/60"
-              style={{ fontSize: "clamp(11px, 3.2vw, 14px)" }}
+              className="font-dorsa mt-auto text-center uppercase tracking-[0.12em] text-white/60"
+              style={{
+                fontSize: "clamp(11px, 3.2vw, 14px)",
+                paddingTop: "clamp(8px, 1.5vh, 12px)",
+                paddingBottom: "clamp(10px, 1.8vh, 15px)",
+              }}
             >
               Scroll to Explore
             </p>
