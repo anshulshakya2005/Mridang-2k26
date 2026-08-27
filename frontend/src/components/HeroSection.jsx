@@ -8,8 +8,7 @@ import jacketImg from "../assets/jacket.png";
 import jacket2Img from "../assets/jacket2.png";
 import bandanaImg from "../assets/bandana.png";
 import bandana2Img from "../assets/bandana2.png";
-import iiituLogo from "../assets/iiitu-logo.png";
-import mridangxIIITULogo from "../assets/mridang x iiitu.png";
+import iiituLogo from "../assets/ChatGPT Image Aug 27, 2026, 02_08_45 AM.png";
 import { Button } from "./ui/Button";
 
 const COUNTDOWN_UNITS = [
@@ -267,7 +266,7 @@ export default function HeroSection() {
           animate={{
             left: isMerchVertical ? "75%" : (isMerch ? "50%" : (isAbout ? "10%" : "50%")),
             x: isMerchVertical ? "0%" : (isMerch ? "-50%" : (isAbout ? "0%" : "-50%")),
-            bottom: isMerchVertical ? "3vh" : (isAbout ? "2.5vh" : "-6vh")
+            bottom: isMerchVertical ? "2vh" : (isAbout ? "2.5vh" : "-6vh")
           }}
           transition={transitionConfig}
         >
@@ -276,7 +275,7 @@ export default function HeroSection() {
               className="gradient-ring flex flex-col items-center justify-center rounded-[2.04vh] bg-black/10 shadow-[0_0_8px_7px_rgba(0,0,0,0.5)] z-10 overflow-hidden relative"
               initial={false}
               animate={{
-                height: isMerchVertical ? "20vh" : (isAbout ? "15.6vh" : "22.5vh"),
+                height: isMerchVertical ? "18vh" : (isAbout ? "15.6vh" : "22.5vh"),
                 // Scaled up globally: 1.25x in normal states, 1.0x in About state
                 scale: isAbout ? 1 : 1.25
               }}
@@ -298,8 +297,9 @@ export default function HeroSection() {
                 }}
                 className="w-full flex justify-center overflow-hidden"
               >
-                <span className="font-serif text-white tracking-[0.4em] uppercase font-semibold" style={{ fontSize: "2.2vh", marginLeft: "0.4em" }}>
-                  MRIDANG IN
+                <span className="font-serif text-white tracking-[0.3em] uppercase font-semibold flex gap-6" style={{ fontSize: "2.2vh", marginLeft: "0.4em" }}>
+                  <span>MRIDANG</span>
+                  <span>IN</span>
                 </span>
               </motion.div>
 
@@ -571,18 +571,55 @@ export default function HeroSection() {
           }}
           transition={transitionConfig}
         >
+          {/* Mridang Logo - emerges immediately with footer */}
+          <motion.div
+            className="absolute left-[14vw] bottom-[3vh] z-10"
+            initial={false}
+            animate={{
+              opacity: isMerchVertical ? 1 : 0,
+              scale: isMerchVertical ? 1 : 0.8
+            }}
+            transition={{
+              duration: 0.6,
+              delay: 0,
+              ease: "easeOut"
+            }}
+          >
+            <img
+              src={mrImg}
+              alt="Mridang"
+              className="h-[9vh] lg:h-[16vh] w-auto object-contain"
+              style={{ 
+                filter: "drop-shadow(2px 0 2px rgba(0,0,0,0.9)) drop-shadow(4px 0 4px rgba(0,0,0,0.7))"
+              }}
+            />
+          </motion.div>
+
+         
+
           {/* Content Wrapper */}
           <div
             className="w-full flex items-center h-full"
             style={{ paddingLeft: "14vw", paddingRight: "28vw", gap: "5vw" }}
           >
 
-            {/* 1. Single Logo */}
-            <div className="shrink-0 flex items-center">
-              <img
-                src={mridangxIIITULogo}
-                alt="Mridang x IIITU"
-                className="h-[12vh] lg:h-[15vh] w-auto object-contain"
+            {/* 1. IIITU Logo sliding in from left to right */}
+            <div className="shrink-0 flex items-center relative" style={{ width: "auto", minWidth: "35vh" }}>
+              {/* IIITU Logo - slides from left to right with fade */}
+              <motion.img
+                src={iiituLogo}
+                alt="IIIT Una"
+                className="h-[12vh] lg:h-[14.5vh] w-auto object-contain"
+                initial={false}
+                animate={{
+                  opacity: isMerchVertical ? 1 : 0
+                }}
+                transition={{
+                  duration: 0.8,
+                  delay: isMerchVertical ? 2 : 0,
+                  ease: "easeOut"
+                }}
+                style={{ minWidth: "27vh", marginLeft: "10vh" }}
               />
             </div>
 
