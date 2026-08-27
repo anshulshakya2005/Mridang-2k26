@@ -507,7 +507,7 @@ function HeroSectionMobile() {
           land on a single screen. It's a flex column: everything above the
           collage is shrink-0 at content height, and the collage takes whatever
           height is left over. */}
-      <div className="hero-m-panel hero-m-screen relative flex w-full flex-col pb-[3vh] pt-[3vh]">
+      <div className="hero-m-panel hero-m-screen relative flex w-full flex-col overflow-hidden pb-[3vh] pt-[3vh]">
         <div className="pointer-events-none absolute inset-x-0 bottom-[-25%] flex justify-center overflow-hidden opacity-[0.07]">
           <img
             src={mandala}
@@ -552,8 +552,16 @@ function HeroSectionMobile() {
           {/* hero-m-about-cta scales these two down. The size lives in CSS
               rather than as inline styles because .btn-register / .btn-explore
               set width, height and font-size as fixed px in index.css —
-              utilities on the element would lose to those rules. */}
-          <div className="hero-m-about-cta mt-7 flex shrink-0 items-center gap-3">
+              utilities on the element would lose to those rules.
+
+              The gap above is viewport-relative and deliberately large: the
+              collage below is flex-1 with ~450px of slack on a typical phone,
+              so it silently absorbs small changes here. A 12px bump was
+              applied but invisible for exactly that reason. */}
+          <div
+            className="hero-m-about-cta flex shrink-0 items-center gap-3"
+            style={{ marginTop: "clamp(36px, 8vh, 30px)" }}
+          >
             <Button variant="explore">EXPLORE</Button>
             <Button variant="register">REGISTER</Button>
           </div>
@@ -576,7 +584,10 @@ function HeroSectionMobile() {
 
               grayscale with no hover counterpart: hover states stick on touch
               devices, so an image would stay coloured after a tap. */}
-          <div className="hero-m-collage relative mt-4 min-h-0 w-full flex-1 overflow-hidden">
+          {/* w-full is dropped on purpose — hero-m-collage cancels the panel's
+              right gutter with a negative margin so the tiles bleed to the
+              screen edge, and that only works if the width is auto. */}
+          <div className="hero-m-collage relative mt-4 min-h-0 flex-1 overflow-hidden">
             {COLLAGE_TILES.map((tile, i) => (
               <div
                 key={i}

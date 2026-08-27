@@ -2549,17 +2549,24 @@ button {
   }
 }
 
-/* ── About-panel collage floor ──
-   The collage is flex-sized from whatever the heading, copy and buttons leave
-   over. On a short viewport that remainder can approach zero, which would
-   squash the tiles into slivers.
+/* ── About-panel collage ──
+   Height is flex-sized from whatever the heading, copy and buttons leave over.
+   On a short viewport that remainder can approach zero, which would squash the
+   tiles into slivers.
 
    140px is a deliberately low floor: the text above must never be shrunk to
    protect the images, so the collage yields space first. If the content still
-   can't fit, the panel scrolls — a scroll is better than unreadable copy. */
+   can't fit, the panel scrolls — a scroll is better than unreadable copy.
+
+   The negative right margin cancels the parent's .hero-m-panel gutter so the
+   tiles bleed to the screen edge, while the text above keeps its inset. It
+   mirrors the gutter's own clamp + safe-area expression exactly; hardcoding a
+   px value here would leave a sliver or overhang at some widths. The panel is
+   overflow-hidden, so the bleed can't create a horizontal scrollbar. */
 @media (max-width: 767px) {
   .hero-m-collage {
     min-height: 140px;
+    margin-right: calc((clamp(20px, 6vw, 32px) + env(safe-area-inset-right, 0px)) * -1);
   }
 }
 
