@@ -803,13 +803,16 @@ function HeroSectionMobile() {
         </div>
 
         <p
-          className="font-sans mx-auto mt-5 max-w-[38ch] text-center font-medium leading-[1.8] text-white/80"
-          style={smallText}
+          className="font-sans mx-auto max-w-[38ch] text-center font-medium leading-[1.8] text-white/80"
+          style={{ ...smallText, marginTop: "clamp(28px, 5vh, 52px)" }}
         >
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
           incididunt ut labore et dolore magna aliqua.
         </p>
-        <div className="mt-6 flex justify-center">
+        <div
+          className="flex justify-center"
+          style={{ marginTop: "clamp(32px, 5.5vh, 16px)" }}
+        >
           <Button variant="explore">Shop Now</Button>
         </div>
       </div>
