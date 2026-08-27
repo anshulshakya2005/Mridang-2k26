@@ -516,15 +516,18 @@ function HeroSectionMobile() {
         </div>
 
         <div className="relative z-10">
-          <div className="flex items-end gap-2.5">
-            <img src={mrImg} alt="Mridang" className="h-[54px] w-auto shrink-0 object-contain" />
+          {/* Narrower than the panel and inset from the left, roughly where the
+              removed logo used to sit. marginRight pulls it back off the right
+              gutter — that's what shifts it left without changing its width. */}
+          <div className="flex items-end justify-end">
             <StretchedText
               text="INCOMING"
               stretch={1.3}
               fallbackRatio={3.2}
               tone="white"
               outline={false}
-              className="min-w-0 flex-1"
+              className="min-w-0"
+              style={{ width: "70%", marginRight: "18%" }}
             />
           </div>
           <p className="font-sans mt-6 font-medium leading-[1.8] text-white/80" style={bodyText}>
