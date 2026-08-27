@@ -306,16 +306,24 @@ function HeroSectionMobile() {
                 <StretchedText text="MRIDANG" stretch={2.2} fallbackRatio={3.1} layer="fill" />
               </div>
 
-              {/* Radio — between the two type layers. Percentage offsets are
-                  resolved against this box, so the overlap with the letters
-                  holds at any width. The control knob is a child, so its
-                  67%/45% offsets resolve against the radio image's own box. */}
+              {/* Radio — sits between the two type layers, hugging the RIGHT
+                  edge and vertically centred on the wordmark, so the letters
+                  cross its middle exactly as they do on desktop.
+
+                  top is a plain percentage, not top:50% + translateY(-50%):
+                  .animate-float animates `transform`, so any transform set
+                  here would be overwritten by the keyframes. 10% centres it
+                  because the radio renders ~80% of the box height at this
+                  width.
+
+                  The knob is a child, so its 67%/45% offsets resolve against
+                  the radio image's own box. */}
               <div
                 className={`animate-float pointer-events-none absolute z-[20] select-none ${mounted ? "animate-slide-up" : "opacity-0"}`}
                 style={{
-                  width: "56%",
-                  right: "-8%",
-                  top: "-18%",
+                  width: "68%",
+                  right: "-20%",
+                  top: "3%",
                   animationDelay: "160ms",
                   animationFillMode: "both",
                 }}
@@ -331,6 +339,9 @@ function HeroSectionMobile() {
                 />
               </div>
 
+              {/* Outline copy, drawn OVER the radio — this is the layer that
+                  produces the woven effect. strokeWidth is 1 viewBox unit to
+                  match desktop's hairline stroke. */}
               <div className="pointer-events-none absolute inset-0 z-[25]">
                 <StretchedText
                   text="MRIDANG"
