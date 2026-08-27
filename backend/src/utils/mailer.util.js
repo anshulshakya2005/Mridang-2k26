@@ -28,6 +28,20 @@ const getTransporter = () => {
             user: SMTP_USER,
             pass: SMTP_PASS,
         },
+
+        // Reuse a single authenticated connection across sends.
+        // Without pooling every email pays for a fresh TCP + TLS +
+        // SMTP AUTH handshake, which is the bulk of the latency when
+        // the app server and the mail server are far apart.
+        pool: true,
+        maxConnections: 3,
+
+        // Hard ceilings so a silently stalled socket fails fast
+        // instead of hanging the request for minutes. Nodemailer's
+        // defaults are generous enough to look like a hung server.
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 20000,
     });
 
     return cachedTransporter;
