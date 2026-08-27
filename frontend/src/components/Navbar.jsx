@@ -88,7 +88,7 @@ export default function Navbar() {
         initialMode={authMode}
       />
       <nav
-        className="fixed left-0 right-0 z-[100] flex justify-center px-4"
+        className="nav-gutter fixed left-0 right-0 z-[100] flex justify-center"
         style={{ top: "15px" }}
       >
       {/* Outer rectangle — Figma: 1301 x 72, top 15, opacity 1, sticky, centered.

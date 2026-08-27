@@ -2522,3 +2522,23 @@ button {
     font-size: 18px;
   }
 }
+
+/* ── Navbar gutter ──
+   Was a flat px-4 (16px), which left the Mridang logo closer to the screen
+   edge than any content below it and read as touching on small phones.
+
+   This matches .hero-m-panel exactly — same clamp, same safe-area insets — so
+   the logo lines up with the wordmark and body copy underneath it. Capped at
+   16px from 768px up, where the navbar is centred in a 1301px frame and the
+   gutter stops mattering. */
+.nav-gutter {
+  padding-left: calc(clamp(20px, 6vw, 32px) + env(safe-area-inset-left, 0px));
+  padding-right: calc(clamp(20px, 6vw, 32px) + env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 768px) {
+  .nav-gutter {
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+}
