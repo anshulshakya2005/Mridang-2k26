@@ -29,6 +29,13 @@ const getTransporter = () => {
             pass: SMTP_PASS,
         },
 
+        // Force IPv4. smtp.gmail.com resolves to both A and AAAA
+        // records, and Node may pick the IPv6 address first. Render
+        // has no outbound IPv6 route, so that attempt dies instantly
+        // with "connect ENETUNREACH <ipv6>:587". Pinning to IPv4
+        // makes it use the reachable A record.
+        family: 4,
+
         // Deliberately generous. Gmail's handshake from a cloud host
         // can legitimately take tens of seconds, and because the
         // registration email is no longer awaited (see
