@@ -398,22 +398,42 @@ function HeroSectionMobile() {
             className="gradient-ring flex flex-col rounded-t-[14px] bg-black/15 shadow-[0_0_8px_7px_rgba(0,0,0,0.45)]"
             style={{
               width: "clamp(168px, 45vw, 210px)",
-              minHeight: "clamp(100px, 14.5vh, 130px)",
+              minHeight: "clamp(86px, 12.5vh, 112px)",
+              /* Top padding is larger than the 7px sides on purpose: the extra
+                 offset pushes the inner box down within the shorter ring, so
+                 the double-boundary gap reads wider at the top. */
               paddingLeft: "7px",
               paddingRight: "7px",
-              paddingTop: "7px",
+              paddingTop: "15px",
             }}
           >
             {/* Inner box grows to fill whatever the outer ring leaves after the
                 label — flex-1 rather than a fixed height, so the two always add
                 up exactly and no dead strip can open below the text. */}
+            {/* Inner box grows to fill whatever the outer ring leaves after the
+                label — flex-1 rather than a fixed height, so the two always add
+                up exactly and no dead strip can open below the text. */}
             <div className="flex min-h-0 flex-1 items-center justify-center rounded-[10px] border border-white/20 bg-black/35 px-1.5 py-2.5 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)]">
-              <div className="flex items-baseline justify-center gap-[1px]">
+              {/* translateY moves the row down, rather than asymmetric padding
+                  on the box above: the row already fills that box, so
+                  items-center has no leftover space to redistribute and the
+                  padding had no visible effect. A transform doesn't depend on
+                  free space.
+
+                  It's also listed BEFORE any scale would be — transform
+                  functions apply right-to-left, so a translate written after a
+                  scale gets multiplied by it. Here the row itself isn't scaled
+                  (only the glyphs inside are), but keeping the order explicit
+                  avoids that trap if a scale is ever added. */}
+              <div
+                className="flex items-baseline justify-center gap-[1px]"
+                style={{ transform: "translateY(8px)" }}
+              >
                 {COUNTDOWN_UNITS.map((unit, i) => (
                   <React.Fragment key={unit.label}>
                     <div
                       className="flex flex-col items-center"
-                      style={{ minWidth: "clamp(26px, 7vw, 36px)" }}
+                      style={{ minWidth: "clamp(23px, 6.2vw, 32px)" }}
                     >
                       {/* Digits are stretched vertically with scaleY, not a
                           bigger font-size. The transform is deliberate: it
@@ -429,7 +449,7 @@ function HeroSectionMobile() {
                       <span
                         className="font-imbue block text-white"
                         style={{
-                          fontSize: "clamp(24px, 7.4vw, 36px)",
+                          fontSize: "clamp(20px, 6.2vw, 30px)",
                           lineHeight: 1,
                           transform: "scaleY(1.6)",
                           transformOrigin: "bottom center",
@@ -450,7 +470,7 @@ function HeroSectionMobile() {
                       <span
                         className="font-imbue animate-colon-blink block text-white/75"
                         style={{
-                          fontSize: "clamp(20px, 6vw, 28px)",
+                          fontSize: "clamp(17px, 5vw, 23px)",
                           lineHeight: 1,
                           transform: "scaleY(1.55)",
                           transformOrigin: "bottom center",
