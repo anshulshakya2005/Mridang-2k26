@@ -783,7 +783,11 @@ function HeroSectionMobile() {
           </AnimatePresence>
         </div>
 
-        <div className="mt-5 flex justify-center gap-2.5">
+        {/* Product thumbnails, pushed further below the main image. */}
+        <div
+          className="flex justify-center gap-2.5"
+          style={{ marginTop: "clamp(28px, 5vh, 52px)" }}
+        >
           {MERCH_PRODUCTS.map((product, i) => (
             <button
               key={product.label}
