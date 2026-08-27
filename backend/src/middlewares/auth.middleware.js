@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { User } from "../models/User.model.js";
+import { findUserById } from "../repository/user.repository.js";
 
 const getAccessToken = (req) => {
     const authorization =
@@ -52,7 +52,7 @@ export const protect = async (
         }
 
         const user =
-            await User.findById(decoded.id);
+            await findUserById(decoded.id);
 
         if (!user) {
             return res.status(401).json({

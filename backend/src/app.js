@@ -7,14 +7,33 @@ import authRoutes from "./routes/auth.routes.js";
 const app =
     express();
 
-const allowedOrigin =
+// CLIENT_URL supports one or more comma-separated origins,
+// e.g. "http://localhost:5173,https://mridang.example.com"
+// so the same backend can serve local dev, staging and
+// production frontends without a code change.
+const allowedOrigins = (
     process.env.CLIENT_URL ||
-    "http://localhost:5173";
+    "http://localhost:5173"
+)
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 
 app.use(
     cors({
-        origin:
-            allowedOrigin,
+        origin: (origin, callback) => {
+            // No origin header (e.g. curl, server-to-server,
+            // same-origin requests) - allow it through.
+            if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+
+            return callback(
+                new Error(
+                    `Origin ${origin} is not allowed by CORS`
+                )
+            );
+        },
         credentials:
             true,
     })
