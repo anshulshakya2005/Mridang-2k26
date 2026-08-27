@@ -588,6 +588,9 @@ export default function HeroSection() {
               src={mrImg}
               alt="Mridang"
               className="h-[9vh] lg:h-[16vh] w-auto object-contain"
+              style={{ 
+                filter: "drop-shadow(2px 0 2px rgba(0,0,0,0.9)) drop-shadow(4px 0 4px rgba(0,0,0,0.7))"
+              }}
             />
           </motion.div>
 
