@@ -305,25 +305,29 @@ function HeroSectionMobile() {
           className={`relative z-10 flex w-full shrink-0 justify-center ${mounted ? "animate-slide-up" : "opacity-0"}`}
           style={{ animationDelay: "220ms", animationFillMode: "both" }}
         >
-          {/* Outer ring. min-height makes the box a little taller than its
-              contents need; the surplus falls below the digit row because the
-              label under it is pushed down with mt-auto.
+          {/* Outer ring — shorter box, with the inner digit box (flex-1) taking
+              all the height the label doesn't use. Lowering min-height now
+              shrinks the ring and the inner box together, keeping the label
+              hard against the bottom edge instead of opening a gap.
 
-              The padding here is what reads as a "double boundary" — it is the
+              The 7px padding is what reads as a "double boundary": it's the
               visible gap between this gradient ring and the inner bordered
-              digit box, so the two edges register as separate frames rather
-              than one thick one. */}
+              box, so the two edges register as separate frames rather than one
+              thick one. */}
           <div
             className="gradient-ring flex flex-col rounded-t-[14px] bg-black/15 shadow-[0_0_8px_7px_rgba(0,0,0,0.45)]"
             style={{
               width: "clamp(168px, 45vw, 210px)",
-              minHeight: "clamp(118px, 17vh, 152px)",
+              minHeight: "clamp(100px, 14.5vh, 130px)",
               paddingLeft: "7px",
               paddingRight: "7px",
               paddingTop: "7px",
             }}
           >
-            <div className="flex items-center justify-center rounded-[10px] border border-white/20 bg-black/35 px-1.5 py-2 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)]">
+            {/* Inner box grows to fill whatever the outer ring leaves after the
+                label — flex-1 rather than a fixed height, so the two always add
+                up exactly and no dead strip can open below the text. */}
+            <div className="flex min-h-0 flex-1 items-center justify-center rounded-[10px] border border-white/20 bg-black/35 px-1.5 py-2.5 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)]">
               <div className="flex items-baseline justify-center gap-[1px]">
                 {COUNTDOWN_UNITS.map((unit, i) => (
                   <React.Fragment key={unit.label}>
@@ -331,9 +335,25 @@ function HeroSectionMobile() {
                       className="flex flex-col items-center"
                       style={{ minWidth: "clamp(26px, 7vw, 36px)" }}
                     >
+                      {/* Digits are stretched vertically with scaleY, not a
+                          bigger font-size. The transform is deliberate: it
+                          paints taller glyphs while contributing nothing to
+                          layout, so the inner box keeps its exact height and
+                          width (font-size would have grown both).
+
+                          Origin is bottom centre so the glyphs extend upward
+                          into the empty space and their baseline stays put —
+                          scaling from the centre would drive them down into
+                          the unit label. `block` is required; transforms don't
+                          apply to inline elements. */}
                       <span
-                        className="font-imbue leading-[0.95] text-white"
-                        style={{ fontSize: "clamp(24px, 7.4vw, 34px)" }}
+                        className="font-imbue block text-white"
+                        style={{
+                          fontSize: "clamp(24px, 7.4vw, 36px)",
+                          lineHeight: 1,
+                          transform: "scaleY(1.6)",
+                          transformOrigin: "bottom center",
+                        }}
                       >
                         {unit.value}
                       </span>
@@ -345,9 +365,16 @@ function HeroSectionMobile() {
                       </span>
                     </div>
                     {i < COUNTDOWN_UNITS.length - 1 && (
+                      /* Colons take the same scaleY and the same bottom origin,
+                         so they stay aligned with the digits' baseline. */
                       <span
-                        className="font-imbue animate-colon-blink leading-[0.95] text-white/75"
-                        style={{ fontSize: "clamp(20px, 6vw, 28px)" }}
+                        className="font-imbue animate-colon-blink block text-white/75"
+                        style={{
+                          fontSize: "clamp(20px, 6vw, 28px)",
+                          lineHeight: 1,
+                          transform: "scaleY(1.55)",
+                          transformOrigin: "bottom center",
+                        }}
                       >
                         :
                       </span>
@@ -356,16 +383,17 @@ function HeroSectionMobile() {
                 ))}
               </div>
             </div>
-            {/* "Scroll to Explore" sits in the gap between the inner box and
-                the bottom of the ring; mt-auto pins it to the bottom of the
-                taller outer box. Bottom padding is kept close to the 7px side
-                inset so the gap reads evenly on all four sides. */}
+            {/* Label is the last thing in the ring. No mt-auto — the inner box
+                above is flex-1 and already absorbs all the slack, so this sits
+                directly under it. Bottom padding is small and matched to the
+                7px side inset, which brings the text down near the ring's
+                bottom edge (and so near the bottom of the screen). */}
             <p
-              className="font-dorsa mt-auto text-center uppercase tracking-[0.12em] text-white/60"
+              className="font-dorsa shrink-0 text-center uppercase tracking-[0.12em] text-white/60"
               style={{
                 fontSize: "clamp(11px, 3.2vw, 14px)",
-                paddingTop: "clamp(8px, 1.5vh, 12px)",
-                paddingBottom: "clamp(10px, 1.8vh, 15px)",
+                paddingTop: "6px",
+                paddingBottom: "7px",
               }}
             >
               Scroll to Explore
