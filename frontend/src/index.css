@@ -2440,6 +2440,17 @@ button {
   }
 }
 
+/* ── Hero panel floor ──
+   The countdown is pinned to the bottom of this panel, so the panel carries
+   NO bottom padding — "Scroll to Explore" is meant to touch the screen edge.
+
+   Only the iOS home-indicator inset is honoured, and only when the device
+   actually reports one; on a device with no gesture bar this resolves to 0
+   and the clock sits flush. */
+.hero-m-hero-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* ── Carousel arrows ──
    Overlaid on the image edges rather than pushed outside it: at 320-420px
    any outside gutter either clips or steals width from the photo. The

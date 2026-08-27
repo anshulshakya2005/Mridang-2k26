@@ -204,8 +204,19 @@ function HeroSectionMobile() {
   return (
     <section id="hero" className="relative w-full overflow-hidden">
 
-      {/* ══════════ PANEL 1 — TITLE + COUNTDOWN ══════════ */}
-      <div className="hero-m-panel hero-m-screen relative flex w-full flex-col justify-center overflow-hidden pb-12 pt-[104px]">
+      {/* ══════════ PANEL 1 — TITLE + COUNTDOWN ══════════
+          Vertical rhythm is a flex column, anchored from the BOTTOM up:
+
+            spacer(flex-1, elastic)  ← all slack collects here
+            wordmark   (shrink-0, content height)
+            gap        (fixed 9vh)
+            countdown  (shrink-0, content height, on the floor)
+
+          Only the top spacer flexes. Everything from the wordmark down is
+          fixed, so the title's bottom edge sits at a constant distance from
+          the clock and any extra title height extends upward. No vh margins,
+          which cancel against flex-1 siblings. */}
+      <div className="hero-m-panel hero-m-hero-bottom hero-m-screen relative flex w-full flex-col overflow-hidden pt-[104px]">
         {/* Mandala — anchored bottom-centre, half of it below the fold */}
         <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[42%] select-none">
           <img
@@ -218,9 +229,10 @@ function HeroSectionMobile() {
           />
         </div>
 
-        {/* Radio — fills the gap between navbar and title */}
+        {/* Radio — sits in the gap between navbar and title, so it tracks the
+            wordmark's offset to keep that relationship intact. */}
         <div
-          className={`animate-float pointer-events-none absolute right-[-15vw] top-[76px] w-[56vw] max-w-[250px] select-none ${mounted ? "animate-slide-up" : "opacity-0"}`}
+          className={`animate-float pointer-events-none absolute right-[-15vw] top-[108px] w-[56vw] max-w-[250px] select-none ${mounted ? "animate-slide-up" : "opacity-0"}`}
           style={{ animationFillMode: "both" }}
         >
           <img src={radioImg} alt="" aria-hidden="true" draggable="false" className="w-full opacity-75" />
@@ -234,12 +246,36 @@ function HeroSectionMobile() {
           />
         </div>
 
-        {/* Wordmark + kickers */}
+        {/* The ONLY elastic space in this column. Everything below the wordmark
+            is fixed, so all slack — and any change in the wordmark's height —
+            is absorbed up here. That's what makes the title grow upward off a
+            fixed baseline instead of shifting the whole group.
+
+            (A vh margin was tried and can't work: the countdown was flex-1, so
+            it handed back exactly what the margin took and the two cancelled.) */}
+        <div className="min-h-0 flex-1 shrink" aria-hidden="true" />
+
+        {/* Wordmark + kickers — one group, so the title and both labels move
+            together. */}
         <div
-          className={`relative z-10 w-full ${mounted ? "animate-slide-up" : "opacity-0"}`}
+          className={`relative z-10 w-full shrink-0 ${mounted ? "animate-slide-up" : "opacity-0"}`}
           style={{ animationFillMode: "both" }}
         >
-          <StretchedText text="MRIDANG" stretch={1.6} fallbackRatio={3.1} />
+          {/* Extra inset on top of the panel gutter so the M and G don't run
+              right up to the kicker labels below them. The padding sits on a
+              wrapper, not on StretchedText itself — the box-sizing: border-box
+              reset would otherwise make padding eat into the aspect-ratio box
+              and shrink the glyph height. */}
+          <div className="w-full px-[5vw]">
+            {/* stretch only affects height: the box is always 100% wide, and a
+                higher stretch shrinks the aspect-ratio, so the glyphs grow
+                taller without gaining any width.
+
+                The extra height is added off the BOTTOM edge: the only elastic
+                space in this column is the spacer above, so the box grows into
+                that and the baseline stays put. */}
+            <StretchedText text="MRIDANG" stretch={2.2} fallbackRatio={3.1} />
+          </div>
           <div className="mt-2 flex items-baseline justify-between gap-3">
             <span
               className="font-dorsa leading-[0.8] tracking-[0.04em] text-white/75"
@@ -256,29 +292,40 @@ function HeroSectionMobile() {
           </div>
         </div>
 
-        {/* Countdown */}
+        {/* Fixed gap between the wordmark and the clock. Deliberately NOT
+            elastic: this is the distance that pins the wordmark's bottom edge,
+            so raising `stretch` on the title extends it upward only. */}
+        <div className="h-[9vh] shrink-0" aria-hidden="true" />
+
+        {/* Countdown — compact box, horizontally centred, sitting on the panel
+            floor so "Scroll to Explore" touches the bottom of the screen.
+            shrink-0 keeps it at content height; the spacers above absorb all
+            the slack. Digits are fixed-size. */}
         <div
-          className={`relative z-10 mt-[7vh] flex w-full justify-center ${mounted ? "animate-slide-up" : "opacity-0"}`}
+          className={`relative z-10 flex w-full shrink-0 justify-center ${mounted ? "animate-slide-up" : "opacity-0"}`}
           style={{ animationDelay: "220ms", animationFillMode: "both" }}
         >
-          <div className="gradient-ring w-[80vw] max-w-[330px] rounded-[14px] bg-black/15 px-3 pb-3 pt-3.5 shadow-[0_0_8px_7px_rgba(0,0,0,0.45)]">
-            <div className="flex items-center justify-center rounded-[11px] border border-white/20 bg-black/35 py-2.5 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)]">
-              <div className="flex items-baseline justify-center gap-[3px]">
+          <div
+            className="gradient-ring flex flex-col rounded-t-[14px] bg-black/15 px-2 pt-2.5 shadow-[0_0_8px_7px_rgba(0,0,0,0.45)]"
+            style={{ width: "clamp(168px, 45vw, 210px)" }}
+          >
+            <div className="flex items-center justify-center rounded-[11px] border border-white/20 bg-black/35 px-1 py-1.5 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)]">
+              <div className="flex items-baseline justify-center gap-[1px]">
                 {COUNTDOWN_UNITS.map((unit, i) => (
                   <React.Fragment key={unit.label}>
                     <div
                       className="flex flex-col items-center"
-                      style={{ minWidth: "clamp(38px, 11vw, 54px)" }}
+                      style={{ minWidth: "clamp(26px, 7vw, 36px)" }}
                     >
                       <span
                         className="font-imbue leading-[0.95] text-white"
-                        style={{ fontSize: "clamp(34px, 10.5vw, 50px)" }}
+                        style={{ fontSize: "clamp(24px, 7.4vw, 34px)" }}
                       >
                         {unit.value}
                       </span>
                       <span
                         className="font-imbue leading-tight text-white/70"
-                        style={{ fontSize: "clamp(11px, 3.2vw, 14px)" }}
+                        style={{ fontSize: "clamp(9px, 2.5vw, 12px)" }}
                       >
                         {unit.label}
                       </span>
@@ -286,7 +333,7 @@ function HeroSectionMobile() {
                     {i < COUNTDOWN_UNITS.length - 1 && (
                       <span
                         className="font-imbue animate-colon-blink leading-[0.95] text-white/75"
-                        style={{ fontSize: "clamp(30px, 9vw, 44px)" }}
+                        style={{ fontSize: "clamp(20px, 6vw, 28px)" }}
                       >
                         :
                       </span>
@@ -296,8 +343,8 @@ function HeroSectionMobile() {
               </div>
             </div>
             <p
-              className="font-dorsa mt-2.5 text-center uppercase tracking-[0.22em] text-white/60"
-              style={{ fontSize: "clamp(15px, 4.6vw, 19px)" }}
+              className="font-dorsa py-1.5 text-center uppercase tracking-[0.12em] text-white/60"
+              style={{ fontSize: "clamp(11px, 3.2vw, 14px)" }}
             >
               Scroll to Explore
             </p>
