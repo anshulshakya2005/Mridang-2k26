@@ -2846,9 +2846,23 @@ button.nav-burger:focus-visible {
 
    Setting it on html as well makes the guard actually hold, so a single stray
    fixed-width element on any page can't take the mobile nav with it.
+
+   SCOPED TO MOBILE ON PURPOSE — do not lift this out of the media query.
+   overflow-x on html turns html into a scroll container, and that breaks
+   `position: sticky` on every descendant. The desktop hero is built on a
+   450vh section wrapping a `sticky top-0 h-screen` stage, so applying this
+   globally un-pins that stage: the scroll-driven layer animations stop
+   tracking and the oversized layers become horizontally scrollable instead
+   of the page scrolling down.
+
+   The guard only ever existed for the mobile hamburger, and the mobile hero
+   uses flat document flow with no sticky, so confining it to <768px keeps
+   the nav fix intact while leaving desktop sticky alone.
 ========================================================= */
-html {
-  overflow-x: hidden;
+@media (max-width: 767px) {
+  html {
+    overflow-x: hidden;
+  }
 }
 
 /* max-width on replaced elements: an oversized image or embed is the most
