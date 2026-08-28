@@ -740,7 +740,7 @@ function HeroSectionMobile() {
       <div
         className="hero-m-panel relative w-full"
         style={{
-          paddingTop: "clamp(140px, 24vh, 140px)",
+          paddingTop: "clamp(190px, 30vh, 300px)",
           paddingBottom: "clamp(96px, 16vh, 90px)",
         }}
       >
@@ -873,12 +873,15 @@ function HeroSectionMobile() {
         {/* Three columns: Navigations · Socials · Contacts.
             items-start so the columns align at their headings rather than
             stretching to equal height. */}
-        <div className="mt-7 grid grid-cols-3 items-start gap-x-3">
+        <div
+          className="grid grid-cols-3 items-start gap-x-3"
+          style={{ marginTop: "clamp(15px, 2vh, 0px)" }}
+        >
           {/* Navigations */}
-          <nav aria-label="Footer navigation" className="flex min-w-0 flex-col gap-1.5">
+          <nav aria-label="Footer navigation" className="flex min-w-0 flex-col gap-0.5">
             <span
-              className="font-serif mb-0.5 font-bold text-white"
-              style={{ fontSize: "clamp(11.5px, 3.1vw, 13.5px)" }}
+              className="font-serif font-bold text-white"
+              style={{ fontSize: "clamp(10px, 2.7vw, 12px)" }}
             >
               Navigations
             </span>
@@ -892,8 +895,8 @@ function HeroSectionMobile() {
               <a
                 key={link.label}
                 href={link.href}
-                className="font-sans whitespace-nowrap font-light text-white/80 transition-colors active:text-white"
-                style={{ fontSize: "clamp(9px, 2.4vw, 11.5px)" }}
+                className="font-sans whitespace-nowrap font-light leading-[1.35] text-white/80 transition-colors active:text-white"
+                style={{ fontSize: "clamp(8px, 2.1vw, 10px)" }}
               >
                 {link.label}
               </a>
@@ -901,10 +904,10 @@ function HeroSectionMobile() {
           </nav>
 
           {/* Socials */}
-          <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-0.5">
             <span
-              className="font-serif mb-0.5 font-bold text-white"
-              style={{ fontSize: "clamp(11.5px, 3.1vw, 13.5px)" }}
+              className="font-serif font-bold text-white"
+              style={{ fontSize: "clamp(10px, 2.7vw, 12px)" }}
             >
               Socials
             </span>
@@ -946,13 +949,13 @@ function HeroSectionMobile() {
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-sans flex min-w-0 items-center gap-1 font-light text-white/80 transition-colors active:text-white"
-                style={{ fontSize: "clamp(9px, 2.4vw, 11.5px)" }}
+                className="font-sans flex min-w-0 items-center gap-1 font-light leading-[1.35] text-white/80 transition-colors active:text-white"
+                style={{ fontSize: "clamp(8px, 2.1vw, 10px)" }}
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  width="12"
-                  height="12"
+                  width="10"
+                  height="10"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -976,17 +979,17 @@ function HeroSectionMobile() {
               in the footer and a third of the panel is narrow, so this column's
               links are allowed to wrap at the "@" rather than being forced
               nowrap, which would overflow the gutter. */}
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-0.5">
             <span
-              className="font-serif mb-0.5 font-bold text-white"
-              style={{ fontSize: "clamp(11.5px, 3.1vw, 13.5px)" }}
+              className="font-serif font-bold text-white"
+              style={{ fontSize: "clamp(10px, 2.7vw, 12px)" }}
             >
               Contacts
             </span>
             <a
               href="mailto:mridang@iiitu.ac.in"
-              className="font-sans font-light break-all text-white/80 transition-colors active:text-white"
-              style={{ fontSize: "clamp(9px, 2.4vw, 11.5px)" }}
+              className="font-sans font-light leading-[1.35] break-all text-white/80 transition-colors active:text-white"
+              style={{ fontSize: "clamp(8px, 2.1vw, 10px)" }}
             >
               mridang@iiitu.ac.in
             </a>
@@ -994,8 +997,8 @@ function HeroSectionMobile() {
               href="https://www.iiitu.ac.in"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-sans font-light break-all text-white/80 transition-colors active:text-white"
-              style={{ fontSize: "clamp(9px, 2.4vw, 11.5px)" }}
+              className="font-sans font-light leading-[1.35] break-all text-white/80 transition-colors active:text-white"
+              style={{ fontSize: "clamp(8px, 2.1vw, 10px)" }}
             >
               www.iiitu.ac.in
             </a>
