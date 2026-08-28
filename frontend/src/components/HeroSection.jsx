@@ -838,31 +838,33 @@ function HeroSectionMobile() {
             row wider than the panel; the logos are shrink-0 so they hold their
             size. Each address line is nowrap, so it breaks exactly where
             written instead of re-wrapping mid-phrase. */}
-        <div className="flex items-center gap-3">
+        {/* Logos and address on one row, all packed to the LEFT.
+
+            justify-start with no auto margin or transform: the row was
+            previously pushing the address right with translateX(150px), which
+            is removed here. The address is left-aligned so its three lines
+            share a flush left edge with the logos above the columns below. */}
+        <div className="flex items-center justify-start gap-3">
           <img
             src={mrImg}
             alt="Mridang"
             className="h-[46px] w-auto shrink-0 object-contain"
             style={{ filter: "drop-shadow(2px 0 2px rgba(0,0,0,0.9))" }}
           />
-          <img src={iiituLogo} alt="IIIT Una" className="h-[38px] w-auto shrink-0 object-contain" />
+          {/* Negative left margin pulls this in closer to the Mridang logo,
+              cancelling part of the row's gap-3. */}
+          <img
+            src={iiituLogo}
+            alt="IIIT Una"
+            className="h-[38px] w-auto shrink-0 object-contain"
+            style={{ marginLeft: "-18px" }}
+          />
 
-          {/* Shifted with translateX, not margins.
-
-              ml-auto and a negative margin-right were both tried and did
-              nothing: the two logos, the gap and the three nowrap lines already
-              consume the row's full width, so there is no free space for auto
-              margins to distribute. A transform is a paint-time offset — it
-              doesn't depend on layout slack, so it can't be absorbed.
-
-              The text is right-aligned too, so the shorter first and third
-              lines move with the block instead of staying left. */}
+          {/* ml-3 is the gap between the IIITU logo and the address, on top of
+              the row's own gap-3. */}
           <p
-            className="font-serif ml-auto min-w-0 text-right font-bold leading-[1.4] text-white"
-            style={{
-              fontSize: "clamp(8px, 2.3vw, 13px)",
-              transform: "translateX(150px)",
-            }}
+            className="font-serif ml-3 min-w-0 text-left font-bold leading-[1.4] text-white"
+            style={{ fontSize: "clamp(8px, 2.3vw, 11px)" }}
           >
             <span className="block whitespace-nowrap">Indian Institute of</span>
             <span className="block whitespace-nowrap">Information Technology Una</span>
