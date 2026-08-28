@@ -23,6 +23,7 @@ import starNightImg from "../assets/star_night.jpeg";
 import flashMobImg from "../assets/flash_mob.jpeg";
 import battleOfBandsImg from "../assets/battle_of_bands.jpeg";
 import artExhibitionImg from "../assets/art_exhibition.jpeg";
+import djNightImg from "../assets/DJ_night.jpeg";
 import { Button } from "./ui/Button";
 
 /* ── Mobile detection hook ── */
@@ -737,17 +738,43 @@ function HeroSectionMobile() {
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[10px] bg-black/25">
               <AnimatePresence mode="wait">
-                <motion.img
+                <motion.div
                   key={carouselIndex}
-                  src={STAR_NIGHT_SLIDES[carouselIndex].src}
-                  alt={STAR_NIGHT_SLIDES[carouselIndex].title}
-                  className="h-full w-full object-cover"
-                  draggable="false"
+                  className="absolute inset-0"
                   initial={{ opacity: 0, x: 32 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -32 }}
                   transition={{ duration: 0.4, ease: "easeInOut" }}
-                />
+                >
+                  {/* Blurred backdrop, only for "contain" slides. A contained
+                      image can't fill a 4:3 frame — matching both would mean
+                      cropping or distorting it — so instead a zoomed, blurred
+                      copy of the SAME image fills the letterbox strips. The
+                      bars pick up the artwork's own colours, so the frame reads
+                      as full while the painting stays whole.
+
+                      scale-110 hides the blur's soft edge, which would
+                      otherwise show as a pale seam at the frame border. */}
+                  {(STAR_NIGHT_SLIDES[carouselIndex].fit ?? "cover") === "contain" && (
+                    <img
+                      src={STAR_NIGHT_SLIDES[carouselIndex].src}
+                      alt=""
+                      aria-hidden="true"
+                      draggable="false"
+                      className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl"
+                    />
+                  )}
+                  <img
+                    src={STAR_NIGHT_SLIDES[carouselIndex].src}
+                    alt={STAR_NIGHT_SLIDES[carouselIndex].title}
+                    /* object-fit comes from the slide, defaulting to cover.
+                       "contain" keeps the image whole and lets the blurred
+                       backdrop above fill what's left. */
+                    className="relative h-full w-full"
+                    style={{ objectFit: STAR_NIGHT_SLIDES[carouselIndex].fit ?? "cover" }}
+                    draggable="false"
+                  />
+                </motion.div>
               </AnimatePresence>
             </div>
           </motion.div>
@@ -1197,11 +1224,17 @@ const COLLAGE_TILES = [
    and mobile trees read from this one array, which is what keeps the two in
    step — a per-tree list would let the titles drift apart.
 
-   `title` is what renders under the frame. Keep the strings short: on mobile
-   StretchedText scales the glyphs to fill a fixed-width box, so a long title
-   renders shorter and thinner rather than wrapping. */
+   `title` is what renders under the frame.
+
+   `fit` is optional and defaults to "cover". Cover fills the frame and crops
+   whatever doesn't fit, which is right for photos where the subject is
+   off-centre or the edges don't matter. Set it to "contain" for an image that
+   must be seen whole — the art exhibition painting is one, since cover was
+   slicing its edges off. Contain scales the image down until it fits, so it
+   renders slightly smaller with a little empty frame around it. */
 const STAR_NIGHT_SLIDES = [
   { src: starNightImg, title: "STAR NIGHT" },
+  { src: djNightImg, title: "DJ NIGHT" },
   { src: dancerDenImg, title: "DANCER'S DEN" },
   { src: fashionShowImg, title: "FASHION SHOW" },
   { src: battleOfBandsImg, title: "BATTLE OF BANDS" },
@@ -1210,7 +1243,7 @@ const STAR_NIGHT_SLIDES = [
   { src: flashMobImg, title: "FLASH MOB" },
   { src: skitImg, title: "SKIT" },
   { src: kaviSammelanImg, title: "KAVI SAMMELAN" },
-  { src: artExhibitionImg, title: "ART EXHIBITION" },
+  { src: artExhibitionImg, title: "ART EXHIBITION", fit: "contain" },
 ];
 
 /* Kept as a derived list so the existing image-only lookups (neighbour frames,
@@ -1639,16 +1672,37 @@ export default function HeroSection() {
               >
                 <div className="group w-full h-full rounded-[12px] overflow-hidden bg-black/20 relative cursor-pointer">
                   <AnimatePresence mode="wait">
-                    <motion.img
+                    <motion.div
                       key={carouselIndex}
-                      src={STAR_NIGHT_SLIDES[carouselIndex].src}
-                      alt={STAR_NIGHT_SLIDES[carouselIndex].title}
-                      className="w-full h-full object-cover transition-all duration-500 group-hover:grayscale"
+                      className="absolute inset-0 transition-all duration-500 group-hover:grayscale"
                       initial={{ opacity: 0, x: 60, scale: 0.3 }}
                       animate={{ opacity: 1, x: 0, scale: 1 }}
                       exit={{ opacity: 0, x: -60, scale: 0.3 }}
                       transition={{ duration: 0.5, ease: "easeInOut" }}
-                    />
+                    >
+                      {/* Blurred backdrop for "contain" slides — see the mobile
+                          carousel for the full reasoning. The grayscale hover
+                          moved to this wrapper so both layers desaturate
+                          together; on the image alone the bars would have
+                          stayed colourful while the painting went grey. */}
+                      {(STAR_NIGHT_SLIDES[carouselIndex].fit ?? "cover") === "contain" && (
+                        <img
+                          src={STAR_NIGHT_SLIDES[carouselIndex].src}
+                          alt=""
+                          aria-hidden="true"
+                          draggable="false"
+                          className="absolute inset-0 w-full h-full scale-110 object-cover blur-2xl"
+                        />
+                      )}
+                      <img
+                        src={STAR_NIGHT_SLIDES[carouselIndex].src}
+                        alt={STAR_NIGHT_SLIDES[carouselIndex].title}
+                        /* object-fit is per-slide, same as mobile — see the
+                           `fit` note on STAR_NIGHT_SLIDES. */
+                        className="relative w-full h-full"
+                        style={{ objectFit: STAR_NIGHT_SLIDES[carouselIndex].fit ?? "cover" }}
+                      />
+                    </motion.div>
                   </AnimatePresence>
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-400 z-10">
                     <button className="view-event-btn">
