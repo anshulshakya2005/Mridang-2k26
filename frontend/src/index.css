@@ -405,20 +405,29 @@ button {
   transform-origin: left center;
 }
 
-.carousel-arrow-next:hover {
-  transform: translateY(-50%) scaleX(1.6);
-}
-
 /* LEFT ARROW */
 .carousel-arrow-prev {
   transform: translateY(-50%) scaleX(1);
   transform-origin: right center;
 }
 
-.carousel-arrow-prev:hover {
-  transform: translateY(-50%) scaleX(1.6);
+/* The stretch-on-hover is gated behind (hover: hover) and (pointer: fine).
+   On a touchscreen there is no pointer to move away, so a tapped element keeps
+   its :hover state until something else is tapped — which is why the arrow
+   stayed stretched after a tap. Gating means touch devices never enter the
+   hover state at all, rather than patching it back at a breakpoint. */
+@media (hover: hover) and (pointer: fine) {
+  .carousel-arrow-next:hover {
+    transform: translateY(-50%) scaleX(1.6);
+  }
+
+  .carousel-arrow-prev:hover {
+    transform: translateY(-50%) scaleX(1.6);
+  }
 }
 
+/* :active is safe on touch — it is released when the finger lifts. It gives
+   the tap its feedback now that hover is gone. */
 .carousel-arrow:active {
   transform: translateY(-50%) scaleX(1.15);
 }

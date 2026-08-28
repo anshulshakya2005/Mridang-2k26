@@ -734,31 +734,13 @@ function HeroSectionMobile() {
           and a missed regeneration drops the class silently with no error. An
           inline style always applies. */}
       {/* paddingBottom is the gap between Shop Now and the footer gradient. It
-          sits inside the panel, below the button, so raising it pushes only the
-          footer down — the transform above is unaffected, so the merchandise
-          block itself does not move.
-
-          The upward shift is a transform, NOT a negative margin or a smaller
-          paddingTop. Both of those change the panel's box in normal flow, so
-          the browser re-flows the star-night panel above it and that boundary
-          visibly moves — which reads as the section above dropping rather than
-          this one rising. A transform is painted after layout: the whole
-          merchandise block (heading, product, thumbs, copy, button) moves up
-          together and nothing above or below it shifts at all.
-
-          translateY is the single knob here — make it more negative to raise
-          the block further. */}
+          sits inside the panel, below the button, so changing it moves only the
+          footer's start — nothing above it shifts. */}
       <div
         className="hero-m-panel relative w-full"
         style={{
-          "--merch-lift": "clamp(80px, 22vh, 170px)",
           paddingTop: "clamp(190px, 30vh, 300px)",
           paddingBottom: "clamp(56px, 12vh, 104px)",
-          transform: "translateY(calc(-1 * var(--merch-lift)))",
-          /* Closes the gap the transform leaves behind, so the footer follows
-             the block up instead of a void opening under Shop Now. This is a
-             BOTTOM margin, so it only ever affects what comes after. */
-          marginBottom: "calc(-1 * var(--merch-lift))",
         }}
       >
         {/* No Mridang logo here — mobile only. The desktop merchandise layer is
