@@ -875,13 +875,18 @@ function HeroSectionMobile() {
             <img
               src={mrImg}
               alt="Mridang"
-              className="h-[30px] w-auto object-contain"
+              className="h-[48px] w-auto object-contain"
               style={{ filter: "drop-shadow(2px 0 2px rgba(0,0,0,0.9))" }}
             />
+            {/* Nudged left with a negative marginLeft rather than a transform:
+                the margin also gives the width back to the row, so the three
+                text columns to the right don't get squeezed by the larger logo.
+                The parent's gap-1.5 (6px) is the baseline this pulls against. */}
             <img
               src={iiituLogo}
               alt="IIIT Una"
-              className="h-[24px] w-auto object-contain"
+              className="h-[41px] w-auto object-contain"
+              style={{ marginLeft: "-12px" }}
             />
           </div>
 
