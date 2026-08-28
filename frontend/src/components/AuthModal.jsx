@@ -2,7 +2,15 @@ import React, { useState, useEffect, useRef } from 'react';
 import { EyeOff, Eye, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from './ui/Button';
-import { initiateSignup, resendSignupOtp, verifySignupOtp } from '../lib/authApi';
+import {
+  initiateSignup,
+  resendSignupOtp,
+  verifySignupOtp,
+  initiatePasswordReset,
+  resendPasswordResetOtp,
+  verifyPasswordResetOtp,
+  resetPassword,
+} from '../lib/authApi';
 import { useAuth } from '../context/AuthContext';
 
 const RESEND_COOLDOWN_SECONDS = 30;
@@ -22,14 +30,23 @@ const emptyLoginForm = {
   password: '',
 };
 
+const emptyForgotForm = {
+  email: '',
+  password: '',
+  confirmPassword: '',
+};
+
 export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
-  const [mode, setMode] = useState(initialMode); // 'signup' or 'login'
-  const [step, setStep] = useState(1); // 1 for form, 2 for OTP
+  const [mode, setMode] = useState(initialMode); // 'signup' | 'login' | 'forgot'
+  // signup/login: 1 = form, 2 = OTP
+  // forgot: 1 = email, 2 = OTP, 3 = new password
+  const [step, setStep] = useState(1);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [signupForm, setSignupForm] = useState(emptySignupForm);
   const [loginForm, setLoginForm] = useState(emptyLoginForm);
+  const [forgotForm, setForgotForm] = useState(emptyForgotForm);
   const [otp, setOtp] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -66,6 +83,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
     setShowConfirmPassword(false);
     setSignupForm(emptySignupForm);
     setLoginForm(emptyLoginForm);
+    setForgotForm(emptyForgotForm);
     setOtp('');
     setError('');
     setInfo('');
@@ -201,12 +219,144 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
     }
   };
 
+  /* =========================================
+     FORGOT PASSWORD
+  ========================================= */
+
+  const handleForgotFieldChange = (e) => {
+    const { name, value } = e.target;
+    setForgotForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const openForgotPassword = () => {
+    setMode('forgot');
+    setStep(1);
+    setOtp('');
+    setError('');
+    setInfo('');
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+    // Carry over whatever they already typed on the login form.
+    setForgotForm({ ...emptyForgotForm, email: loginForm.email });
+  };
+
+  const handleForgotInitiate = async (e) => {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    setIsSubmitting(true);
+
+    try {
+      await initiatePasswordReset(forgotForm.email);
+      setStep(2);
+      setInfo('OTP sent to your email.');
+      startResendCooldown();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleForgotVerifyOtp = async (e) => {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    setIsSubmitting(true);
+
+    try {
+      await verifyPasswordResetOtp(forgotForm.email, otp);
+      setStep(3);
+      setInfo('OTP verified. Choose a new password.');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleForgotResendOtp = async () => {
+    if (resendCooldown > 0 || isSubmitting) return;
+
+    setError('');
+    setInfo('');
+    setIsSubmitting(true);
+
+    try {
+      await resendPasswordResetOtp(forgotForm.email);
+      setInfo('A new OTP has been sent to your email.');
+      startResendCooldown();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleForgotReset = async (e) => {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+
+    if (forgotForm.password !== forgotForm.confirmPassword) {
+      setError('Password and confirm password do not match');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // The OTP is sent again here on purpose: the backend
+      // re-verifies it, so the reset cannot be completed by
+      // knowing the email alone.
+      await resetPassword({
+        email: forgotForm.email,
+        otp,
+        password: forgotForm.password,
+        confirmPassword: forgotForm.confirmPassword,
+      });
+
+      setMode('login');
+      setStep(1);
+      setLoginForm({ email: forgotForm.email, password: '' });
+      setForgotForm(emptyForgotForm);
+      setOtp('');
+      setShowPassword(false);
+      setShowConfirmPassword(false);
+      setInfo('Password reset successful. You can now log in.');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleBackClick = () => {
+    setError('');
+    setInfo('');
+
+    if (mode === 'forgot') {
+      if (step === 3) {
+        setStep(2);
+        return;
+      }
+
+      if (step === 2) {
+        setStep(1);
+        setOtp('');
+        return;
+      }
+
+      // From the email step, go back to the login form.
+      setMode('login');
+      setStep(1);
+      setForgotForm(emptyForgotForm);
+      return;
+    }
+
     if (step === 2) {
       setStep(1);
       setOtp('');
-      setError('');
-      setInfo('');
     } else {
       onClose();
     }
@@ -242,7 +392,15 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
         <div className="px-[20px]">
           <div className="relative flex items-center justify-center mb-6" style={{ marginTop: '20px' }}>
             <h2 className="text-white text-3xl md:text-4xl font-semibold tracking-wide font-sans m-0">
-              {step === 2 ? 'VERIFICATION' : mode === 'signup' ? 'SIGN UP' : 'LOGIN'}
+              {step === 2
+                ? 'VERIFICATION'
+                : mode === 'forgot'
+                ? step === 3
+                  ? 'NEW PASSWORD'
+                  : 'RESET PASSWORD'
+                : mode === 'signup'
+                ? 'SIGN UP'
+                : 'LOGIN'}
             </h2>
           </div>
 
@@ -434,9 +592,13 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                   </button>
                 </div>
                 <div className="flex justify-end mt-0.5">
-                  <span className="text-white/80 hover:text-white text-[13px] font-[650] cursor-pointer transition-colors">
+                  <button
+                    type="button"
+                    onClick={openForgotPassword}
+                    className="text-white/80 hover:text-white text-[13px] font-[650] cursor-pointer transition-colors bg-transparent border-0 p-0"
+                  >
                     Forgot Password?
-                  </span>
+                  </button>
                 </div>
               </div>
 
@@ -467,7 +629,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
             </form>
           )}
 
-          {step === 2 && (
+          {step === 2 && mode !== 'forgot' && (
             <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleVerifyOtp}>
               <div className="flex flex-col gap-1.5">
                 <label className="text-white/90 text-[15px] font-[650]">OTP</label>
@@ -527,6 +689,193 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
               >
                 {resendCooldown > 0 ? `RESEND CODE (${resendCooldown}s)` : 'RESEND CODE'}
               </p>
+
+              <button
+                type="button"
+                onClick={handleBackClick}
+                className="text-center text-white/70 text-[14px] font-[650] tracking-wider hover:text-white transition-colors"
+              >
+                ← BACK
+              </button>
+            </form>
+          )}
+
+          {/* =========================================
+              FORGOT PASSWORD - STEP 1: EMAIL
+          ========================================= */}
+
+          {mode === 'forgot' && step === 1 && (
+            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleForgotInitiate}>
+              <p className="text-center text-white/60 text-[13px] leading-relaxed font-[500] m-0">
+                Enter the email you signed up with and we&apos;ll send you a
+                verification code.
+              </p>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-white/90 text-[15px] font-[650]">Email</label>
+                <input
+                  type="email"
+                  name="email"
+                  value={forgotForm.email}
+                  onChange={handleForgotFieldChange}
+                  placeholder="example@gmail.com"
+                  required
+                  className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[650] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
+                />
+              </div>
+
+              <div className="flex justify-center mt-2">
+                <Button
+                  variant="register"
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="!w-full !h-[45px] text-lg rounded-[6px] register-full-width"
+                >
+                  {isSubmitting ? 'PLEASE WAIT...' : 'SEND OTP'}
+                </Button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleBackClick}
+                className="text-center text-white/70 text-[14px] font-[650] tracking-wider hover:text-white transition-colors"
+              >
+                ← BACK TO LOGIN
+              </button>
+            </form>
+          )}
+
+          {/* =========================================
+              FORGOT PASSWORD - STEP 2: OTP
+          ========================================= */}
+
+          {mode === 'forgot' && step === 2 && (
+            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleForgotVerifyOtp}>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-white/90 text-[15px] font-[650]">OTP</label>
+                <input
+                  type="text"
+                  maxLength="4"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  placeholder="0 0 0 0"
+                  required
+                  className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[16px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors text-center tracking-[0.5em]"
+                />
+              </div>
+
+              <p className="text-center text-white/60 text-[13px] leading-relaxed font-[500] m-0">
+                Code sent to{' '}
+                <span className="text-white/80 font-[650] break-all">
+                  {forgotForm.email}
+                </span>
+                .
+                <br />
+                Can&apos;t find it? Check your{' '}
+                <span className="text-white/80 font-[650]">
+                  spam
+                </span>{' '}
+                or{' '}
+                <span className="text-white/80 font-[650]">
+                  promotions
+                </span>{' '}
+                folder.
+              </p>
+
+              <div className="flex justify-center mt-2">
+                <Button
+                  variant="register"
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="!w-full !h-[45px] text-lg rounded-[6px] register-full-width"
+                >
+                  {isSubmitting ? 'PLEASE WAIT...' : 'VERIFY'}
+                </Button>
+              </div>
+
+              <p
+                onClick={handleForgotResendOtp}
+                className={`text-center text-white/70 text-[14px] mt-2 font-[650] tracking-wider transition-colors ${
+                  resendCooldown > 0 || isSubmitting
+                    ? 'opacity-50 cursor-not-allowed'
+                    : 'cursor-pointer hover:text-white'
+                }`}
+              >
+                {resendCooldown > 0 ? `RESEND CODE (${resendCooldown}s)` : 'RESEND CODE'}
+              </p>
+
+              <button
+                type="button"
+                onClick={handleBackClick}
+                className="text-center text-white/70 text-[14px] font-[650] tracking-wider hover:text-white transition-colors"
+              >
+                ← BACK
+              </button>
+            </form>
+          )}
+
+          {/* =========================================
+              FORGOT PASSWORD - STEP 3: NEW PASSWORD
+          ========================================= */}
+
+          {mode === 'forgot' && step === 3 && (
+            <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleForgotReset}>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-white/90 text-[15px] font-[650]">New Password</label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    value={forgotForm.password}
+                    onChange={handleForgotFieldChange}
+                    placeholder="***********"
+                    required
+                    minLength={8}
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors flex items-center justify-center"
+                  >
+                    {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-white/90 text-[15px] font-[650]">Confirm New Password</label>
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    name="confirmPassword"
+                    value={forgotForm.confirmPassword}
+                    onChange={handleForgotFieldChange}
+                    placeholder="***********"
+                    required
+                    minLength={8}
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors pr-11"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors flex items-center justify-center"
+                  >
+                    {showConfirmPassword ? <Eye size={18} /> : <EyeOff size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex justify-center mt-2">
+                <Button
+                  variant="register"
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="!w-full !h-[45px] text-lg rounded-[6px] register-full-width"
+                >
+                  {isSubmitting ? 'PLEASE WAIT...' : 'RESET PASSWORD'}
+                </Button>
+              </div>
 
               <button
                 type="button"

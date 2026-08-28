@@ -56,6 +56,39 @@ export function login(email, password) {
   });
 }
 
+export function initiatePasswordReset(email) {
+  return request("/forgot-password/initiate", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function resendPasswordResetOtp(email) {
+  return request("/forgot-password/resend-otp", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function verifyPasswordResetOtp(email, otp) {
+  return request("/forgot-password/verify-otp", {
+    method: "POST",
+    body: JSON.stringify({ email, otp }),
+  });
+}
+
+export function resetPassword({
+  email,
+  otp,
+  password,
+  confirmPassword,
+}) {
+  return request("/forgot-password/reset", {
+    method: "POST",
+    body: JSON.stringify({ email, otp, password, confirmPassword }),
+  });
+}
+
 export function getMe() {
   return request("/me", {
     method: "GET",

@@ -59,6 +59,35 @@ const setRefreshToken = async (userId, refreshToken) => {
     );
 };
 
+/**
+ * Replaces a user's password with the given plaintext value.
+ *
+ * Deliberately loads the document and save()s it rather than
+ * using findByIdAndUpdate: the bcrypt pre("save") hook does not
+ * run on findOneAndUpdate, so an update would store the password
+ * in plaintext. Existing sessions are also invalidated, since a
+ * password reset should log out anyone holding an old refresh
+ * token.
+ */
+const updateUserPassword = async (userId, plainPassword) => {
+    const user = await User.findById(userId).select(
+        "+passwordHash +refreshToken"
+    );
+
+    if (!user) {
+        return null;
+    }
+
+    // Assigned as plaintext on purpose - the pre-save hook
+    // hashes it at cost 12 and skips values already hashed.
+    user.passwordHash = plainPassword;
+    user.refreshToken = null;
+
+    await user.save();
+
+    return user;
+};
+
 export {
     createUser,
     findUserByEmail,
@@ -67,4 +96,5 @@ export {
     findUserByIdWithSecrets,
     findUserByCollegeAndRollNo,
     setRefreshToken,
+    updateUserPassword,
 };
