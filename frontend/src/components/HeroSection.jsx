@@ -733,15 +733,14 @@ function HeroSectionMobile() {
           arbitrary value only exists if the JIT scanner regenerated the sheet,
           and a missed regeneration drops the class silently with no error. An
           inline style always applies. */}
-      {/* paddingBottom is what separates Shop Now from the footer below. It sits
-          on this panel rather than the footer's paddingTop because the footer
-          carries a gradient background — padding there would add empty gradient
-          above the logos instead of clear space between the sections. */}
+      {/* paddingBottom is the gap between Shop Now and the footer. Reducing it
+          is what pulls the merchandise block up, since the space it gives back
+          goes to the taller footer below. */}
       <div
         className="hero-m-panel relative w-full"
         style={{
           paddingTop: "clamp(190px, 30vh, 300px)",
-          paddingBottom: "clamp(96px, 16vh, 90px)",
+          paddingBottom: "clamp(100, 6vh, 64px)",
         }}
       >
         {/* No Mridang logo here — mobile only. The desktop merchandise layer is
@@ -824,76 +823,57 @@ function HeroSectionMobile() {
         </div>
       </div>
 
-      {/* ══════════ PANEL 5 — FOOTER INFO ══════════ */}
+      {/* ══════════ PANEL 5 — FOOTER INFO ══════════
+          The asymmetric padding is deliberate: a small paddingTop keeps the
+          content pinned near the top edge of the gradient, and the extra height
+          is added BELOW it via paddingBottom. So the footer can be made taller
+          or shorter without the columns drifting down from the top. */}
       <div
-        className="hero-m-panel w-full pb-12 pt-9"
+        className="hero-m-panel w-full"
         style={{
           background:
             "linear-gradient(105deg, #5E0000 0%, rgba(94,0,0,0.55) 45%, rgba(54,7,10,0) 100%)",
+          paddingTop: "11px",
+          paddingBottom: "clamp(34px, 5vh, 52px)",
         }}
       >
-        {/* Logos and address on one row, mirroring the desktop footer.
+        {/* Single row: logos · Navigations · Socials · Contacts.
 
-            The address block is min-w-0 so it can shrink rather than force the
-            row wider than the panel; the logos are shrink-0 so they hold their
-            size. Each address line is nowrap, so it breaks exactly where
-            written instead of re-wrapping mid-phrase. */}
-        {/* Logos and address on one row, all packed to the LEFT.
+            The institute address block ("Indian Institute of … 177209") is
+            deliberately gone from the mobile footer — with four items sharing one
+            row there isn't width for it, and the same information is still
+            reachable through the Contacts links.
 
-            justify-start with no auto margin or transform: the row was
-            previously pushing the address right with translateX(150px), which
-            is removed here. The address is left-aligned so its three lines
-            share a flush left edge with the logos above the columns below. */}
-        <div className="flex items-center justify-start gap-3">
-          <img
-            src={mrImg}
-            alt="Mridang"
-            className="h-[46px] w-auto shrink-0 object-contain"
-            style={{ filter: "drop-shadow(2px 0 2px rgba(0,0,0,0.9))" }}
-          />
-          {/* Negative left margin pulls this in closer to the Mridang logo,
-              cancelling part of the row's gap-3. */}
-          <img
-            src={iiituLogo}
-            alt="IIIT Una"
-            className="h-[38px] w-auto shrink-0 object-contain"
-            style={{ marginLeft: "-18px" }}
-          />
+            items-start, not items-center: every group's first line then sits on
+            the same top edge, which is what puts the three column headings on a
+            shared horizontal line. With items-center the shorter groups were
+            centred against the tallest one, so their headings drifted downward.
 
-          {/* ml-3 is the gap between the IIITU logo and the address, on top of
-              the row's own gap-3. */}
-          <p
-            className="font-serif ml-3 min-w-0 text-left font-bold leading-[1.4] text-white"
-            style={{ fontSize: "clamp(8px, 2.3vw, 11px)" }}
-          >
-            <span className="block whitespace-nowrap">Indian Institute of</span>
-            <span className="block whitespace-nowrap">Information Technology Una</span>
-            <span className="block whitespace-nowrap">Himachal Pradesh 177209</span>
-          </p>
-        </div>
+            justify-between spreads the four groups across the panel width. */}
+        <div className="flex items-start justify-between gap-2">
+          {/* Logos side by side on one line, sharing the row's top edge with the
+              column headings. */}
+          <div className="flex shrink-0 flex-row items-center gap-1.5">
+            <img
+              src={mrImg}
+              alt="Mridang"
+              className="h-[30px] w-auto object-contain"
+              style={{ filter: "drop-shadow(2px 0 2px rgba(0,0,0,0.9))" }}
+            />
+            <img
+              src={iiituLogo}
+              alt="IIIT Una"
+              className="h-[24px] w-auto object-contain"
+            />
+          </div>
 
-        {/* Three columns: Navigations · Socials · Contacts.
-
-            flex + justify-center, not grid-cols-3: equal thirds pinned each
-            column to a fixed slot across the full panel width, so short labels
-            like "Socials" left wide ragged gaps. Flex sizes each column to its
-            own content, which lets the group sit centred with one even gap
-            between them.
-
-            items-start aligns them at their headings rather than stretching to
-            equal height. */}
-        <div
-          className="flex items-start justify-center gap-6"
-          style={{ marginTop: "clamp(15px, 2vh, 0px)" }}
-        >
           {/* Navigations */}
-          {/* shrink-0, not min-w-0: min-w-0 was needed when this was a grid
-              column, but in a flex row it lets the column collapse below its
-              content and forces the break-all links to wrap needlessly. */}
+          {/* shrink-0, not min-w-0: min-w-0 would let the column collapse below
+              its content and force the nowrap links to overflow. */}
           <nav aria-label="Footer navigation" className="flex shrink-0 flex-col gap-0.5">
             <span
               className="font-serif font-bold text-white"
-              style={{ fontSize: "clamp(10px, 2.7vw, 12px)" }}
+              style={{ fontSize: "clamp(9px, 2.4vw, 11px)" }}
             >
               Navigations
             </span>
@@ -908,7 +888,7 @@ function HeroSectionMobile() {
                 key={link.label}
                 href={link.href}
                 className="font-sans whitespace-nowrap font-light leading-[1.35] text-white/80 transition-colors active:text-white"
-                style={{ fontSize: "clamp(8px, 2.1vw, 10px)" }}
+                style={{ fontSize: "clamp(7.5px, 2vw, 10px)" }}
               >
                 {link.label}
               </a>
@@ -919,7 +899,7 @@ function HeroSectionMobile() {
           <div className="flex shrink-0 flex-col gap-0.5">
             <span
               className="font-serif font-bold text-white"
-              style={{ fontSize: "clamp(10px, 2.7vw, 12px)" }}
+              style={{ fontSize: "clamp(9px, 2.4vw, 11px)" }}
             >
               Socials
             </span>
@@ -962,12 +942,12 @@ function HeroSectionMobile() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-sans flex min-w-0 items-center gap-1 font-light leading-[1.35] text-white/80 transition-colors active:text-white"
-                style={{ fontSize: "clamp(8px, 2.1vw, 10px)" }}
+                style={{ fontSize: "clamp(7.5px, 2vw, 10px)" }}
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  width="10"
-                  height="10"
+                  width="9"
+                  height="9"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -986,14 +966,13 @@ function HeroSectionMobile() {
             ))}
           </div>
 
-          {/* Contacts — third column. mridang@iiitu.ac.in is the longest string
-              in the footer and a third of the panel is narrow, so this column's
-              links are allowed to wrap at the "@" rather than being forced
-              nowrap, which would overflow the gutter. */}
+          {/* Contacts — last group in the row. mridang@iiitu.ac.in is the widest
+              string in the footer, so it's what sets the floor on how small this
+              type has to be for all four groups to share one line. */}
           <div className="flex shrink-0 flex-col gap-0.5">
             <span
               className="font-serif font-bold text-white"
-              style={{ fontSize: "clamp(10px, 2.7vw, 12px)" }}
+              style={{ fontSize: "clamp(9px, 2.4vw, 11px)" }}
             >
               Contacts
             </span>
@@ -1002,7 +981,7 @@ function HeroSectionMobile() {
             <a
               href="mailto:mridang@iiitu.ac.in"
               className="font-sans whitespace-nowrap font-light leading-[1.35] text-white/80 transition-colors active:text-white"
-              style={{ fontSize: "clamp(8px, 2.1vw, 10px)" }}
+              style={{ fontSize: "clamp(7.5px, 2vw, 10px)" }}
             >
               mridang@iiitu.ac.in
             </a>
@@ -1011,7 +990,7 @@ function HeroSectionMobile() {
               target="_blank"
               rel="noopener noreferrer"
               className="font-sans whitespace-nowrap font-light leading-[1.35] text-white/80 transition-colors active:text-white"
-              style={{ fontSize: "clamp(8px, 2.1vw, 10px)" }}
+              style={{ fontSize: "clamp(7.5px, 2vw, 10px)" }}
             >
               www.iiitu.ac.in
             </a>
