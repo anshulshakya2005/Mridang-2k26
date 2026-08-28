@@ -185,6 +185,36 @@ const sendOtpEmail = async (to, otp) => {
 };
 
 /**
+ * Sends the password-reset OTP to the given email address.
+ */
+const sendPasswordResetOtpEmail = async (to, otp) => {
+    const expiryMinutes =
+        process.env.OTP_EXPIRY_MINUTES || 5;
+
+    await deliver({
+        to,
+        subject: "Reset your Mridang 2k26 password",
+        text: `Your password reset code is ${otp}. It expires in ${expiryMinutes} minutes. If you did not request a password reset, ignore this email and your password will stay unchanged.`,
+        html: `
+            <div style="font-family: sans-serif; font-size: 15px; color: #1a0a10;">
+                <p>We received a request to reset your Mridang 2k26 password.</p>
+                <p>Your password reset code is:</p>
+                <p style="font-size: 28px; font-weight: bold; letter-spacing: 6px;">${otp}</p>
+                <p>This code expires in ${expiryMinutes} minutes.</p>
+                <p style="color: #6b5560; font-size: 13px;">
+                    Tip: if our emails land in your spam folder, mark this one
+                    as "Not spam" so you receive future Mridang updates.
+                </p>
+                <p>
+                    If you did not request a password reset, you can safely ignore
+                    this email - your password will stay unchanged.
+                </p>
+            </div>
+        `,
+    });
+};
+
+/**
  * Sends a confirmation email after a successful event
  * registration, including social links so attendees can
  * follow along for updates.
@@ -233,5 +263,6 @@ const sendEventRegistrationConfirmationEmail = async (
 
 export {
     sendOtpEmail,
+    sendPasswordResetOtpEmail,
     sendEventRegistrationConfirmationEmail,
 };
