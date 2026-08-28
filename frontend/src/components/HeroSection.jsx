@@ -873,14 +873,24 @@ function HeroSectionMobile() {
         </div>
 
         {/* Three columns: Navigations · Socials · Contacts.
-            items-start so the columns align at their headings rather than
-            stretching to equal height. */}
+
+            flex + justify-center, not grid-cols-3: equal thirds pinned each
+            column to a fixed slot across the full panel width, so short labels
+            like "Socials" left wide ragged gaps. Flex sizes each column to its
+            own content, which lets the group sit centred with one even gap
+            between them.
+
+            items-start aligns them at their headings rather than stretching to
+            equal height. */}
         <div
-          className="grid grid-cols-3 items-start gap-x-3"
+          className="flex items-start justify-center gap-6"
           style={{ marginTop: "clamp(15px, 2vh, 0px)" }}
         >
           {/* Navigations */}
-          <nav aria-label="Footer navigation" className="flex min-w-0 flex-col gap-0.5">
+          {/* shrink-0, not min-w-0: min-w-0 was needed when this was a grid
+              column, but in a flex row it lets the column collapse below its
+              content and forces the break-all links to wrap needlessly. */}
+          <nav aria-label="Footer navigation" className="flex shrink-0 flex-col gap-0.5">
             <span
               className="font-serif font-bold text-white"
               style={{ fontSize: "clamp(10px, 2.7vw, 12px)" }}
@@ -906,7 +916,7 @@ function HeroSectionMobile() {
           </nav>
 
           {/* Socials */}
-          <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="flex shrink-0 flex-col gap-0.5">
             <span
               className="font-serif font-bold text-white"
               style={{ fontSize: "clamp(10px, 2.7vw, 12px)" }}
@@ -969,10 +979,9 @@ function HeroSectionMobile() {
                 >
                   {social.icon}
                 </svg>
-                {/* break-all rather than nowrap: at a third of the panel width
-                    "mridang.iiitu.ac.in" can't fit on one line, and nowrap
-                    would push it out past the column. */}
-                <span className="min-w-0 break-all">{social.label}</span>
+                {/* nowrap now that the column sizes to its content rather than
+                    being pinned to a third of the panel width. */}
+                <span className="whitespace-nowrap">{social.label}</span>
               </a>
             ))}
           </div>
@@ -981,16 +990,18 @@ function HeroSectionMobile() {
               in the footer and a third of the panel is narrow, so this column's
               links are allowed to wrap at the "@" rather than being forced
               nowrap, which would overflow the gutter. */}
-          <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="flex shrink-0 flex-col gap-0.5">
             <span
               className="font-serif font-bold text-white"
               style={{ fontSize: "clamp(10px, 2.7vw, 12px)" }}
             >
               Contacts
             </span>
+            {/* nowrap now that the column sizes to its content — break-all was
+                only needed when the grid pinned this to a third of the panel. */}
             <a
               href="mailto:mridang@iiitu.ac.in"
-              className="font-sans font-light leading-[1.35] break-all text-white/80 transition-colors active:text-white"
+              className="font-sans whitespace-nowrap font-light leading-[1.35] text-white/80 transition-colors active:text-white"
               style={{ fontSize: "clamp(8px, 2.1vw, 10px)" }}
             >
               mridang@iiitu.ac.in
@@ -999,7 +1010,7 @@ function HeroSectionMobile() {
               href="https://www.iiitu.ac.in"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-sans font-light leading-[1.35] break-all text-white/80 transition-colors active:text-white"
+              className="font-sans whitespace-nowrap font-light leading-[1.35] text-white/80 transition-colors active:text-white"
               style={{ fontSize: "clamp(8px, 2.1vw, 10px)" }}
             >
               www.iiitu.ac.in
