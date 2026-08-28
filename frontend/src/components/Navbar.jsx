@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LogOut, Menu, User as UserIcon, X } from "lucide-react";
+import { LogOut, User as UserIcon } from "lucide-react";
 import logoImg from "../assets/mr.webp";
 import titleImg from "../assets/titles.svg";
 import { Button } from "./ui/Button";
@@ -21,43 +21,11 @@ export default function Navbar() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState('signup');
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const profileMenuRef = useRef(null);
-
-  /* Lock body scroll while the drawer is open, so a swipe over the overlay
-     doesn't scroll the page behind it. The previous value is restored rather
-     than hardcoding "auto" — the app sets overflow-x on body, and clobbering it
-     would drop that. */
-  useEffect(() => {
-    if (!isDrawerOpen) return;
-
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [isDrawerOpen]);
-
-  /* Escape closes the drawer — expected for any modal-style overlay, and the
-     only keyboard route out for users not using touch. */
-  useEffect(() => {
-    if (!isDrawerOpen) return;
-
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") setIsDrawerOpen(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [isDrawerOpen]);
-
-  /* Close on navigation, so the drawer never stays open behind a new page. */
-  useEffect(() => {
-    setIsDrawerOpen(false);
-  }, [location.pathname]);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -112,34 +80,6 @@ export default function Navbar() {
     setIsAuthModalOpen(true);
   };
 
-  /* Anchor links from inside the drawer. The drawer must close first: while it's
-     open the body has overflow:hidden, and scrollIntoView can't scroll a locked
-     body. Closing is a state update, so the actual scroll is deferred to the
-     next frame — by then the lock is released. */
-  const drawerScrollTo = (e, id) => {
-    e.preventDefault();
-    setIsDrawerOpen(false);
-
-    if (location.pathname !== "/") {
-      navigate(`/#${id}`);
-      return;
-    }
-
-    requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    });
-  };
-
-  const handleDrawerLogout = async () => {
-    setIsDrawerOpen(false);
-
-    try {
-      await logout();
-    } finally {
-      navigate("/");
-    }
-  };
-
   return (
     <>
       <AuthModal 
@@ -147,19 +87,9 @@ export default function Navbar() {
         onClose={() => setIsAuthModalOpen(false)}
         initialMode={authMode}
       />
-      {/* zIndex is an INLINE style, not a z-[...] utility, and is set high
-          enough to clear page-level chrome.
-
-          Events.css and Schedule.css each stack their own headers, search bar
-          and decorative layers (z-index up to 30). The bar is transparent, so
-          when a page's own header overlaps this strip the hamburger can end up
-          painted underneath it and read as missing. 200 puts the bar above all
-          of that on every route. Inline because a fresh arbitrary utility can
-          silently fail to generate, and the hamburger is the ONLY route to
-          navigation on mobile — it must not depend on the JIT scanner. */}
       <nav
-        className="nav-gutter fixed left-0 right-0 flex justify-center"
-        style={{ top: "15px", zIndex: 200 }}
+        className="fixed left-0 right-0 z-[100] flex justify-center px-4"
+        style={{ top: "15px" }}
       >
       {/* Outer rectangle — Figma: 1301 x 72, top 15, opacity 1, sticky, centered.
           The spec's left:70 is the centering margin, not a hard offset:
@@ -275,135 +205,8 @@ export default function Navbar() {
             </button>
           )}
         </div>
-
-        {/* ── Right: hamburger (below lg only) ──
-            The centre pill and SIGN UP button are both `hidden lg:flex`, so
-            under lg the right side of the bar is empty — this fills it and is
-            the only route to the nav links on a phone.
-
-            flex-1 + justify-end mirrors the desktop right-hand group, keeping
-            the logo left and this hard right. */}
-        <div className="flex flex-1 min-w-0 justify-end lg:hidden">
-          <button
-            type="button"
-            onClick={() => setIsDrawerOpen(true)}
-            className="nav-burger"
-            aria-label="Open navigation menu"
-            aria-expanded={isDrawerOpen}
-            aria-controls="mobile-nav-drawer"
-          >
-            <Menu size={26} strokeWidth={2.2} />
-          </button>
-        </div>
       </div>
     </nav>
-
-    {/* ══════════ MOBILE NAV DRAWER ══════════
-        Rendered outside <nav> so it isn't constrained by the bar's 1301px
-        max-width or its height.
-
-        Kept mounted and toggled with transforms rather than conditionally
-        rendered, so it can animate both open AND closed — an unmounted element
-        can't play an exit transition. */}
-    <div className="lg:hidden">
-      {/* Scrim. aria-hidden + tabIndex -1 because the close button and Escape
-          already provide accessible ways out; exposing this as a second control
-          would just add a stop for screen-reader users. */}
-      <div
-        className={`nav-drawer-scrim ${isDrawerOpen ? "is-open" : ""}`}
-        onClick={() => setIsDrawerOpen(false)}
-        aria-hidden="true"
-      />
-
-      <aside
-        id="mobile-nav-drawer"
-        className={`nav-drawer ${isDrawerOpen ? "is-open" : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Navigation menu"
-        /* Hidden from the a11y tree and from tab order when closed — without
-           this, a keyboard user would tab into off-screen links. */
-        aria-hidden={!isDrawerOpen}
-        {...(!isDrawerOpen && { inert: "" })}
-      >
-        <div className="nav-drawer-head">
-          <img
-            src={logoImg}
-            alt="Mridang"
-            className="h-10 w-auto object-contain"
-            draggable="false"
-          />
-          <button
-            type="button"
-            onClick={() => setIsDrawerOpen(false)}
-            className="nav-burger"
-            aria-label="Close navigation menu"
-          >
-            <X size={24} strokeWidth={2.2} />
-          </button>
-        </div>
-
-        <nav aria-label="Mobile navigation" className="nav-drawer-links">
-          {NAV_LINKS.map((link) => (
-            link.isRoute ? (
-              <Link
-                key={link.target}
-                to={`/${link.target}`}
-                onClick={() => setIsDrawerOpen(false)}
-                className={`nav-drawer-link ${isActiveLink(link) ? "is-active" : ""}`}
-              >
-                {link.label}
-              </Link>
-            ) : (
-              <a
-                key={link.target}
-                href={`#${link.target}`}
-                onClick={(e) => drawerScrollTo(e, link.target)}
-                className="nav-drawer-link"
-              >
-                {link.label}
-              </a>
-            )
-          ))}
-        </nav>
-
-        {/* Auth lives in the drawer too, since the desktop SIGN UP button and
-            profile badge are both hidden below lg. */}
-        <div className="nav-drawer-foot">
-          {user ? (
-            <>
-              <div className="nav-drawer-user">
-                <span className="nav-drawer-avatar">
-                  {user.name?.charAt(0) || <UserIcon size={15} />}
-                </span>
-                <span className="truncate">{user.name}</span>
-              </div>
-              <button
-                type="button"
-                onClick={handleDrawerLogout}
-                className="nav-drawer-logout"
-              >
-                <LogOut size={17} />
-                Logout
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setIsDrawerOpen(false);
-                openAuthModal("signup");
-              }}
-              className="w-full"
-            >
-              <Button variant="register" className="register-full-width w-full">
-                SIGN UP
-              </Button>
-            </button>
-          )}
-        </div>
-      </aside>
-    </div>
     </>
   );
 }
