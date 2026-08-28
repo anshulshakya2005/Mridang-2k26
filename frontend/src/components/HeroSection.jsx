@@ -10,6 +10,7 @@ import bandanaImg from "../assets/bandana.png";
 import bandana2Img from "../assets/bandana2.png";
 import iiituLogo from "../assets/ChatGPT Image Aug 27, 2026, 02_08_45 AM.png";
 import { Button } from "./ui/Button";
+import { useCountdown } from "../hooks/useCountdown";
 
 /* ── Mobile detection hook ── */
 function useIsMobile() {
@@ -179,6 +180,7 @@ function HeroSectionMobile() {
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [merchIndex, setMerchIndex] = useState(0);
   const [mounted, setMounted] = useState(false);
+  const COUNTDOWN_UNITS = useCountdown();
 
   useEffect(() => {
     const t = setTimeout(() => setMounted(true), 80);
@@ -911,7 +913,7 @@ function HeroSectionMobile() {
             {[
               {
                 label: "mridang.iiitu",
-                href: "https://www.instagram.com/mridang.iiitu",
+                href: "https://www.instagram.com/mridang_iiitu",
                 icon: (
                   <>
                     <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
@@ -1007,12 +1009,10 @@ function HeroSectionMobile() {
   );
 }
 
-const COUNTDOWN_UNITS = [
-  { value: "45", label: "days" },
-  { value: "16", label: "hours" },
-  { value: "43", label: "min" },
-  { value: "12", label: "sec" },
-];
+/* COUNTDOWN_UNITS used to be a hardcoded 45:16:43:12. It is now
+   produced live by useCountdown() inside each component below, which
+   returns the identical [{ value, label }] shape, so the markup that
+   maps over it is unchanged. */
 
 const COLLAGE_IMAGES_COL1 = [
   "https://picsum.photos/seed/c1a/450/300", // 3:2
@@ -1065,6 +1065,7 @@ const MERCH_PRODUCTS = [
 
 export default function HeroSection() {
   const isMobile = useIsMobile();
+  const COUNTDOWN_UNITS = useCountdown();
   const [mounted, setMounted] = useState(false);
   const containerRef = useRef(null);
 
@@ -1697,7 +1698,7 @@ export default function HeroSection() {
                 <span className="font-serif font-bold text-white mb-[0.2vh]" style={{ fontSize: "1.9vh" }}>Socials</span>
 
                 {/* Instagram */}
-                <a href="https://www.instagram.com/mridang.iiitu" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "1.5vh" }}>
+                <a href="https://www.instagram.com/mridang_iiitu" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "1.5vh" }}>
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                     <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>

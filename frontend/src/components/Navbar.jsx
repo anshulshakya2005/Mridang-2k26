@@ -100,6 +100,17 @@ export default function Navbar() {
     }
   };
 
+  /* Brand lockup click. Already on "/" the <Link> would re-navigate to the
+     same path, which changes nothing — so ScrollToTop's effect never re-runs
+     and the page stays put. Handle that case here; from any other route let
+     the Link navigate and ScrollToTop resets the offset. */
+  const handleBrandClick = (e) => {
+    if (location.pathname === "/") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   const isActiveLink = (link) => {
     if (link.isRoute) {
       return location.pathname === `/${link.target}`;
@@ -189,6 +200,7 @@ export default function Navbar() {
         <div className="flex-1 min-w-0 flex items-center gap-4 lg:gap-6">
             <Link
               to="/"
+              onClick={handleBrandClick}
               className="transition-transform duration-200 hover:scale-105 active:scale-95"
             >
               <img
@@ -198,8 +210,9 @@ export default function Navbar() {
                 draggable="false"
               />
             </Link>
-            <a
-              href="#"
+            <Link
+              to="/"
+              onClick={handleBrandClick}
               className="transition-transform duration-200 hover:scale-105 active:scale-95"
             >
               <img
@@ -208,7 +221,7 @@ export default function Navbar() {
                 className="h-6 lg:h-8 w-auto object-contain mt-1 hidden sm:block"
                 draggable="false"
               />
-            </a>
+            </Link>
         </div>
 
         {/* ── Center: Nav links in bordered pill ── */}
