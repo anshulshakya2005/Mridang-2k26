@@ -482,6 +482,30 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                 />
               </div>
 
+              {/*
+                We send from a Gmail address via Brevo, which fails
+                DMARC alignment for gmail.com, so a fair number of
+                these land in spam. Telling users up front is cheaper
+                than losing them at the signup step.
+              */}
+              <p className="text-center text-white/60 text-[13px] leading-relaxed font-[500] m-0">
+                Code sent to{' '}
+                <span className="text-white/80 font-[650] break-all">
+                  {signupForm.email}
+                </span>
+                .
+                <br />
+                Can&apos;t find it? Check your{' '}
+                <span className="text-white/80 font-[650]">
+                  spam
+                </span>{' '}
+                or{' '}
+                <span className="text-white/80 font-[650]">
+                  promotions
+                </span>{' '}
+                folder.
+              </p>
+
               <div className="flex justify-center mt-2">
                 <Button
                   variant="register"
