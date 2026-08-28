@@ -1,6 +1,103 @@
 import nodemailer from "nodemailer";
 
+/*
+ * Two delivery paths, chosen by environment:
+ *
+ *   1. Brevo HTTPS API - used whenever BREVO_API_KEY is set.
+ *   2. Gmail SMTP      - fallback, for local development.
+ *
+ * The HTTPS path exists because most free PaaS tiers (Render
+ * included) block outbound SMTP ports 25/465/587. On those hosts
+ * nodemailer fails either with ETIMEDOUT (IPv4, port blocked) or
+ * ENETUNREACH (IPv6, no route) and no transport option fixes it.
+ * Port 443 is never blocked, so an HTTP API always gets through.
+ *
+ * Brevo was chosen over Resend because it allows a single verified
+ * sender address on a domain you do not own (e.g. a Gmail address),
+ * so it works without buying and verifying a domain first.
+ */
+
+const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
+
+const DEFAULT_SENDER_NAME = "Mridang 2k26";
+
 let cachedTransporter = null;
+
+/**
+ * Resolves the configured sender into its name and address parts.
+ * Accepts either "Name <addr@example.com>" or a bare address.
+ */
+const getSender = () => {
+    const configured =
+        process.env.MAIL_FROM || process.env.SMTP_USER;
+
+    if (!configured) {
+        throw new Error(
+            "No sender address configured. Set MAIL_FROM (or SMTP_USER for local SMTP)."
+        );
+    }
+
+    const match = configured.match(/^\s*(.*?)\s*<\s*(.+?)\s*>\s*$/);
+
+    if (match) {
+        return {
+            name: match[1] || DEFAULT_SENDER_NAME,
+            email: match[2],
+        };
+    }
+
+    return {
+        name: DEFAULT_SENDER_NAME,
+        email: configured.trim(),
+    };
+};
+
+const getFromAddress = () => {
+    const { name, email } = getSender();
+
+    return `"${name}" <${email}>`;
+};
+
+const sendViaBrevo = async ({ to, subject, text, html }) => {
+    const response = await fetch(BREVO_ENDPOINT, {
+        method: "POST",
+
+        headers: {
+            "api-key": process.env.BREVO_API_KEY,
+            "content-type": "application/json",
+            accept: "application/json",
+        },
+
+        body: JSON.stringify({
+            sender: getSender(),
+            to: [{ email: to }],
+            subject,
+            textContent: text,
+            htmlContent: html,
+        }),
+
+        // Without this a hung request would keep the signup
+        // response waiting, since the OTP send is awaited.
+        signal: AbortSignal.timeout(15000),
+    });
+
+    if (!response.ok) {
+        let detail = "";
+
+        try {
+            const body = await response.json();
+            detail = body?.message || JSON.stringify(body);
+        } catch {
+            detail = await response.text().catch(() => "");
+        }
+
+        throw new Error(
+            `Brevo rejected the email (HTTP ${response.status}): ${detail}`
+        );
+    }
+
+    return response.json().catch(() => null);
+};
 
 const getTransporter = () => {
     if (cachedTransporter) {
@@ -16,7 +113,7 @@ const getTransporter = () => {
 
     if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) {
         throw new Error(
-            "SMTP configuration is missing. Set SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASS in the environment."
+            "No email transport configured. Set BREVO_API_KEY, or SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS for local SMTP."
         );
     }
 
@@ -28,30 +125,59 @@ const getTransporter = () => {
             user: SMTP_USER,
             pass: SMTP_PASS,
         },
+
+        connectionTimeout: 60000,
+        greetingTimeout: 30000,
+        socketTimeout: 120000,
     });
 
     return cachedTransporter;
+};
+
+const sendViaSmtp = async ({ to, subject, text, html }) => {
+    const transporter = getTransporter();
+
+    await transporter.sendMail({
+        from: getFromAddress(),
+        to,
+        subject,
+        text,
+        html,
+    });
+};
+
+/**
+ * Single entry point for outbound email. Picks the HTTPS API when
+ * available and falls back to SMTP otherwise.
+ */
+const deliver = async (message) => {
+    if (process.env.BREVO_API_KEY) {
+        return sendViaBrevo(message);
+    }
+
+    return sendViaSmtp(message);
 };
 
 /**
  * Sends the signup OTP to the given email address.
  */
 const sendOtpEmail = async (to, otp) => {
-    const transporter = getTransporter();
+    const expiryMinutes =
+        process.env.OTP_EXPIRY_MINUTES || 5;
 
-    const fromAddress =
-        process.env.SMTP_USER;
-
-    await transporter.sendMail({
-        from: `"Mridang 2k26" <${fromAddress}>`,
+    await deliver({
         to,
         subject: "Your Mridang 2k26 verification code",
-        text: `Your verification code is ${otp}. It expires in ${process.env.OTP_EXPIRY_MINUTES || 5} minutes. Do not share this code with anyone.`,
+        text: `Your verification code is ${otp}. It expires in ${expiryMinutes} minutes. Do not share this code with anyone.`,
         html: `
             <div style="font-family: sans-serif; font-size: 15px; color: #1a0a10;">
                 <p>Your Mridang 2k26 verification code is:</p>
                 <p style="font-size: 28px; font-weight: bold; letter-spacing: 6px;">${otp}</p>
-                <p>This code expires in ${process.env.OTP_EXPIRY_MINUTES || 5} minutes.</p>
+                <p>This code expires in ${expiryMinutes} minutes.</p>
+                <p style="color: #6b5560; font-size: 13px;">
+                    Tip: if our emails land in your spam folder, mark this one
+                    as "Not spam" so you receive future Mridang updates.
+                </p>
                 <p>If you did not request this, you can safely ignore this email.</p>
             </div>
         `,
@@ -67,16 +193,10 @@ const sendEventRegistrationConfirmationEmail = async (
     to,
     { fullName, eventTitle }
 ) => {
-    const transporter = getTransporter();
-
-    const fromAddress =
-        process.env.SMTP_USER;
-
     const youtubeUrl = "https://www.youtube.com/@MridangIIITU";
     const instagramUrl = "https://www.instagram.com/mridang_iiitu/";
 
-    await transporter.sendMail({
-        from: `"Mridang 2k26" <${fromAddress}>`,
+    await deliver({
         to,
         subject: `Registration confirmed - ${eventTitle} | Mridang 2k26`,
         text:

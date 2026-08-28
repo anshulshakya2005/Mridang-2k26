@@ -68,19 +68,25 @@ const registerForEvent = asyncHandler(async (req, res) => {
         throw error;
     }
 
-    // Best-effort - a flaky SMTP connection should not make an
-    // otherwise-successful registration look like it failed.
-    try {
-        await sendEventRegistrationConfirmationEmail(req.user.email, {
-            fullName: req.user.name,
-            eventTitle,
+    // Best-effort and deliberately NOT awaited - the registration is
+    // already persisted, so a slow or flaky SMTP handshake must not
+    // hold the HTTP response open. Awaiting this left the client stuck
+    // on "submitting" for as long as the mail server took to answer.
+    sendEventRegistrationConfirmationEmail(req.user.email, {
+        fullName: req.user.name,
+        eventTitle,
+    })
+        .then(() => {
+            console.log(
+                `Registration confirmation email sent to ${req.user.email} for ${eventTitle}`
+            );
+        })
+        .catch((error) => {
+            console.error(
+                "Failed to send registration confirmation email:",
+                error.message
+            );
         });
-    } catch (error) {
-        console.error(
-            "Failed to send registration confirmation email:",
-            error.message
-        );
-    }
 
     return res.status(201).json(
         new ApiResponse(
