@@ -2582,7 +2582,18 @@ button {
    Sits directly on the page background like the logo, with no fill of its own,
    so it reads as part of the bar rather than a floating chip. 44x44 meets the
    WCAG 2.5.8 target size. */
-.nav-burger {
+/* button#nav-burger-style — the element selector is prepended deliberately.
+
+   index.css has TWO global `button` resets, both setting `color: inherit`, and
+   both appear EARLIER in the file than this block but at equal specificity for
+   a bare `.nav-burger`. The later of the two global rules therefore won the
+   cascade and the glyph inherited the page's text colour, which on the Events
+   and Schedule pages is close enough to their dark gradient to be invisible.
+
+   `button.nav-burger` raises specificity (0,1,1 vs 0,1,0) so the white wins
+   regardless of source order. The lucide icons use stroke="currentColor", so
+   this colour is the only thing making them visible. */
+button.nav-burger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2602,12 +2613,20 @@ button {
   transition: transform 200ms var(--ease-spring), opacity 200ms ease;
 }
 
-.nav-burger:active {
+/* The SVG is targeted explicitly as well: currentColor should resolve to the
+   button's white, but stating it here means the glyph can't be left colourless
+   if any page-level rule reaches the icon first. */
+button.nav-burger svg {
+  color: #ffffff;
+  stroke: currentColor;
+}
+
+button.nav-burger:active {
   transform: scale(0.9);
   opacity: 0.75;
 }
 
-.nav-burger:focus-visible {
+button.nav-burger:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.8);
   outline-offset: 2px;
 }
@@ -2618,7 +2637,8 @@ button {
 .nav-drawer-scrim {
   position: fixed;
   inset: 0;
-  z-index: 110;
+  /* Above the navbar (200) so the bar dims with the rest of the page. */
+  z-index: 210;
 
   background: rgba(12, 0, 2, 0.55);
   backdrop-filter: blur(4px);
@@ -2635,7 +2655,7 @@ button {
 }
 
 /* ── Drawer panel ──
-   z-index sits above the scrim (110) and the navbar (100).
+   z-index sits above the scrim (210) and the navbar (200).
 
    Slides on translateX and stays mounted, so it animates in both directions.
    visibility is transitioned with a delay on close so the panel stays painted
@@ -2644,7 +2664,7 @@ button {
   position: fixed;
   top: 0;
   right: 0;
-  z-index: 120;
+  z-index: 220;
 
   display: flex;
   flex-direction: column;
@@ -2691,7 +2711,7 @@ button {
 
 /* Negative margin pulls the close button's 44px box out to the panel edge, so
    the glyph aligns optically with the padding rather than sitting inset. */
-.nav-drawer-head .nav-burger {
+.nav-drawer-head button.nav-burger {
   margin-right: -10px;
 }
 
@@ -2802,5 +2822,34 @@ button {
 
   .nav-drawer-scrim {
     transition: none;
+  }
+}
+
+/* =========================================================
+   HORIZONTAL OVERFLOW GUARD
+
+   body already sets overflow-x: hidden, but that alone doesn't stop the page
+   from being scrolled sideways when a descendant is wider than the viewport —
+   html can still establish the scroll. When that happens the navbar, which is
+   `position: fixed; left: 0; right: 0`, spans the viewport correctly but the
+   VISIBLE region is scrolled away from its right end, so the hamburger sits off
+   screen.
+
+   Setting it on html as well makes the guard actually hold, so a single stray
+   fixed-width element on any page can't take the mobile nav with it.
+========================================================= */
+html {
+  overflow-x: hidden;
+}
+
+/* max-width on replaced elements: an oversized image or embed is the most
+   common single cause of the overflow above. */
+@media (max-width: 767px) {
+
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
   }
 }

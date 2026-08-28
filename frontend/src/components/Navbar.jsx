@@ -147,9 +147,19 @@ export default function Navbar() {
         onClose={() => setIsAuthModalOpen(false)}
         initialMode={authMode}
       />
+      {/* zIndex is an INLINE style, not a z-[...] utility, and is set high
+          enough to clear page-level chrome.
+
+          Events.css and Schedule.css each stack their own headers, search bar
+          and decorative layers (z-index up to 30). The bar is transparent, so
+          when a page's own header overlaps this strip the hamburger can end up
+          painted underneath it and read as missing. 200 puts the bar above all
+          of that on every route. Inline because a fresh arbitrary utility can
+          silently fail to generate, and the hamburger is the ONLY route to
+          navigation on mobile — it must not depend on the JIT scanner. */}
       <nav
-        className="nav-gutter fixed left-0 right-0 z-[100] flex justify-center"
-        style={{ top: "15px" }}
+        className="nav-gutter fixed left-0 right-0 flex justify-center"
+        style={{ top: "15px", zIndex: 200 }}
       >
       {/* Outer rectangle — Figma: 1301 x 72, top 15, opacity 1, sticky, centered.
           The spec's left:70 is the centering margin, not a hard offset:
