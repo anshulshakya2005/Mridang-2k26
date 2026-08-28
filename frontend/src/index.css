@@ -405,20 +405,29 @@ button {
   transform-origin: left center;
 }
 
-.carousel-arrow-next:hover {
-  transform: translateY(-50%) scaleX(1.6);
-}
-
 /* LEFT ARROW */
 .carousel-arrow-prev {
   transform: translateY(-50%) scaleX(1);
   transform-origin: right center;
 }
 
-.carousel-arrow-prev:hover {
-  transform: translateY(-50%) scaleX(1.6);
+/* The stretch-on-hover is gated behind (hover: hover) and (pointer: fine).
+   On a touchscreen there is no pointer to move away, so a tapped element keeps
+   its :hover state until something else is tapped — which is why the arrow
+   stayed stretched after a tap. Gating means touch devices never enter the
+   hover state at all, rather than patching it back at a breakpoint. */
+@media (hover: hover) and (pointer: fine) {
+  .carousel-arrow-next:hover {
+    transform: translateY(-50%) scaleX(1.6);
+  }
+
+  .carousel-arrow-prev:hover {
+    transform: translateY(-50%) scaleX(1.6);
+  }
 }
 
+/* :active is safe on touch — it is released when the finger lifts. It gives
+   the tap its feedback now that hover is gone. */
 .carousel-arrow:active {
   transform: translateY(-50%) scaleX(1.15);
 }
@@ -2386,5 +2395,484 @@ button {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================================
+   MOBILE HERO (≤767px)
+
+   Scoped helpers for HeroSectionMobile. They live in plain CSS
+   (not Tailwind arbitrary values) for the same reason the navbar
+   capsule does: unlayered rules always win, so a JIT miss can't
+   silently drop a constraint on the one breakpoint that has no
+   room to spare.
+
+   Nothing here is reachable at ≥768px, so the desktop
+   scroll-jacked hero is untouched.
+========================================================= */
+
+/* ── Panel gutter ──
+   One shared inline inset for every mobile panel so nothing — copy,
+   headings, images, buttons — ever touches the screen edge, and the
+   left/right rhythm stays identical from panel to panel.
+
+   Scales 20px → 32px across the range, and adds the iOS notch/home
+   indicator safe-area inset on top so landscape and rounded-corner
+   devices keep a real gutter too. */
+.hero-m-panel {
+  padding-left: calc(clamp(20px, 6vw, 32px) + env(safe-area-inset-left, 0px));
+  padding-right: calc(clamp(20px, 6vw, 32px) + env(safe-area-inset-right, 0px));
+}
+
+/* ── Full-height first panel ──
+   svh tracks the *small* viewport (URL bar visible), so the title +
+   countdown are guaranteed on screen without the 100vh overflow that
+   mobile Safari/Chrome introduce. dvh is the progressive upgrade;
+   vh is the floor for older browsers. */
+.hero-m-screen {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+@supports (min-height: 100dvh) {
+  .hero-m-screen {
+    min-height: 100dvh;
+  }
+}
+
+/* Short phones (small iPhone SE-class screens in particular) run out of
+   vertical room once the navbar offset is added. Let the panel grow with
+   content instead of forcing an exact viewport height.
+
+   Scoped to the title panel (.hero-m-hero-bottom) rather than every
+   .hero-m-screen: the About panel must stay exactly one viewport tall so its
+   collage — which is flex-sized from the leftover space — can't grow the page.
+   Releasing its height would push the collage off screen, which is the whole
+   thing this fit is meant to prevent. */
+@media (max-height: 680px) {
+  .hero-m-screen.hero-m-hero-bottom {
+    min-height: auto;
+  }
+}
+
+/* ── Hero panel floor ──
+   The countdown is pinned to the bottom of this panel, so the panel carries
+   NO bottom padding — "Scroll to Explore" is meant to touch the screen edge.
+
+   Only the iOS home-indicator inset is honoured, and only when the device
+   actually reports one; on a device with no gesture bar this resolves to 0
+   and the clock sits flush. */
+.hero-m-hero-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── Carousel arrows on mobile ──
+   The mobile Star Night carousel uses the shared .carousel-arrow classes so it
+   matches desktop. Only the tap target needs adjusting: the desktop rules give
+   a 40x36 box, below the 44px WCAG 2.5.8 minimum, which matters far more on
+   touch. Padding grows the hit area without moving the glyph, since the SVG
+   keeps its own fixed size. */
+@media (max-width: 767px) {
+
+  .carousel-arrow {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ── Merch thumbnails ──
+   .merch-thumb is hard-coded to 60px for desktop. Four of them plus gaps
+   overflow a 320px column once the 40px page padding is counted, so the
+   mobile pass makes them fluid with a 44px floor. */
+@media (max-width: 767px) {
+  .merch-thumb {
+    width: clamp(44px, 15vw, 60px);
+    height: clamp(44px, 15vw, 60px);
+    padding: 3px;
+  }
+
+  /* Hover states stick on touch devices — drop the scale so a tapped
+     thumbnail doesn't stay visually enlarged after the finger lifts. */
+  .merch-thumb:hover {
+    transform: none;
+  }
+
+  /* The 129px fixed-width buttons just fit two-up at 320px
+     (40px padding + 16px gap + 258px = 314px). Shrinking the type a
+     notch keeps the labels comfortably inside the box. */
+  .btn-register,
+  .btn-explore {
+    font-size: 18px;
+  }
+}
+
+/* ── Navbar gutter ──
+   Was a flat px-4 (16px), which left the Mridang logo closer to the screen
+   edge than any content below it and read as touching on small phones.
+
+   This matches .hero-m-panel exactly — same clamp, same safe-area insets — so
+   the logo lines up with the wordmark and body copy underneath it. Capped at
+   16px from 768px up, where the navbar is centred in a 1301px frame and the
+   gutter stops mattering. */
+.nav-gutter {
+  padding-left: calc(clamp(20px, 6vw, 32px) + env(safe-area-inset-left, 0px));
+  padding-right: calc(clamp(20px, 6vw, 32px) + env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 768px) {
+  .nav-gutter {
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+}
+
+/* ── About-panel collage ──
+   Height is flex-sized from whatever the heading, copy and buttons leave over.
+   On a short viewport that remainder can approach zero, which would squash the
+   tiles into slivers.
+
+   140px is a deliberately low floor: the text above must never be shrunk to
+   protect the images, so the collage yields space first. If the content still
+   can't fit, the panel scrolls — a scroll is better than unreadable copy.
+
+   The negative right margin cancels the parent's .hero-m-panel gutter so the
+   tiles bleed to the screen edge, while the text above keeps its inset. It
+   mirrors the gutter's own clamp + safe-area expression exactly; hardcoding a
+   px value here would leave a sliver or overhang at some widths. The panel is
+   overflow-hidden, so the bleed can't create a horizontal scrollbar. */
+@media (max-width: 767px) {
+  .hero-m-collage {
+    min-height: 140px;
+    margin-right: calc((clamp(20px, 6vw, 32px) + env(safe-area-inset-right, 0px)) * -1);
+  }
+}
+
+/* ── About-panel CTA buttons ──
+   .btn-register / .btn-explore are pinned to 129x35 with a 20px label. That
+   fixed sizing is intentional elsewhere, so it's overridden only for this pair
+   in the mobile About panel rather than changing the shared variants.
+
+   Height stays at 35px: it's the smallest of the two axes and already close to
+   the 44px touch-target guidance, so shrinking it further would hurt tap
+   accuracy. Only width and label size come down. */
+@media (max-width: 767px) {
+
+  .hero-m-about-cta .btn-register,
+  .hero-m-about-cta .btn-explore {
+    width: 104px;
+    height: 32px;
+    font-size: 15px;
+  }
+
+  /* The flood-fill ellipse is sized to cover the 129x35 box from its
+     bottom-left corner. Left unchanged it would overshoot the smaller button,
+     so it's rescaled to keep the hover/tap sweep matching the new bounds. */
+  .hero-m-about-cta .btn-register::before,
+  .hero-m-about-cta .btn-explore::before {
+    left: -8px;
+    top: -12px;
+    width: 120px;
+    height: 60px;
+    transform-origin: 8px 44px;
+  }
+}
+
+/* =========================================================
+   MOBILE NAV — HAMBURGER & DRAWER
+
+   Only reachable below lg (1024px), where the navbar's centre pill and SIGN UP
+   button are both `hidden lg:flex`. Written as plain CSS rather than Tailwind
+   arbitrary values for the same reason the navbar capsule is: unlayered rules
+   always win, so a JIT miss can't silently drop a rule the mobile nav depends
+   on to be usable at all.
+========================================================= */
+
+/* ── Hamburger / close button ──
+   Sits directly on the page background like the logo, with no fill of its own,
+   so it reads as part of the bar rather than a floating chip. 44x44 meets the
+   WCAG 2.5.8 target size. */
+/* button#nav-burger-style — the element selector is prepended deliberately.
+
+   index.css has TWO global `button` resets, both setting `color: inherit`, and
+   both appear EARLIER in the file than this block but at equal specificity for
+   a bare `.nav-burger`. The later of the two global rules therefore won the
+   cascade and the glyph inherited the page's text colour, which on the Events
+   and Schedule pages is close enough to their dark gradient to be invisible.
+
+   `button.nav-burger` raises specificity (0,1,1 vs 0,1,0) so the white wins
+   regardless of source order. The lucide icons use stroke="currentColor", so
+   this colour is the only thing making them visible. */
+button.nav-burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  color: #ffffff;
+  background: none;
+  border: none;
+  border-radius: 10px;
+
+  /* The bar is transparent over artwork of varying brightness, so the glyph
+     gets a shadow to stay legible against a light background (e.g. the radio). */
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
+
+  transition: transform 200ms var(--ease-spring), opacity 200ms ease;
+}
+
+/* The SVG is targeted explicitly as well: currentColor should resolve to the
+   button's white, but stating it here means the glyph can't be left colourless
+   if any page-level rule reaches the icon first. */
+button.nav-burger svg {
+  color: #ffffff;
+  stroke: currentColor;
+}
+
+button.nav-burger:active {
+  transform: scale(0.9);
+  opacity: 0.75;
+}
+
+button.nav-burger:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
+}
+
+/* ── Scrim ──
+   Dims and blurs the page behind the drawer. Fades rather than appearing
+   instantly, and is not clickable when closed so it can't swallow taps. */
+.nav-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  /* Above the navbar (200) so the bar dims with the rest of the page. */
+  z-index: 210;
+
+  background: rgba(12, 0, 2, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.nav-drawer-scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ── Drawer panel ──
+   z-index sits above the scrim (210) and the navbar (200).
+
+   Slides on translateX and stays mounted, so it animates in both directions.
+   visibility is transitioned with a delay on close so the panel stays painted
+   for the full slide-out, then drops out of the a11y tree. */
+.nav-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 220;
+
+  display: flex;
+  flex-direction: column;
+
+  width: min(82vw, 330px);
+  height: 100vh;
+  height: 100dvh;
+
+  /* Opaque, unlike the transparent bar: nav labels have to stay readable over
+     whatever section happens to be behind the drawer. */
+  background: linear-gradient(180deg, #2b0206 0%, #170003 100%);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.55);
+
+  padding: 18px 22px calc(22px + env(safe-area-inset-bottom, 0px));
+  padding-right: calc(22px + env(safe-area-inset-right, 0px));
+
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 340ms;
+
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nav-drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition:
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
+}
+
+.nav-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Negative margin pulls the close button's 44px box out to the panel edge, so
+   the glyph aligns optically with the padding rather than sitting inset. */
+.nav-drawer-head button.nav-burger {
+  margin-right: -10px;
+}
+
+.nav-drawer-links {
+  display: flex;
+  flex-direction: column;
+  padding-top: 10px;
+}
+
+.nav-drawer-link {
+  display: block;
+  padding: 14px 2px;
+
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  transition: color 200ms ease, padding-left 200ms ease;
+}
+
+/* :active rather than :hover — hover states stick on touch devices, leaving a
+   link looking permanently selected after a tap. */
+.nav-drawer-link:active {
+  color: #ffffff;
+  padding-left: 8px;
+}
+
+.nav-drawer-link.is-active {
+  color: var(--color-coral);
+}
+
+.nav-drawer-foot {
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+.nav-drawer-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.nav-drawer-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+
+  background: rgba(255, 255, 255, 0.9);
+  color: #1a0a10;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.nav-drawer-logout {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 12px 14px;
+
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.nav-drawer-logout:active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+/* The SIGN UP button is fixed at 129px wide by .btn-register; in the drawer it
+   spans the full width instead. */
+.nav-drawer-foot .btn-register {
+  width: 100%;
+  height: 44px;
+}
+
+/* Slide is decorative — the drawer still opens and closes, just without motion. */
+@media (prefers-reduced-motion: reduce) {
+
+  .nav-drawer,
+  .nav-drawer.is-open {
+    transition: visibility 0s;
+  }
+
+  .nav-drawer-scrim {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   HORIZONTAL OVERFLOW GUARD
+
+   body already sets overflow-x: hidden, but that alone doesn't stop the page
+   from being scrolled sideways when a descendant is wider than the viewport —
+   html can still establish the scroll. When that happens the navbar, which is
+   `position: fixed; left: 0; right: 0`, spans the viewport correctly but the
+   VISIBLE region is scrolled away from its right end, so the hamburger sits off
+   screen.
+
+   Setting it on html as well makes the guard actually hold, so a single stray
+   fixed-width element on any page can't take the mobile nav with it.
+
+   SCOPED TO MOBILE ON PURPOSE — do not lift this out of the media query.
+   overflow-x on html turns html into a scroll container, and that breaks
+   `position: sticky` on every descendant. The desktop hero is built on a
+   450vh section wrapping a `sticky top-0 h-screen` stage, so applying this
+   globally un-pins that stage: the scroll-driven layer animations stop
+   tracking and the oversized layers become horizontally scrollable instead
+   of the page scrolling down.
+
+   The guard only ever existed for the mobile hamburger, and the mobile hero
+   uses flat document flow with no sticky, so confining it to <768px keeps
+   the nav fix intact while leaving desktop sticky alone.
+========================================================= */
+@media (max-width: 767px) {
+  html {
+    overflow-x: hidden;
+  }
+}
+
+/* max-width on replaced elements: an oversized image or embed is the most
+   common single cause of the overflow above. */
+@media (max-width: 767px) {
+
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
   }
 }
