@@ -1,276 +1,613 @@
-import logoImg from "../assets/mr.webp";
-import iiitLogo from "../assets/iiitu-logo.png";
+import React, { useEffect, useState } from "react";
+import mrImg from "../assets/mr.webp";
 import mandala from "../assets/mandala.svg";
-import Countdown from "./Countdown";
+import iiituLogo from "../assets/ChatGPT Image Aug 27, 2026, 02_08_45 AM.png";
+import { useCountdown } from "../hooks/useCountdown";
+
+/*
+ * Shared footer for the non-home pages (Events, Schedule).
+ *
+ * This is a straight copy of the home page footer out of
+ * HeroSection.jsx - both variants, the mobile "PANEL 5 - FOOTER INFO"
+ * block and the desktop merch-layer footer band - so the markup,
+ * classes, inline styles, logos and copy are identical to home.
+ *
+ * Only two things were changed, both because the originals live
+ * inside the hero and cannot work outside it:
+ *
+ *   1. The framer-motion wrappers became plain div/img. Their
+ *      animations were driven by the hero's isMerchVertical scroll
+ *      state, which does not exist here; without that the elements
+ *      would stay stuck at opacity 0.
+ *   2. The desktop band was "absolute bottom-0 left-0" inside the
+ *      full-screen hero; it is "relative" here so it sits in normal
+ *      page flow at the bottom of the page.
+ */
+
+/* Same breakpoint as HeroSection's own useIsMobile, so this footer
+   switches variants at exactly the same width the home page does. */
+function useIsMobile() {
+    const [isMobile, setIsMobile] = useState(
+        () =>
+            typeof window !== "undefined" &&
+            window.matchMedia("(max-width: 767px)").matches
+    );
+
+    useEffect(() => {
+        const mq = window.matchMedia("(max-width: 767px)");
+        const handler = (e) => setIsMobile(e.matches);
+        setIsMobile(mq.matches);
+
+        mq.addEventListener("change", handler);
+        return () => mq.removeEventListener("change", handler);
+    }, []);
+
+    return isMobile;
+}
+
+/* ── Mobile: the hero's PANEL 1 mandala + countdown ring, stacked
+   directly on top of the PANEL 5 footer band so the two connect. The
+   ring is rounded-t only, so it reads as sitting on the band. ── */
+function FooterMobile() {
+    const COUNTDOWN_UNITS = useCountdown();
+
+    return (
+        /* Height comes from the ring + band in normal flow, and nothing is
+           clipped: the mandala is absolute, so it overflows upward over
+           the page content rather than reserving space for itself. z-20
+           puts the footer above page content but below the modals. */
+        <div className="relative z-20 w-full">
+            {/* Mandala — anchored bottom-centre, half of it below the fold */}
+            <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[42%] select-none">
+                <img
+                    src={mandala}
+                    alt=""
+                    aria-hidden="true"
+                    draggable="false"
+                    className="animate-rotate-ccw w-[135vw] max-w-none opacity-[0.16]"
+                    style={{ animationDuration: "38s" }}
+                />
+            </div>
+
+            {/* Countdown ring, sitting on the footer band's top edge */}
+            <div
+                className="relative z-10 flex w-full shrink-0 justify-center"
+                style={{ paddingTop: "clamp(28px, 6vh, 56px)" }}
+            >
+                <div
+                    className="gradient-ring flex flex-col rounded-t-[14px] bg-black/15 shadow-[0_0_8px_7px_rgba(0,0,0,0.45)]"
+                    style={{
+                        width: "clamp(168px, 45vw, 210px)",
+                        minHeight: "clamp(86px, 12.5vh, 112px)",
+                        paddingLeft: "7px",
+                        paddingRight: "7px",
+                        paddingTop: "15px",
+                    }}
+                >
+                    <div className="flex min-h-0 flex-1 items-center justify-center rounded-[10px] border border-white/20 bg-black/35 px-1.5 py-2.5 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)]">
+                        <div
+                            className="flex items-baseline justify-center gap-[1px]"
+                            style={{ transform: "translateY(8px)" }}
+                        >
+                            {COUNTDOWN_UNITS.map((unit, i) => (
+                                <React.Fragment key={unit.label}>
+                                    <div
+                                        className="flex flex-col items-center"
+                                        style={{ minWidth: "clamp(23px, 6.2vw, 32px)" }}
+                                    >
+                                        <span
+                                            className="font-imbue block text-white"
+                                            style={{
+                                                fontSize: "clamp(20px, 6.2vw, 30px)",
+                                                lineHeight: 1,
+                                                transform: "scaleY(1.6)",
+                                                transformOrigin: "bottom center",
+                                            }}
+                                        >
+                                            {unit.value}
+                                        </span>
+                                        <span
+                                            className="font-imbue leading-tight text-white/70"
+                                            style={{ fontSize: "clamp(9px, 2.5vw, 12px)" }}
+                                        >
+                                            {unit.label}
+                                        </span>
+                                    </div>
+                                    {i < COUNTDOWN_UNITS.length - 1 && (
+                                        <span
+                                            className="font-imbue animate-colon-blink block text-white/75"
+                                            style={{
+                                                fontSize: "clamp(17px, 5vw, 23px)",
+                                                lineHeight: 1,
+                                                transform: "scaleY(1.55)",
+                                                transformOrigin: "bottom center",
+                                            }}
+                                        >
+                                            :
+                                        </span>
+                                    )}
+                                </React.Fragment>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <FooterMobileBand />
+        </div>
+    );
+}
+
+function FooterMobileBand() {
+    return (
+        <div
+            className="hero-m-panel relative z-10 w-full"
+            style={{
+                background:
+                    "linear-gradient(105deg, #5E0000 0%, rgba(94,0,0,0.55) 45%, rgba(54,7,10,0) 100%)",
+                paddingTop: "11px",
+                paddingBottom: "clamp(34px, 5vh, 52px)",
+            }}
+        >
+            {/* Single row: logos · Navigations · Socials · Contacts. */}
+            <div className="flex items-start justify-between gap-2">
+                <div className="flex shrink-0 flex-row items-center gap-1.5">
+                    <img
+                        src={mrImg}
+                        alt="Mridang"
+                        className="h-[48px] w-auto object-contain"
+                        style={{ filter: "drop-shadow(2px 0 2px rgba(0,0,0,0.9))" }}
+                    />
+                    <img
+                        src={iiituLogo}
+                        alt="IIIT Una"
+                        className="h-[41px] w-auto object-contain"
+                        style={{ marginLeft: "-12px" }}
+                    />
+                </div>
+
+                {/* Navigations */}
+                <nav
+                    aria-label="Footer navigation"
+                    className="flex shrink-0 flex-col gap-0.5"
+                >
+                    <span
+                        className="font-serif font-bold text-white"
+                        style={{ fontSize: "clamp(9px, 2.4vw, 11px)" }}
+                    >
+                        Navigations
+                    </span>
+                    {[
+                        { label: "Schedule", href: "/schedule" },
+                        { label: "Events", href: "/events" },
+                        { label: "Sponsors", href: "#sponsors" },
+                        { label: "Our Team", href: "#teams" },
+                        { label: "About Us", href: "#hero" },
+                    ].map((link) => (
+                        <a
+                            key={link.label}
+                            href={link.href}
+                            className="font-sans whitespace-nowrap font-light leading-[1.35] text-white/80 transition-colors active:text-white"
+                            style={{ fontSize: "clamp(7.5px, 2vw, 10px)" }}
+                        >
+                            {link.label}
+                        </a>
+                    ))}
+                </nav>
+
+                {/* Socials */}
+                <div className="flex shrink-0 flex-col gap-0.5">
+                    <span
+                        className="font-serif font-bold text-white"
+                        style={{ fontSize: "clamp(9px, 2.4vw, 11px)" }}
+                    >
+                        Socials
+                    </span>
+                    {[
+                        {
+                            label: "mridang.iiitu",
+                            href: "https://www.instagram.com/mridang_iiitu",
+                            icon: (
+                                <>
+                                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                                </>
+                            ),
+                        },
+                        {
+                            label: "mridang.iiitu.ac.in",
+                            href: "https://mridang.iiitu.ac.in",
+                            icon: (
+                                <>
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                </>
+                            ),
+                        },
+                        {
+                            label: "Mridang IIITU",
+                            href: "https://www.youtube.com/@MridangIIITU",
+                            icon: (
+                                <>
+                                    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"></path>
+                                    <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+                                </>
+                            ),
+                        },
+                    ].map((social) => (
+                        <a
+                            key={social.label}
+                            href={social.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-sans flex min-w-0 items-center gap-1 font-light leading-[1.35] text-white/80 transition-colors active:text-white"
+                            style={{ fontSize: "clamp(7.5px, 2vw, 10px)" }}
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="9"
+                                height="9"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="shrink-0"
+                                aria-hidden="true"
+                            >
+                                {social.icon}
+                            </svg>
+                            <span className="whitespace-nowrap">{social.label}</span>
+                        </a>
+                    ))}
+                </div>
+
+                {/* Contacts */}
+                <div className="flex shrink-0 flex-col gap-0.5">
+                    <span
+                        className="font-serif font-bold text-white"
+                        style={{ fontSize: "clamp(9px, 2.4vw, 11px)" }}
+                    >
+                        Contacts
+                    </span>
+                    <a
+                        href="mailto:mridang@iiitu.ac.in"
+                        className="font-sans whitespace-nowrap font-light leading-[1.35] text-white/80 transition-colors active:text-white"
+                        style={{ fontSize: "clamp(7.5px, 2vw, 10px)" }}
+                    >
+                        mridang@iiitu.ac.in
+                    </a>
+                    <a
+                        href="https://www.iiitu.ac.in"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-sans whitespace-nowrap font-light leading-[1.35] text-white/80 transition-colors active:text-white"
+                        style={{ fontSize: "clamp(7.5px, 2vw, 10px)" }}
+                    >
+                        www.iiitu.ac.in
+                    </a>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/* ── Desktop: copied from the hero's merch-layer footer band ──
+   Wrapped so the mandala + clock sit in the same relationship to the
+   band as they do on home in its resting (isMerchVertical) state:
+   mandala at left 75% / bottom 3vh behind the band (z-5 vs z-38), and
+   the clock at left 75% / bottom 2vh in front of it (z-40). The
+   band's own paddingRight of 28vw is what reserves the space. */
+function FooterDesktop() {
+    const COUNTDOWN_UNITS = useCountdown();
+
+    /* The wrapper is only as tall as the band itself, and does NOT clip.
+       The mandala and the clock are absolutely positioned, so they take
+       no layout space and simply overflow upward over the page content -
+       exactly how the hero does it. Reserving height for the disc
+       instead just opened a dead gap above the footer.
+
+       z-20 lifts the whole footer above the page content (Events.css and
+       Schedule.css top out at z-index 10-11) while staying far below the
+       event modal (9999) and the auth modal (10000), which must still
+       cover the footer. Horizontal overflow is absorbed by the
+       overflow-x: hidden already on body, so no sideways scrollbar. */
+    return (
+        <div className="relative z-20 w-full" style={{ height: "22vh" }}>
+            {/* ── Mandala Background ── */}
+            <div
+                className="absolute z-[5] w-[33vh] pointer-events-none select-none flex justify-center"
+                style={{ left: "75%", bottom: "3vh" }}
+            >
+                <div
+                    className="absolute bottom-0 flex justify-center items-center pointer-events-none"
+                    style={{ transform: "translateY(50%)" }}
+                >
+                    <img
+                        src={mandala}
+                        alt=""
+                        aria-hidden="true"
+                        draggable="false"
+                        className="w-[65vw] max-w-[900px] min-w-[500px] h-auto opacity-30 animate-rotate-ccw shrink-0"
+                        style={{ animationDuration: "35s" }}
+                    />
+                </div>
+            </div>
+
+            {/* ── Countdown Clock ── */}
+            <div className="absolute z-[40]" style={{ left: "75%", bottom: "2vh" }}>
+                <div className="flex flex-col items-center">
+                    <div
+                        className="gradient-ring flex flex-col items-center justify-center rounded-[2.04vh] bg-black/10 shadow-[0_0_8px_7px_rgba(0,0,0,0.5)] z-10 overflow-hidden relative"
+                        /* 18vh, not the 22.5vh the hero loads at: 22.5vh is
+                           the clock's size in the hero's *initial* state,
+                           and the hero shrinks it to 18vh once the footer
+                           band slides in. 18vh is therefore the size that
+                           actually sits next to this band on home. With
+                           scale(1.25) it renders as 22.5vh tall. */
+                        style={{
+                            width: "33vh",
+                            padding: "1.8vh",
+                            height: "18vh",
+                            transform: "scale(1.25)",
+                            transformOrigin: "bottom center",
+                        }}
+                    >
+                        {/* ── "MRIDANG IN" Title ── */}
+                        <div
+                            className="w-full flex justify-center overflow-hidden"
+                            style={{ marginBottom: "1vh" }}
+                        >
+                            <span
+                                className="font-serif text-white tracking-[0.3em] uppercase font-semibold flex gap-6"
+                                style={{ fontSize: "2.2vh", marginLeft: "0.4em" }}
+                            >
+                                <span>MRIDANG</span>
+                                <span>IN</span>
+                            </span>
+                        </div>
+
+                        {/* The hero applies translateY(-4.5vh) here, but that
+                            is one keyframe of an animation where the ring's
+                            height and scale are moving too. Frozen as a static
+                            copy it collides with the MRIDANG IN title: the ring
+                            is 18vh with 1.8vh padding = 14.4vh inside, and the
+                            title (~2.6vh) + 1vh margin + 10.8vh digit box fill
+                            that exactly, leaving no slack to shift into. */}
+                        <div
+                            className="flex items-center justify-center w-full h-[10.8vh] border border-white/20 rounded-[1.53vh] bg-black/30 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)] select-none shrink-0"
+                        >
+                            <div className="flex items-baseline justify-center gap-x-[0.4vh]">
+                                {COUNTDOWN_UNITS.map((unit, i) => (
+                                    <React.Fragment key={unit.label}>
+                                        <div className="flex flex-col items-center min-w-[4.9vh]">
+                                            <span className="font-imbue text-[6.6vh] leading-[1.1] text-white">
+                                                {unit.value}
+                                            </span>
+                                            <span className="font-imbue text-[2vh] leading-[1.2] text-white/70">
+                                                {unit.label}
+                                            </span>
+                                        </div>
+                                        {i < COUNTDOWN_UNITS.length - 1 && (
+                                            <span className="font-imbue text-[6.6vh] leading-[1.1] text-white/75 animate-colon-blink">
+                                                :
+                                            </span>
+                                        )}
+                                    </React.Fragment>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <FooterDesktopBand />
+        </div>
+    );
+}
+
+function FooterDesktopBand() {
+    return (
+        <div className="absolute bottom-0 left-0 w-full h-[22vh] z-[38] bg-gradient-to-r from-[#5E0000] to-[#36070A]/0 pointer-events-auto flex items-center overflow-hidden">
+            {/* Mridang Logo */}
+            <div className="absolute left-[14vw] bottom-[3vh] z-10">
+                <img
+                    src={mrImg}
+                    alt="Mridang"
+                    className="h-[9vh] lg:h-[16vh] w-auto object-contain"
+                    style={{
+                        filter:
+                            "drop-shadow(2px 0 2px rgba(0,0,0,0.9)) drop-shadow(4px 0 4px rgba(0,0,0,0.7))",
+                    }}
+                />
+            </div>
+
+            {/* Content Wrapper */}
+            <div
+                className="w-full flex items-center h-full"
+                style={{ paddingLeft: "14vw", paddingRight: "28vw", gap: "5vw" }}
+            >
+                {/* 1. IIITU Logo */}
+                <div
+                    className="shrink-0 flex items-center relative"
+                    style={{ width: "auto", minWidth: "35vh" }}
+                >
+                    <img
+                        src={iiituLogo}
+                        alt="IIIT Una"
+                        className="h-[12vh] lg:h-[14.5vh] w-auto object-contain"
+                        style={{ minWidth: "27vh" }}
+                    />
+                </div>
+
+                {/* 2. Info columns */}
+                <div className="flex items-start gap-[4vw] lg:gap-[6vw]">
+                    {/* Column A: IIIT Una Info */}
+                    <div className="flex flex-col">
+                        <div
+                            className="flex flex-col text-white font-serif leading-[1.3]"
+                            style={{ fontSize: "1.7vh" }}
+                        >
+                            <span className="font-bold">
+                                Indian Institute of<br />
+                                Information Technology Una<br />
+                                Himachal Pradesh 177209
+                            </span>
+                            <span className="font-bold mt-[1.5vh]">Contacts</span>
+                            <div
+                                className="flex flex-col text-white/80 font-sans font-light gap-[0.2vh]"
+                                style={{ fontSize: "1.5vh" }}
+                            >
+                                <a
+                                    href="mailto:mridang@iiitu.ac.in"
+                                    className="hover:text-white transition-colors"
+                                >
+                                    mridang@iiitu.ac.in
+                                </a>
+                                <a
+                                    href="https://www.iiitu.ac.in"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="hover:text-white transition-colors"
+                                >
+                                    www.iiitu.ac.in
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Column B: Navigations */}
+                    <div className="flex flex-col gap-[0.8vh]">
+                        <span
+                            className="font-serif font-bold text-white mb-[0.2vh]"
+                            style={{ fontSize: "1.9vh" }}
+                        >
+                            Navigations
+                        </span>
+                        {[
+                            { label: "Schedule", href: "/schedule" },
+                            { label: "Sponsors", href: "/#sponsors" },
+                            { label: "About Us", href: "/#hero" },
+                            { label: "Our Team", href: "/#teams" },
+                            { label: "Contact Us", href: "/#contact" },
+                        ].map((link) => (
+                            <a
+                                key={link.label}
+                                href={link.href}
+                                className="text-white/80 font-sans font-light hover:text-white transition-colors"
+                                style={{ fontSize: "1.5vh" }}
+                            >
+                                {link.label}
+                            </a>
+                        ))}
+                    </div>
+
+                    {/* Column C: Socials */}
+                    <div className="flex flex-col gap-[1vh]">
+                        <span
+                            className="font-serif font-bold text-white mb-[0.2vh]"
+                            style={{ fontSize: "1.9vh" }}
+                        >
+                            Socials
+                        </span>
+
+                        {/* Instagram */}
+                        <a
+                            href="https://www.instagram.com/mridang_iiitu"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors"
+                            style={{ fontSize: "1.5vh" }}
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="shrink-0"
+                            >
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                            </svg>
+                            mridang.iiitu
+                        </a>
+
+                        {/* Mail/Website */}
+                        <a
+                            href="https://mridang.iiitu.ac.in"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors"
+                            style={{ fontSize: "1.5vh" }}
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="shrink-0"
+                            >
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                            mridang.iiitu.ac.in
+                        </a>
+
+                        {/* YouTube */}
+                        <a
+                            href="https://www.youtube.com/@MridangIIITU"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors"
+                            style={{ fontSize: "1.5vh" }}
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="shrink-0"
+                            >
+                                <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"></path>
+                                <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+                            </svg>
+                            Mridang IIITU
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
 
 export default function Footer() {
-  return (
-    <footer className="footer">
+    const isMobile = useIsMobile();
 
-      {/* =====================================================
-          ROTATING MANDALA
-      ====================================================== */}
-      <img
-        src={mandala}
-        alt=""
-        aria-hidden="true"
-        className="footer__mandala"
-      />
+    /* Sits in normal flow at the end of the page - it scrolls in like any
+       other footer and never covers the cards or the schedule.
 
-      <div className="container footer__container">
-
-        {/* =====================================================
-            MAIN FOOTER CONTENT
-        ====================================================== */}
-        <div className="footer__content">
-
-          {/* =================================================
-              BRAND / INSTITUTE
-          ================================================== */}
-          <div className="footer__brand">
-
-            {/* Merged Logos */}
-            <div className="footer__logo-group">
-
-              <img
-                src={iiitLogo}
-                alt="IIIT Una"
-                className="footer__iiit-logo"
-              />
-
-              <img
-                src={logoImg}
-                alt="Mridang"
-                className="footer__mridang-logo"
-              />
-
-            </div>
-
-            {/* Institute Information */}
-            <div className="footer__info">
-
-              <h3>
-                Indian Institute of
-                <br />
-                Information Technology Una
-              </h3>
-
-              <h4>Contacts</h4>
-
-              <a href="mailto:mridang@iiitu.ac.in">
-                mridang@iiitu.ac.in
-              </a>
-
-              <a
-                href="https://www.iiitu.ac.in"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                www.iiitu.ac.in
-              </a>
-
-            </div>
-
-          </div>
-
-
-          {/* =================================================
-              NAVIGATION
-          ================================================== */}
-          <div className="footer__section">
-
-            <h4>Navigation</h4>
-
-            <a href="#schedule">
-              Schedule
-            </a>
-
-            <a href="#sponsors">
-              Sponsors
-            </a>
-
-            <a href="#about">
-              About Us
-            </a>
-
-            <a href="#teams">
-              Teams
-            </a>
-
-            <a href="#contact">
-              Contact Us
-            </a>
-
-          </div>
-
-
-          {/* =================================================
-              SOCIALS
-          ================================================== */}
-          <div className="footer__section">
-
-            <h4>Socials</h4>
-
-
-            {/* Instagram */}
-            <a
-              href="https://www.instagram.com/mridang_iiitu/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer__social"
-              aria-label="Instagram"
-            >
-
-              <svg
-                className="footer__social-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <rect
-                  x="3"
-                  y="3"
-                  width="18"
-                  height="18"
-                  rx="5"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                />
-
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="4"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                />
-
-                <circle
-                  cx="17.5"
-                  cy="6.5"
-                  r="1"
-                  fill="currentColor"
-                />
-              </svg>
-
-              <span>mridang.iiitu</span>
-
-            </a>
-
-
-            {/* Email */}
-            <a
-              href="mailto:mridang@iiitu.ac.in"
-              className="footer__social"
-              aria-label="Email"
-            >
-
-              <svg
-                className="footer__social-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <rect
-                  x="3"
-                  y="5"
-                  width="18"
-                  height="14"
-                  rx="2"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                />
-
-                <path
-                  d="M4 7L12 13L20 7"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-
-              <span>mridang@iiitu.ac.in</span>
-
-            </a>
-
-
-            {/* YouTube */}
-            <a
-              href="https://www.youtube.com/@MridangIIITU"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer__social"
-              aria-label="YouTube"
-            >
-
-              <svg
-                className="footer__social-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <path
-                  d="
-                    M21.2 7.2
-                    C21 6.4 20.4 5.8 19.6 5.6
-                    C18.2 5.2 12 5.2 12 5.2
-                    C12 5.2 5.8 5.2 4.4 5.6
-                    C3.6 5.8 3 6.4 2.8 7.2
-                    C2.4 8.6 2.4 12 2.4 12
-                    C2.4 12 2.4 15.4 2.8 16.8
-                    C3 17.6 3.6 18.2 4.4 18.4
-                    C5.8 18.8 12 18.8 12 18.8
-                    C12 18.8 18.2 18.8 19.6 18.4
-                    C20.4 18.2 21 17.6 21.2 16.8
-                    C21.6 15.4 21.6 12 21.6 12
-                    C21.6 12 21.6 8.6 21.2 7.2Z
-                  "
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
-                />
-
-                <path
-                  d="M10 9L15 12L10 15V9Z"
-                  fill="currentColor"
-                />
-
-              </svg>
-
-              <span>Mridang IIITU</span>
-
-            </a>
-
-          </div>
-
-
-          {/* =================================================
-              COUNTDOWN
-          ================================================== */}
-          <div className="footer__timer-wrapper">
-            <Countdown />
-          </div>
-
-        </div>
-
-
-        {/* =====================================================
-            COPYRIGHT
-        ====================================================== */}
-        <div className="footer__bottom">
-
-          <p>
-            © Indian Institute of Information Technology Una,
-            Himachal Pradesh 2026
-          </p>
-
-        </div>
-
-      </div>
-    </footer>
-  );
+       z-20 is still needed: the mandala's upper arc overflows above the
+       band, and this lifts it over the page content (Events.css and
+       Schedule.css top out at z-index 11) while staying well below the
+       event modal (9999) and the auth modal (10000). Nothing here clips,
+       so the arc stays visible. */
+    return isMobile ? <FooterMobile /> : <FooterDesktop />;
 }
