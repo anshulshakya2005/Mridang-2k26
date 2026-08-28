@@ -318,3 +318,93 @@
   }
 
 }
+
+/* =========================================================
+   MOBILE RESPONSIVE PASS (≤600px)
+
+   Same root problem as the Events page: content wider than the viewport let the
+   page scroll sideways, which pushed the fixed navbar's right end — and the
+   hamburger on it — out of view. Containing the overflow is what brings the
+   hamburger back.
+========================================================= */
+
+@media (max-width: 600px) {
+
+  /* Clears the fixed navbar (72px at a 15px offset) plus the hamburger's tap
+     target, so the first card doesn't start underneath the bar. */
+  .schedule-page {
+    padding-top: 104px;
+  }
+
+  /* ── Day watermark ──
+     The biggest offender. It's a 160px rotated word anchored at `left: 100%`,
+     i.e. entirely outside the card, then pushed a further 18px right. The card
+     clips it, but the transformed box still contributes to scroll width on some
+     mobile browsers.
+
+     Kept (it's part of the design) but scaled down and pulled inside the card's
+     right edge instead of hanging past it. */
+  .schedule-day-watermark {
+    left: auto;
+    right: 0;
+    transform:
+      translateX(0)
+      rotate(-90deg)
+      scaleY(1.15);
+    transform-origin: right bottom;
+  }
+
+  .schedule-day-watermark span {
+    font-size: 96px;
+  }
+
+  /* ── Card typography ──
+     schedule-date was 118px with -5px letter-spacing; at 320px minus padding
+     that overflows on its own. The wide letter-spacing on the month and time
+     labels compounds it, so those come down too. */
+  .schedule-card {
+    padding: 16px 16px 32px;
+  }
+
+  .schedule-date {
+    font-size: clamp(64px, 21vw, 88px);
+    letter-spacing: -3px;
+  }
+
+  .schedule-month {
+    font-size: 16px;
+    letter-spacing: 6px;
+  }
+
+  .schedule-time {
+    font-size: 17px;
+    letter-spacing: 5px;
+  }
+
+  .schedule-event-name {
+    max-width: 100%;
+    font-size: 17px;
+    letter-spacing: 1px;
+  }
+}
+
+/* ── Very narrow phones (≤380px) ── */
+@media (max-width: 380px) {
+
+  .schedule-page {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .schedule-day-watermark span {
+    font-size: 78px;
+  }
+
+  .schedule-month {
+    letter-spacing: 4px;
+  }
+
+  .schedule-time {
+    letter-spacing: 3px;
+  }
+}

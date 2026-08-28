@@ -1701,3 +1701,121 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   MOBILE RESPONSIVE PASS (≤600px)
+
+   The page had tablet (1000px) and a partial 600px block, but several fixed
+   widths still forced the layout wider than a phone viewport. A too-wide layout
+   is what pushed the navbar's hamburger off screen: the bar is
+   `position: fixed; left: 0; right: 0`, so it spans the VIEWPORT, but the page
+   could still be scrolled sideways — leaving the bar's right end, and the
+   hamburger on it, beyond the visible area.
+
+   Fixing the overflow is therefore the fix for the hamburger too.
+========================================================= */
+
+@media (max-width: 600px) {
+
+  /* ── Header ──
+     Extra top padding clears the fixed navbar (72px tall at a 15px offset)
+     plus the hamburger's 44px tap target. */
+  .events-page {
+    padding-top: 104px;
+  }
+
+  /* The search field was a fixed 270px. At 320px wide minus the page's 32px of
+     padding there are only 288px available, so it fit by luck and overflowed
+     once anything sat beside it. */
+  .events-search {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* ── Event modal ──
+     Was 82vw with a `calc(100vh - 125px)` height and a two-column body. On a
+     phone that leaves an unusably narrow pair of columns. */
+  .event-modal {
+    width: 100%;
+    max-width: 100%;
+
+    /* dvh so the sheet isn't cut off by mobile browser chrome. */
+    height: 100dvh;
+    max-height: 100dvh;
+
+    border-radius: 0;
+  }
+
+  .event-modal-overlay {
+    padding: 0;
+  }
+
+  /* Single column: the 39%/61% split is unreadable at this width. */
+  .event-modal-body {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 16px 18px 0;
+
+    /* The sheet is full-height now, so its body scrolls rather than the page. */
+    overflow-y: auto;
+  }
+
+  /* Header was `30px 1fr 140px` — the fixed 140px register column squeezed the
+     title to nothing. Let the button size to its own content instead. */
+  .event-modal-header {
+    grid-template-columns: 26px 1fr auto;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  .event-modal-header h2 {
+    font-size: 30px;
+  }
+
+  .event-modal-register {
+    width: auto;
+    min-width: 104px;
+    padding: 0 12px;
+  }
+
+  /* Prizes panel was a fixed 250px, wider than the column it now sits in. */
+  .modal-prizes {
+    width: 100%;
+  }
+
+  .modal-prize-row {
+    grid-template-columns: 70px 14px minmax(0, 1fr);
+    font-size: 12px;
+  }
+
+  .event-description {
+    max-width: 100%;
+  }
+
+  /* Decorative flood ellipse on the register button — 400px wide with a
+     negative offset, which is itself a source of horizontal overflow. */
+  .event-card-register::before {
+    width: 240px;
+  }
+}
+
+/* ── Very narrow phones (≤380px) ── */
+@media (max-width: 380px) {
+
+  .events-page {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .event-card-title {
+    font-size: 32px;
+  }
+
+  .events-title-logo {
+    width: 125px;
+  }
+
+  .events-mridang-logo {
+    width: 56px;
+  }
+}
