@@ -235,7 +235,11 @@ function HeroSectionMobile() {
             aria-hidden="true"
             draggable="false"
             className="animate-rotate-ccw w-[135vw] max-w-none opacity-[0.16]"
-            style={{ animationDuration: "38s" }}
+            /* maxWidth inline for the same reason as the clock mandala: the
+               unlayered `img { max-width: 100% }` mobile guard in index.css
+               outranks Tailwind's layered max-w-none, which was silently
+               clamping this to its container instead of the 135vw asked for. */
+            style={{ maxWidth: "none", animationDuration: "38s" }}
           />
         </div>
 
@@ -366,6 +370,57 @@ function HeroSectionMobile() {
           className={`relative z-10 flex w-full shrink-0 justify-center ${mounted ? "animate-slide-up" : "opacity-0"}`}
           style={{ animationDelay: "220ms", animationFillMode: "both" }}
         >
+          {/* Mandala behind the clock — mirrors the desktop hero, which also
+              puts a slow clockwise mandala behind the countdown. Rotation is
+              CW here while the panel's bottom mandala is CCW, so the two read
+              as separate layers rather than one moving mass.
+
+              Centred on the ring with a top/left 50% + negative translate,
+              which centres it regardless of its own size. It's wider than the
+              ring on purpose so the pattern reads around the clock's edges.
+
+              Sits BELOW the ring: this wrapper is the stacking context (z-10),
+              the mandala is z-0 inside it, and the ring carries an explicit
+              relative z-10 so its translucent bg-black/15 and shadow always
+              paint over the pattern.
+
+              overflow-hidden on the panel clips whatever extends past the
+              screen edge, so no horizontal scroll is introduced.
+
+              opacity matches desktop's 0.3 rather than the 0.16 used by this
+              panel's bottom mandala. It needs the extra strength because the
+              ring's bg-black/15 and the inner box's bg-black/35 sit on top of
+              the middle of the pattern, so only the outer band around the
+              clock is actually visible — at a lower opacity that band reads as
+              nothing at all.
+
+              The width is well past the ring's clamp(168px, 45vw, 210px) so
+              that visible band is wide enough to register as a mandala. */}
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 z-0 -translate-x-1/2 -translate-y-1/2 select-none"
+            aria-hidden="true"
+          >
+            <img
+              src={mandala}
+              alt=""
+              aria-hidden="true"
+              draggable="false"
+              className="animate-rotate-cw h-auto max-w-none opacity-30"
+              /* maxWidth is set INLINE, not left to the max-w-none class. The
+                 mobile overflow guard in index.css declares a bare
+                 `img { max-width: 100% }` inside a media query, and that rule
+                 is UNLAYERED while Tailwind's utilities live in @layer
+                 utilities — unlayered CSS beats layered CSS regardless of
+                 specificity, so max-w-none loses and the mandala gets clamped
+                 to its container. An inline style outranks both. */
+              style={{
+                width: "clamp(300px, 88vw, 420px)",
+                maxWidth: "none",
+                animationDuration: "30s",
+              }}
+            />
+          </div>
+
           {/* Outer ring — shorter box, with the inner digit box (flex-1) taking
               all the height the label doesn't use. Lowering min-height now
               shrinks the ring and the inner box together, keeping the label
@@ -376,7 +431,7 @@ function HeroSectionMobile() {
               box, so the two edges register as separate frames rather than one
               thick one. */}
           <div
-            className="gradient-ring flex flex-col rounded-t-[14px] bg-black/15 shadow-[0_0_8px_7px_rgba(0,0,0,0.45)]"
+            className="gradient-ring relative z-10 flex flex-col rounded-t-[14px] bg-black/15 shadow-[0_0_8px_7px_rgba(0,0,0,0.45)]"
             style={{
               width: "clamp(168px, 45vw, 210px)",
               minHeight: "clamp(86px, 12.5vh, 112px)",
@@ -496,7 +551,9 @@ function HeroSectionMobile() {
             aria-hidden="true"
             draggable="false"
             className="animate-rotate-cw w-[130vw] max-w-none"
-            style={{ animationDuration: "45s" }}
+            /* maxWidth inline — the unlayered mobile `img { max-width: 100% }`
+               guard would otherwise clamp this below the 130vw asked for. */
+            style={{ maxWidth: "none", animationDuration: "45s" }}
           />
         </div>
 
