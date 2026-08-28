@@ -9,6 +9,21 @@ import jacket2Img from "../assets/jacket2.png";
 import bandanaImg from "../assets/bandana.png";
 import bandana2Img from "../assets/bandana2.png";
 import iiituLogo from "../assets/ChatGPT Image Aug 27, 2026, 02_08_45 AM.png";
+/* Event photos for the carousel. Extensions are mixed (.jpeg/.jpg) and Skit.jpg
+   is capitalised — these match the files on disk exactly, which matters because
+   Vite resolves imports case-sensitively on Linux CI even though Windows and
+   macOS let a wrong case slide. */
+import dancerDenImg from "../assets/dancer_den.jpeg";
+import fashionShowImg from "../assets/fashion_show.jpeg";
+import kaviSammelanImg from "../assets/kavi_sammelan.jpeg";
+import qawwaliImg from "../assets/qawwali.jpeg";
+import rapShowcaseImg from "../assets/rap_showcase.jpg";
+import skitImg from "../assets/Skit.jpg";
+import starNightImg from "../assets/star_night.jpeg";
+import flashMobImg from "../assets/flash_mob.jpeg";
+import battleOfBandsImg from "../assets/battle_of_bands.jpeg";
+import artExhibitionImg from "../assets/art_exhibition.jpeg";
+import djNightImg from "../assets/DJ_night.jpeg";
 import { Button } from "./ui/Button";
 import { useCountdown } from "../hooks/useCountdown";
 
@@ -237,7 +252,11 @@ function HeroSectionMobile() {
             aria-hidden="true"
             draggable="false"
             className="animate-rotate-ccw w-[135vw] max-w-none opacity-[0.16]"
-            style={{ animationDuration: "38s" }}
+            /* maxWidth inline for the same reason as the clock mandala: the
+               unlayered `img { max-width: 100% }` mobile guard in index.css
+               outranks Tailwind's layered max-w-none, which was silently
+               clamping this to its container instead of the 135vw asked for. */
+            style={{ maxWidth: "none", animationDuration: "38s" }}
           />
         </div>
 
@@ -368,6 +387,57 @@ function HeroSectionMobile() {
           className={`relative z-10 flex w-full shrink-0 justify-center ${mounted ? "animate-slide-up" : "opacity-0"}`}
           style={{ animationDelay: "220ms", animationFillMode: "both" }}
         >
+          {/* Mandala behind the clock — mirrors the desktop hero, which also
+              puts a slow clockwise mandala behind the countdown. Rotation is
+              CW here while the panel's bottom mandala is CCW, so the two read
+              as separate layers rather than one moving mass.
+
+              Centred on the ring with a top/left 50% + negative translate,
+              which centres it regardless of its own size. It's wider than the
+              ring on purpose so the pattern reads around the clock's edges.
+
+              Sits BELOW the ring: this wrapper is the stacking context (z-10),
+              the mandala is z-0 inside it, and the ring carries an explicit
+              relative z-10 so its translucent bg-black/15 and shadow always
+              paint over the pattern.
+
+              overflow-hidden on the panel clips whatever extends past the
+              screen edge, so no horizontal scroll is introduced.
+
+              opacity matches desktop's 0.3 rather than the 0.16 used by this
+              panel's bottom mandala. It needs the extra strength because the
+              ring's bg-black/15 and the inner box's bg-black/35 sit on top of
+              the middle of the pattern, so only the outer band around the
+              clock is actually visible — at a lower opacity that band reads as
+              nothing at all.
+
+              The width is well past the ring's clamp(168px, 45vw, 210px) so
+              that visible band is wide enough to register as a mandala. */}
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 z-0 -translate-x-1/2 -translate-y-1/2 select-none"
+            aria-hidden="true"
+          >
+            <img
+              src={mandala}
+              alt=""
+              aria-hidden="true"
+              draggable="false"
+              className="animate-rotate-cw h-auto max-w-none opacity-30"
+              /* maxWidth is set INLINE, not left to the max-w-none class. The
+                 mobile overflow guard in index.css declares a bare
+                 `img { max-width: 100% }` inside a media query, and that rule
+                 is UNLAYERED while Tailwind's utilities live in @layer
+                 utilities — unlayered CSS beats layered CSS regardless of
+                 specificity, so max-w-none loses and the mandala gets clamped
+                 to its container. An inline style outranks both. */
+              style={{
+                width: "clamp(300px, 88vw, 420px)",
+                maxWidth: "none",
+                animationDuration: "30s",
+              }}
+            />
+          </div>
+
           {/* Outer ring — shorter box, with the inner digit box (flex-1) taking
               all the height the label doesn't use. Lowering min-height now
               shrinks the ring and the inner box together, keeping the label
@@ -378,7 +448,7 @@ function HeroSectionMobile() {
               box, so the two edges register as separate frames rather than one
               thick one. */}
           <div
-            className="gradient-ring flex flex-col rounded-t-[14px] bg-black/15 shadow-[0_0_8px_7px_rgba(0,0,0,0.45)]"
+            className="gradient-ring relative z-10 flex flex-col rounded-t-[14px] bg-black/15 shadow-[0_0_8px_7px_rgba(0,0,0,0.45)]"
             style={{
               width: "clamp(168px, 45vw, 210px)",
               minHeight: "clamp(86px, 12.5vh, 112px)",
@@ -498,7 +568,9 @@ function HeroSectionMobile() {
             aria-hidden="true"
             draggable="false"
             className="animate-rotate-cw w-[130vw] max-w-none"
-            style={{ animationDuration: "45s" }}
+            /* maxWidth inline — the unlayered mobile `img { max-width: 100% }`
+               guard would otherwise clamp this below the 130vw asked for. */
+            style={{ maxWidth: "none", animationDuration: "45s" }}
           />
         </div>
 
@@ -511,10 +583,12 @@ function HeroSectionMobile() {
               this heading shorter and frees vertical room for the full copy
               below.
 
-              marginRight is what positions it: the box is right-aligned, so a
-              larger right margin pulls the whole heading further left without
-              changing its width. */}
-          <div className="flex shrink-0 items-end justify-end">
+              Now LEFT-aligned: justify-start plus an auto right margin parks
+              the box against the panel's left edge, and .hero-m-panel's
+              clamp(20px, 6vw, 32px) gutter is the padding that keeps it off
+              the screen edge. Width is unchanged, so the glyphs keep their
+              size — only the position moves. */}
+          <div className="flex shrink-0 items-end justify-start">
             <StretchedText
               text="INCOMING"
               stretch={1.3}
@@ -522,7 +596,7 @@ function HeroSectionMobile() {
               tone="white"
               outline={false}
               className="min-w-0"
-              style={{ width: "62%", marginRight: "28%" }}
+              style={{ width: "62%", marginRight: "auto" }}
             />
           </div>
           {/* Full copy is preserved — the fit comes from a smaller type size and
@@ -601,28 +675,42 @@ function HeroSectionMobile() {
         </div>
       </div>
 
-      {/* ══════════ PANEL 3 — STAR NIGHT ══════════
-          Mobile order is heading → carousel → dots → copy → CTA. Desktop keeps
-          the carousel first with the title underneath; the two layouts are
-          separate trees, so this reorder doesn't touch it. */}
-      <div className="hero-m-panel relative w-full pb-[7vh] pt-[11vh]">
-        {/* Title sits above the carousel so the section is named before its
-            content, matching the other mobile panels.
+      {/* ══════════ PANEL 3 — OUR EVENTS / STAR NIGHT ══════════
+          Mobile order is OUR EVENTS (left) → carousel → dots → STAR-NIGHT
+          (centred) → copy → CTA.
 
-            Horizontal position is set by marginRight against an auto left
-            margin: at 72% wide, centring implies 14% either side, so values
-            below 14% sit right of centre and above 14% sit left of it. */}
+          The centred STAR-NIGHT under the carousel mirrors desktop, which also
+          puts the carousel first with the title beneath it. OUR EVENTS takes
+          the top slot STAR-NIGHT used to hold, so the panel is still named
+          before its content.
+
+          Desktop is a separate render tree, so none of this reaches it. */}
+      <div className="hero-m-panel relative w-full pb-[7vh] pt-[11vh]">
+        {/* OUR EVENTS names the panel above its content, matching the other
+            mobile panels. STAR-NIGHT used to sit here; it has moved BELOW the
+            carousel and is centred there, mirroring desktop, which puts the
+            carousel first with the title underneath it.
+
+            LEFT-aligned like INCOMING and MERCHANDISE: marginLeft 0 with an
+            auto RIGHT margin parks the box against the panel's left edge, and
+            .hero-m-panel's clamp(20px, 6vw, 32px) gutter is the padding that
+            holds it off the screen edge.
+
+            fallbackRatio is 3.6 rather than STAR-NIGHT's 4 because the string
+            is two glyphs shorter — the ratio is the width-to-height estimate
+            used before the font measures, so it has to track glyph count or
+            the heading jumps on first paint. */}
         <StretchedText
-          text="STAR-NIGHT"
+          text="OUR EVENTS"
           stretch={1.25}
-          fallbackRatio={4}
+          fallbackRatio={3.6}
           tone="white"
           outline={false}
           className="max-w-[300px]"
           style={{
             width: "72%",
-            marginLeft: "auto",
-            marginRight: "16%",
+            marginLeft: "0",
+            marginRight: "auto",
             marginBottom: "clamp(56px, 9vh, 96px)",
           }}
         />
@@ -652,17 +740,43 @@ function HeroSectionMobile() {
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[10px] bg-black/25">
               <AnimatePresence mode="wait">
-                <motion.img
+                <motion.div
                   key={carouselIndex}
-                  src={STAR_NIGHT_IMAGES[carouselIndex]}
-                  alt={`Star Night highlight ${carouselIndex + 1}`}
-                  className="h-full w-full object-cover"
-                  draggable="false"
+                  className="absolute inset-0"
                   initial={{ opacity: 0, x: 32 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -32 }}
                   transition={{ duration: 0.4, ease: "easeInOut" }}
-                />
+                >
+                  {/* Blurred backdrop, only for "contain" slides. A contained
+                      image can't fill a 4:3 frame — matching both would mean
+                      cropping or distorting it — so instead a zoomed, blurred
+                      copy of the SAME image fills the letterbox strips. The
+                      bars pick up the artwork's own colours, so the frame reads
+                      as full while the painting stays whole.
+
+                      scale-110 hides the blur's soft edge, which would
+                      otherwise show as a pale seam at the frame border. */}
+                  {(STAR_NIGHT_SLIDES[carouselIndex].fit ?? "cover") === "contain" && (
+                    <img
+                      src={STAR_NIGHT_SLIDES[carouselIndex].src}
+                      alt=""
+                      aria-hidden="true"
+                      draggable="false"
+                      className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl"
+                    />
+                  )}
+                  <img
+                    src={STAR_NIGHT_SLIDES[carouselIndex].src}
+                    alt={STAR_NIGHT_SLIDES[carouselIndex].title}
+                    /* object-fit comes from the slide, defaulting to cover.
+                       "contain" keeps the image whole and lets the blurred
+                       backdrop above fill what's left. */
+                    className="relative h-full w-full"
+                    style={{ objectFit: STAR_NIGHT_SLIDES[carouselIndex].fit ?? "cover" }}
+                    draggable="false"
+                  />
+                </motion.div>
               </AnimatePresence>
             </div>
           </motion.div>
@@ -697,20 +811,75 @@ function HeroSectionMobile() {
           </button>
         </div>
 
-        {/* Dots */}
-        <div className="mt-4 flex justify-center gap-2">
-          {STAR_NIGHT_IMAGES.map((_, i) => (
+        {/* Dots — mt-2 rather than mt-4: the carousel-to-title gap is the sum of
+            this margin, the dot row's own height and the title's marginTop, so
+            tightening the space means trimming this too, not just the title. */}
+        <div className="mt-2 flex justify-center gap-2">
+          {STAR_NIGHT_SLIDES.map((slide, i) => (
             <button
-              key={i}
+              key={slide.title}
               type="button"
               onClick={() => setCarouselIndex(i)}
-              aria-label={`Go to slide ${i + 1}`}
+              /* Names the destination rather than "slide 3", which tells a
+                 screen-reader user nothing about where they're going. */
+              aria-label={`Show ${slide.title}`}
               aria-current={i === carouselIndex}
               className={`h-2 rounded-full transition-all duration-300 ${i === carouselIndex ? "w-6 bg-white" : "w-2 bg-white/30"}`}
             />
           ))}
         </div>
 
+        {/* Slide title — below the carousel and CENTRED, matching desktop.
+            Reads from STAR_NIGHT_SLIDES, so it changes with the photo.
+
+            Rendered as a plain h2 with a FIXED font-size, NOT StretchedText.
+            StretchedText scales its glyphs to fill a fixed-width box, so the
+            rendered size comes out inversely proportional to the glyph count —
+            QAWWALI (7 chars) got stretched to the same width as KAVI SAMMELAN
+            (13) and so drew far larger. A font-size is per-glyph, so every
+            title now renders identically regardless of length.
+
+            scaleY mirrors the desktop h2's vertical stretch so the two views
+            share one look. It sits on the h2 rather than the motion wrapper
+            because framer-motion animates `transform` for the y offset and
+            would otherwise overwrite it mid-animation.
+
+            The wrapper keeps a fixed height so a title that wraps to two lines
+            can't shift the copy and button below it. */}
+        <div
+          className="relative"
+          style={{
+            height: "clamp(20px, 3.4vh, 30px)",
+            marginTop: "clamp(4px, 1vh, 8px)",
+          }}
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={carouselIndex}
+              className="absolute inset-x-0 top-0"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.35, ease: "easeInOut" }}
+            >
+              <h2
+                className="font-dorsa select-none text-center uppercase leading-none text-white"
+                style={{
+                  fontSize: "clamp(26px, 7.5vw, 38px)",
+                  letterSpacing: "0.08em",
+                  transform: "scaleY(1.3)",
+                  transformOrigin: "top center",
+                }}
+              >
+                {STAR_NIGHT_SLIDES[carouselIndex].title}
+              </h2>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* marginTop here is the TITLE-to-copy gap, back at its original value.
+            It was trimmed when the title moved below the carousel, which is a
+            separate gap from the carousel-to-title one above. */}
         <p
           className="font-sans mx-auto max-w-[38ch] text-center font-medium leading-[1.7] text-white/70"
           style={{ ...smallText, marginTop: "clamp(28px, 5vh, 52px)" }}
@@ -748,11 +917,14 @@ function HeroSectionMobile() {
         {/* No Mridang logo here — mobile only. The desktop merchandise layer is
             a separate render tree and keeps its logo beside the heading.
 
-            justify-end plus a fixed width right-aligns the heading, and the
-            marginRight then pulls it back off the gutter — the same pattern the
-            INCOMING and STAR-NIGHT headings use. Narrowing the box also
-            shortens the glyphs, since StretchedText scales to fill its width. */}
-        <div className="flex items-end justify-end">
+            justify-start plus an auto right margin LEFT-aligns the heading
+            against the panel's left edge — the same pattern the INCOMING and
+            STAR-NIGHT headings now use. The panel gutter,
+            clamp(20px, 6vw, 32px), is the padding holding it off the screen
+            edge. Width is unchanged, so the glyphs keep their size; narrowing
+            it would shorten them, since StretchedText scales to fill its
+            width. */}
+        <div className="flex items-end justify-start">
           <StretchedText
             text="MERCHANDISE"
             stretch={1.25}
@@ -760,7 +932,7 @@ function HeroSectionMobile() {
             tone="white"
             outline={false}
             className="min-w-0"
-            style={{ width: "65%", marginRight: "24%" }}
+            style={{ width: "65%", marginRight: "auto" }}
           />
         </div>
 
@@ -1046,14 +1218,37 @@ const COLLAGE_TILES = [
   { src: COLLAGE_IMAGES_COL2[3], top: "86%",     left: "35.1%",     width: "25.3%", height: "14%" },
 ];
 
-/* ── Star Night Carousel Images ── */
-const STAR_NIGHT_IMAGES = [
-  "https://picsum.photos/seed/sn1/800/500",
-  "https://picsum.photos/seed/sn2/800/500",
-  "https://picsum.photos/seed/sn3/800/500",
-  "https://picsum.photos/seed/sn4/800/500",
-  "https://picsum.photos/seed/sn5/800/500",
+/* ── Event Carousel Slides ──
+   Each slide owns its own title, so the heading under the carousel changes
+   with the photo instead of being hard-coded to STAR-NIGHT. Both the desktop
+   and mobile trees read from this one array, which is what keeps the two in
+   step — a per-tree list would let the titles drift apart.
+
+   `title` is what renders under the frame.
+
+   `fit` is optional and defaults to "cover". Cover fills the frame and crops
+   whatever doesn't fit, which is right for photos where the subject is
+   off-centre or the edges don't matter. Set it to "contain" for an image that
+   must be seen whole — the art exhibition painting is one, since cover was
+   slicing its edges off. Contain scales the image down until it fits, so it
+   renders slightly smaller with a little empty frame around it. */
+const STAR_NIGHT_SLIDES = [
+  { src: starNightImg, title: "STAR NIGHT" },
+  { src: djNightImg, title: "DJ NIGHT" },
+  { src: dancerDenImg, title: "DANCER'S DEN" },
+  { src: fashionShowImg, title: "FASHION SHOW" },
+  { src: battleOfBandsImg, title: "BATTLE OF BANDS" },
+  { src: qawwaliImg, title: "QAWWALI" },
+  { src: rapShowcaseImg, title: "RAP SHOWCASE" },
+  { src: flashMobImg, title: "FLASH MOB" },
+  { src: skitImg, title: "SKIT" },
+  { src: kaviSammelanImg, title: "KAVI SAMMELAN" },
+  { src: artExhibitionImg, title: "ART EXHIBITION", fit: "contain" },
 ];
+
+/* Kept as a derived list so the existing image-only lookups (neighbour frames,
+   dots) don't each have to map over the slide objects. */
+const STAR_NIGHT_IMAGES = STAR_NIGHT_SLIDES.map((slide) => slide.src);
 
 /* ── Merchandise Products ── */
 const MERCH_PRODUCTS = [
@@ -1478,16 +1673,37 @@ export default function HeroSection() {
               >
                 <div className="group w-full h-full rounded-[12px] overflow-hidden bg-black/20 relative cursor-pointer">
                   <AnimatePresence mode="wait">
-                    <motion.img
+                    <motion.div
                       key={carouselIndex}
-                      src={STAR_NIGHT_IMAGES[carouselIndex]}
-                      alt={`Star Night ${carouselIndex + 1}`}
-                      className="w-full h-full object-cover transition-all duration-500 group-hover:grayscale"
+                      className="absolute inset-0 transition-all duration-500 group-hover:grayscale"
                       initial={{ opacity: 0, x: 60, scale: 0.3 }}
                       animate={{ opacity: 1, x: 0, scale: 1 }}
                       exit={{ opacity: 0, x: -60, scale: 0.3 }}
                       transition={{ duration: 0.5, ease: "easeInOut" }}
-                    />
+                    >
+                      {/* Blurred backdrop for "contain" slides — see the mobile
+                          carousel for the full reasoning. The grayscale hover
+                          moved to this wrapper so both layers desaturate
+                          together; on the image alone the bars would have
+                          stayed colourful while the painting went grey. */}
+                      {(STAR_NIGHT_SLIDES[carouselIndex].fit ?? "cover") === "contain" && (
+                        <img
+                          src={STAR_NIGHT_SLIDES[carouselIndex].src}
+                          alt=""
+                          aria-hidden="true"
+                          draggable="false"
+                          className="absolute inset-0 w-full h-full scale-110 object-cover blur-2xl"
+                        />
+                      )}
+                      <img
+                        src={STAR_NIGHT_SLIDES[carouselIndex].src}
+                        alt={STAR_NIGHT_SLIDES[carouselIndex].title}
+                        /* object-fit is per-slide, same as mobile — see the
+                           `fit` note on STAR_NIGHT_SLIDES. */
+                        className="relative w-full h-full"
+                        style={{ objectFit: STAR_NIGHT_SLIDES[carouselIndex].fit ?? "cover" }}
+                      />
+                    </motion.div>
                   </AnimatePresence>
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-400 z-10">
                     <button className="view-event-btn">
@@ -1559,13 +1775,54 @@ export default function HeroSection() {
               </button>
             </div>
 
-            {/* ── Title & Desc ── */}
-            <h2
-              className="font-dorsa text-white text-center uppercase tracking-[0.15em] select-none"
-              style={{ fontSize: "clamp(40px, 7vh, 72px)", marginTop: "3vh", transform: "scaleY(1.3)", transformOrigin: "top center", letterSpacing: "0.08em" }}
+            {/* ── Title & Desc ──
+                The title now tracks the carousel: it reads from
+                STAR_NIGHT_SLIDES rather than being hard-coded to STAR-NIGHT,
+                and cross-fades on carouselIndex so it swaps together with the
+                photo.
+
+                No "OUR EVENTS" label here — that heading is mobile-only, where
+                the panel needs naming from the top. Desktop keeps just the
+                per-slide title under the frame.
+
+                The wrapper carries the marginTop and a fixed height, and the
+                animated title is absolute inside it. Titles differ in length,
+                and while this h2 is a single line at a fixed font-size, a long
+                title could still wrap on a narrow window and shift the copy
+                below on that slide only. Fixing the height rules that out.
+
+                transform lives on the inner element, not the motion wrapper:
+                framer-motion animates `transform` for the y offset, so a
+                scaleY set on the same node would be overwritten mid-animation. */}
+            <div
+              className="relative w-full"
+              /* marginTop trimmed from 3vh — this is the carousel-to-title gap
+                 on desktop. The height stays put: it's sized to the h2's
+                 clamp() font-size, not to this margin, so shrinking it would
+                 clip a tall title rather than close the gap. */
+              style={{ marginTop: "1vh", height: "clamp(52px, 9vh, 94px)" }}
             >
-              STAR-NIGHT
-            </h2>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={carouselIndex}
+                  className="absolute inset-x-0 top-0"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.35, ease: "easeInOut" }}
+                >
+                  {/* tracking-[0.15em] removed — the inline letterSpacing of
+                      0.08em always overrode it, so the class was dead and made
+                      the real value hard to find. Mobile uses the same 0.08em. */}
+                  <h2
+                    className="font-dorsa text-white text-center uppercase select-none"
+                    style={{ fontSize: "clamp(40px, 7vh, 72px)", transform: "scaleY(1.3)", transformOrigin: "top center", letterSpacing: "0.08em" }}
+                  >
+                    {STAR_NIGHT_SLIDES[carouselIndex].title}
+                  </h2>
+                </motion.div>
+              </AnimatePresence>
+            </div>
             <p
               className="text-white/70 font-sans text-center max-w-lg leading-[1.7] font-medium"
               style={{ fontSize: "clamp(14px, 1.6vh, 18px)", marginTop: "1.5vh", padding: "0 20px" }}
