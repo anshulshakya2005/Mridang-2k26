@@ -11,6 +11,18 @@
 
   padding: 125px 6% 60px;
 
+  /* Entrance on route change. Deliberately not the shared
+     .animate-page-in helper: that one animates filter: blur(8px) and
+     scale(0.97) on the wrapper, which would blur and shrink the cards
+     while they unroll and turn the poster effect to mush.
+
+     This is opacity plus a small drift only — enough that the page
+     arrives rather than snapping in, but it leaves the cards crisp so
+     the unroll underneath stays legible. No delay, so it overlaps the
+     first card's 0.1s start and the backdrop is already settling as the
+     cards begin opening. */
+  animation: schedulePageIn 0.7s ease-out both;
+
   background:
     linear-gradient(
       rgba(45, 0, 0, 0.75),
@@ -26,6 +38,22 @@
   overflow-x: hidden;
   overflow-x: clip;
 }
+
+/* Ends on `transform: none`, not `translateY(0)`. The animation is `both`,
+   so whatever the last keyframe says sticks around — and any transform
+   value, even a zero one, makes this element a containing block for
+   fixed-position descendants. `none` leaves nothing behind. */
+@keyframes schedulePageIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 
 /* =========================================
    CONTAINER
@@ -82,6 +110,76 @@
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.12);
 }
+/* =========================================
+   POSTER UNROLL (on page open)
+
+   Each card wipes in from its top edge down, like a poster being
+   unrolled. Done with clip-path rather than height or scaleY:
+
+   - height/max-height would animate layout, so the grid would reflow on
+     every frame and the four columns would jump around as they opened.
+   - scaleY squashes the contents, so the date and event text would
+     stretch into place instead of being revealed at final size.
+
+   clip-path only paints less, so the grid reserves each card's real
+   height from the first frame and nothing shifts. It also clips the
+   ::before border ring and the rotated day watermark along with it, so
+   the whole card front comes down as one sheet.
+
+   This is a mount animation, not scroll-triggered — Schedule is a route
+   component, so it runs once when the page opens and does not repeat.
+========================================= */
+
+.schedule-card {
+  animation: schedulePosterUnroll 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Staggered so the days open left-to-right instead of all at once.
+   Four cards, so the last one starts 0.66s in and the whole run settles
+   at ~2.16s. */
+.schedule-card:nth-child(1) { animation-delay: 0.1s; }
+.schedule-card:nth-child(2) { animation-delay: 0.29s; }
+.schedule-card:nth-child(3) { animation-delay: 0.47s; }
+.schedule-card:nth-child(4) { animation-delay: 0.66s; }
+
+/* The insets are negative on every side except the animated one. The card
+   has an outer box-shadow, which paints outside the border box, so a plain
+   `inset(0)` end state would clip it away — and because the animation is
+   `both`, that clip would persist for good. -25px comfortably clears the
+   0 3px 8px shadow. Only the bottom inset actually animates. */
+@keyframes schedulePosterUnroll {
+  from {
+    /* Bottom edge pinned at the top of the card: nothing of it showing yet. */
+    clip-path: inset(-25px -25px 100% -25px);
+
+    /* A small lift so the sheet appears to drop as it unrolls. Kept tiny
+       because the card is already clipped — anything larger reads as a
+       slide rather than an unroll. */
+    transform: translateY(-6px);
+  }
+  to {
+    clip-path: inset(-25px);
+    transform: translateY(0);
+  }
+}
+
+/* Respect the OS "reduce motion" setting: show the cards outright.
+   `animation: none` alone would leave the `both` fill applied, which
+   would strand them clipped, so the end state is restated. */
+@media (prefers-reduced-motion: reduce) {
+  .schedule-page,
+  .schedule-card,
+  .schedule-card:nth-child(1),
+  .schedule-card:nth-child(2),
+  .schedule-card:nth-child(3),
+  .schedule-card:nth-child(4) {
+    animation: none;
+    clip-path: none;
+    transform: none;
+    opacity: 1;
+  }
+}
+
 .schedule-card::before {
   content: "";
 

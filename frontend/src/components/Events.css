@@ -25,6 +25,66 @@
       rgba(80, 0, 0, 0.72),
       rgba(20, 0, 0, 0.92)
     );
+
+  /* Entrance on route change. Opacity only, no transform — the fixed
+     .event-modal-overlay is a descendant of this element, and a transform
+     here would make it a containing block, so the modal would position
+     against the page box instead of the viewport. Opacity creates a
+     stacking context but not a containing block, so it is safe.
+
+     The vertical drift lives on the header and grid below instead. */
+  animation: eventsPageIn 0.65s ease-out both;
+}
+
+@keyframes eventsPageIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Header first, grid just behind it, so the page assembles top-down
+   rather than arriving as one slab.
+
+   Applied to the grid container rather than the individual cards on
+   purpose: the cards are search-filtered and keyed by index, so a
+   per-card animation would re-fire on every keystroke as React
+   reconciles the list. The container is stable and animates once. */
+.events-header {
+  animation: eventsRiseIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.events-grid {
+  animation: eventsRiseIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+/* Ends on `transform: none` rather than `translateY(0)`: the fill is
+   `both`, and any lingering transform value — even a zero one — would
+   leave these as containing blocks for fixed descendants. */
+@keyframes eventsRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The global reduced-motion rule in index.css only clamps
+   animation-duration, which leaves `both` fill states applied, so the
+   end state is restated here. */
+@media (prefers-reduced-motion: reduce) {
+  .events-page,
+  .events-header,
+  .events-grid {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ================= HEADER ================= */
