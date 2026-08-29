@@ -2,6 +2,9 @@ import React from "react";
 import Navbar from "../components/Navbar";
 import "./Schedule.css";
 import Footer from "../components/Footer";
+
+/* Only the start time is shown. The source schedule gives ranges, but the
+   card has one narrow line per slot, so end times are dropped. */
 const scheduleData = [
   {
     month: "SEPTEMBER",
@@ -9,27 +12,23 @@ const scheduleData = [
     day: "DAY-1",
     events: [
       {
-        time: "15:30",
-        name: "INAUGURATION",
+        time: "5:00 PM",
+        name: "MRIDANG INAUGURATION",
       },
       {
-        time: "17:00",
+        time: "5:15 PM",
         name: "FLASH MOB",
       },
       {
-        time: "17:30",
+        time: "5:30 PM",
         name: "REVEALING CEREMONY",
       },
       {
-        time: "18:00",
-        name: "QAWALI",
+        time: "6:00 PM",
+        name: "QAWWALI",
       },
       {
-        time: "20:30",
-        name: "BATTLE OF BANDS",
-      },
-      {
-        time: "20:30",
+        time: "7:30 PM",
         name: "BATTLE OF BANDS",
       },
     ],
@@ -41,24 +40,28 @@ const scheduleData = [
     day: "DAY-2",
     events: [
       {
-        time: "15:30",
-        name: "INAUGURATION",
+        time: "10:00 AM",
+        name: "ART EXHIBITION",
       },
       {
-        time: "17:00",
-        name: "FLASH MOB",
+        time: "10:00 AM",
+        name: "EDM SOUND CHECK",
       },
       {
-        time: "17:30",
-        name: "REVEALING CEREMONY",
+        time: "5:00 PM",
+        name: "RAP SHOWCASE",
       },
       {
-        time: "18:00",
-        name: "QAWALI",
+        time: "7:00 PM",
+        name: "SKIT",
       },
       {
-        time: "20:30",
-        name: "BATTLE OF BANDS",
+        time: "8:00 PM",
+        name: "FASHION SHOW",
+      },
+      {
+        time: "9:00 PM",
+        name: "EDM NIGHT",
       },
     ],
   },
@@ -69,32 +72,24 @@ const scheduleData = [
     day: "DAY-3",
     events: [
       {
-        time: "15:30",
-        name: "INAUGURATION",
+        time: "10:00 AM",
+        name: "MURDER MYSTERY",
       },
       {
-        time: "17:00",
-        name: "FLASH MOB",
+        time: "2:00 PM",
+        name: "PLOT TWIST",
       },
       {
-        time: "17:30",
-        name: "REVEALING CEREMONY",
+        time: "5:00 PM",
+        name: "DANCERS DEN",
       },
       {
-        time: "18:00",
-        name: "QAWALI",
+        time: "7:00 PM",
+        name: "KAVI SAMMELAN, MUSHAIRA",
       },
       {
-        time: "20:30",
-        name: "BATTLE OF BANDS",
-      },
-      {
-        time: "20:30",
-        name: "BATTLE OF BANDS",
-      },
-      {
-        time: "20:30",
-        name: "BATTLE OF BANDS",
+        time: "9:00 PM",
+        name: "MAIN ARTIST – 1",
       },
     ],
   },
@@ -105,28 +100,28 @@ const scheduleData = [
     day: "DAY-4",
     events: [
       {
-        time: "15:30",
-        name: "INAUGURATION",
+        time: "10:00 AM",
+        name: "MEMEFEST, SOUND CHECK*",
       },
       {
-        time: "17:00",
-        name: "FLASH MOB",
+        time: "2:00 PM",
+        name: "E-SPORTS",
       },
       {
-        time: "17:30",
-        name: "REVEALING CEREMONY",
+        time: "4:00 PM",
+        name: "AD-WAR-TIZE",
       },
       {
-        time: "18:00",
-        name: "QAWALI",
+        time: "5:00 PM",
+        name: "RAAG SAMARPAN",
       },
       {
-        time: "20:30",
-        name: "BATTLE OF BANDS",
+        time: "7:00 PM",
+        name: "LOCAL ARTIST 1",
       },
       {
-        time: "20:30",
-        name: "BATTLE OF BANDS",
+        time: "9:00 PM",
+        name: "MAIN ARTIST",
       },
     ],
   },

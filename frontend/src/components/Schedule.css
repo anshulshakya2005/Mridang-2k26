@@ -273,6 +273,11 @@
   font-weight: 300;
 
   letter-spacing: 8px;
+
+  /* Time slots are ranges ("9:00 – 11:30 PM"), not the short 24h stamps this
+     was first built for, so at this tracking they wrap to a second line. The
+     card grows to fit rather than the type shrinking to avoid it. */
+  overflow-wrap: break-word;
 }
 
 .schedule-event-name {
