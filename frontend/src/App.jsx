@@ -7,6 +7,7 @@ import Signup from "./pages/Signup";
 import Login from "./pages/Login";
 import ScrollToTop from "./components/ScrollToTop";
 import Merch from "./components/merch";
+import AdminApp from "./pages/admin/AdminApp";
 export default function App() {
   return (
     <>
@@ -19,6 +20,11 @@ export default function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
         <Route path="/merch" element={<Merch />} />
+
+        {/* The dashboard renders its own shell - no site navbar or
+            footer - so it sits alongside the public routes rather than
+            inside a shared layout. */}
+        <Route path="/admin" element={<AdminApp />} />
       </Routes>
     </>
   );

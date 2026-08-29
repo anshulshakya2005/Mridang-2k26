@@ -507,9 +507,141 @@ const sendEventRegistrationConfirmationEmail = async (
     });
 };
 
+/**
+ * Sent when an organiser marks a merch payment verified.
+ *
+ * This exists because the order confirmation email tells the buyer
+ * "you will be notified once it gets verified" - without this, that
+ * promise was never kept.
+ */
+const sendMerchOrderVerifiedEmail = async (
+    to,
+    { fullName, orderCode, itemLabel, size, quantity, totalAmount }
+) => {
+    const amount = `Rs. ${totalAmount}`;
+
+    await deliver({
+        to,
+        subject: `Payment verified - ${orderCode} | Mridang 2k26`,
+        text:
+            `Hi ${fullName},\n\n` +
+            `PAYMENT VERIFIED\n\n` +
+            `Your merchandise order is now confirmed.\n\n` +
+            `Order code: ${orderCode}\n` +
+            `Item: ${itemLabel}\n` +
+            `Size: ${size}\n` +
+            `Quantity: ${quantity}\n` +
+            `Amount paid: ${amount}\n\n` +
+            `Collect your merchandise at the fest - please bring your ` +
+            `order code with you.\n\n` +
+            `See you at Mridang 2k26!\n`,
+        html: `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /></head>
+<body style="margin: 0; padding: 0; background-color: #f4eef0;">
+    <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all;">
+        ${itemLabel} &middot; ${size} &middot; order ${orderCode} is confirmed
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4eef0;">
+        <tr>
+            <td align="center" style="padding: 24px 12px;">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #1a0a10; border-radius: 14px; overflow: hidden;">
+
+                    <tr>
+                        <td align="center" bgcolor="#125136" style="background-color: #125136; padding: 26px 28px 22px;">
+                            <div style="font-family: Georgia, 'Times New Roman', serif; font-size: 25px; font-weight: bold; letter-spacing: 5px; color: #ffffff;">
+                                MRIDANG 2K26
+                            </div>
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; letter-spacing: 3px; color: #a7e8c8; padding-top: 7px;">
+                                PAYMENT VERIFIED
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 30px 28px 0;">
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 21px; font-weight: bold; color: #ffffff;">
+                                Your order is confirmed
+                            </div>
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.6; color: #c9b3b8; padding-top: 10px;">
+                                Hi ${fullName}, we&rsquo;ve verified your payment.
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 20px 28px 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#2a1016" style="background-color: #2a1016; border-radius: 10px;">
+                                <tr>
+                                    <td align="center" style="padding: 14px 16px;">
+                                        <div style="font-family: Arial, Helvetica, sans-serif; font-size: 10px; letter-spacing: 2px; color: #9a8288;">ORDER CODE</div>
+                                        <div style="font-family: 'Courier New', Courier, monospace; font-size: 21px; font-weight: bold; letter-spacing: 3px; color: #ffffff; padding-top: 6px;">${orderCode}</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 22px 28px 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #9a8288; padding: 0 0 7px;">Item</td>
+                                    <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #ffffff; padding: 0 0 7px;">${itemLabel}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #9a8288; padding: 7px 0; border-top: 1px solid #3a1a20;">Size</td>
+                                    <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #ffffff; padding: 7px 0; border-top: 1px solid #3a1a20;">${size}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #9a8288; padding: 7px 0; border-top: 1px solid #3a1a20;">Quantity</td>
+                                    <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #ffffff; padding: 7px 0; border-top: 1px solid #3a1a20;">${quantity}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #a7e8c8; padding: 9px 0 0; border-top: 2px solid #125136;">Amount paid</td>
+                                    <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 19px; font-weight: bold; color: #ffffff; padding: 9px 0 0; border-top: 2px solid #125136;">${amount}</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 22px 28px 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.7; color: #c9b3b8;">
+                            Collect your merchandise at the fest &mdash; please
+                            <strong style="color: #ffffff;">bring your order code</strong> with you.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td align="center" style="padding: 24px 28px 28px; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; color: #ffffff;">
+                            See you at Mridang 2k26!
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td bgcolor="#140508" style="background-color: #140508; padding: 18px 28px;">
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 1.6; color: #7d666c;">
+                                Indian Institute of Information Technology Una, Himachal Pradesh
+                            </div>
+                        </td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
+        `,
+    });
+};
+
 export {
     sendOtpEmail,
     sendPasswordResetOtpEmail,
     sendMerchOrderConfirmationEmail,
+    sendMerchOrderVerifiedEmail,
     sendEventRegistrationConfirmationEmail,
 };

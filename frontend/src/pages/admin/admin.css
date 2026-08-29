@@ -1,0 +1,689 @@
+/*
+ * Styles for /admin only.
+ *
+ * Every selector is namespaced `.adm-*` and nothing here reuses a class
+ * from the public site. That is deliberate: the fest pages carry
+ * decorative mandalas, glass panels and display type, and a table that
+ * inherits any of it becomes hard to read after the fiftieth row. The
+ * dashboard is a tool, so it gets its own flat, dense surface.
+ *
+ * No backdrop-filter anywhere - solid panels only, so there is nothing
+ * for a minifier to mangle and nothing to repaint while scrolling a
+ * long list.
+ */
+
+.adm-body {
+    margin: 0;
+    background: #0f1117;
+    color: #e6e8ee;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+        Roboto, sans-serif;
+    /* The public site locks scrolling for its section-snap behaviour;
+       the dashboard needs ordinary document scrolling back. */
+    overflow-y: auto;
+}
+
+.adm-body * {
+    box-sizing: border-box;
+}
+
+/* ── tokens ── */
+
+.adm-shell,
+.adm-login,
+.adm-boot {
+    --adm-bg: #0f1117;
+    --adm-panel: #171a23;
+    --adm-panel-2: #1e222d;
+    --adm-line: #2a2f3d;
+    --adm-text: #e6e8ee;
+    --adm-dim: #9aa1b1;
+    --adm-accent: #e8a33d;
+    --adm-ok: #34c07a;
+    --adm-bad: #e2564d;
+}
+
+.adm-muted {
+    color: var(--adm-dim);
+    font-size: 0.82rem;
+    margin: 0;
+}
+
+.adm-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+}
+
+.adm-error {
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid rgba(226, 86, 77, 0.4);
+    border-radius: 8px;
+    background: rgba(226, 86, 77, 0.12);
+    color: #ffb4ae;
+    font-size: 0.85rem;
+}
+
+.adm-boot {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    background: var(--adm-bg);
+}
+
+/* ── buttons ── */
+
+.adm-btn {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--adm-line);
+    border-radius: 8px;
+    background: var(--adm-panel-2);
+    color: var(--adm-text);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+}
+
+.adm-btn:hover:not(:disabled) {
+    background: #262b38;
+    border-color: #3a4152;
+}
+
+.adm-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.adm-btn-primary {
+    background: var(--adm-accent);
+    border-color: var(--adm-accent);
+    color: #1a1204;
+}
+
+.adm-btn-primary:hover:not(:disabled) {
+    background: #f2b352;
+    border-color: #f2b352;
+}
+
+.adm-btn-ok {
+    background: rgba(52, 192, 122, 0.16);
+    border-color: rgba(52, 192, 122, 0.45);
+    color: #8ee8b6;
+}
+
+.adm-btn-ok:hover:not(:disabled) {
+    background: rgba(52, 192, 122, 0.26);
+    border-color: rgba(52, 192, 122, 0.7);
+}
+
+.adm-btn-bad {
+    background: rgba(226, 86, 77, 0.14);
+    border-color: rgba(226, 86, 77, 0.42);
+    color: #ffaba4;
+}
+
+.adm-btn-bad:hover:not(:disabled) {
+    background: rgba(226, 86, 77, 0.24);
+    border-color: rgba(226, 86, 77, 0.68);
+}
+
+/* ── login ── */
+
+.adm-login {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 1.5rem;
+    background: var(--adm-bg);
+}
+
+.adm-login-card {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 2rem 1.75rem;
+    border: 1px solid var(--adm-line);
+    border-radius: 14px;
+    background: var(--adm-panel);
+}
+
+.adm-login-brand {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    color: var(--adm-accent);
+}
+
+.adm-login-card h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.adm-login-sub {
+    margin: -0.5rem 0 0;
+    font-size: 0.85rem;
+    color: var(--adm-dim);
+}
+
+.adm-login-submit {
+    margin-top: 0.25rem;
+    padding: 0.7rem;
+}
+
+/* ── fields ── */
+
+.adm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.adm-field > span {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--adm-dim);
+}
+
+.adm-field input,
+.adm-field select,
+.adm-field textarea {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--adm-line);
+    border-radius: 8px;
+    background: var(--adm-panel-2);
+    color: var(--adm-text);
+    font: inherit;
+    font-size: 0.88rem;
+}
+
+.adm-field textarea {
+    resize: vertical;
+}
+
+.adm-field input:focus,
+.adm-field select:focus,
+.adm-field textarea:focus {
+    outline: 2px solid var(--adm-accent);
+    outline-offset: 1px;
+    border-color: var(--adm-accent);
+}
+
+/* Native option lists inherit the page background on some platforms
+   and end up dark-on-dark, so pin both explicitly. */
+.adm-field select option {
+    background: #1e222d;
+    color: #e6e8ee;
+}
+
+.adm-field-grow {
+    flex: 1 1 16rem;
+}
+
+/* ── shell ── */
+
+.adm-shell {
+    display: flex;
+    min-height: 100vh;
+    background: var(--adm-bg);
+    color: var(--adm-text);
+}
+
+.adm-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    flex: 0 0 240px;
+    padding: 1.25rem 1rem;
+    border-right: 1px solid var(--adm-line);
+    background: var(--adm-panel);
+    /* Sticky rather than fixed, so it cannot cover the table on short
+       viewports the way a fixed panel would. */
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+}
+
+.adm-nav-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.adm-nav-brand {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--adm-accent);
+}
+
+.adm-nav-sub {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+/* Only meaningful once the sidebar collapses. */
+.adm-nav-toggle {
+    display: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--adm-line);
+    border-radius: 8px;
+    background: var(--adm-panel-2);
+    color: var(--adm-text);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.adm-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.adm-nav-item {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    color: var(--adm-dim);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.adm-nav-item:hover {
+    background: var(--adm-panel-2);
+    color: var(--adm-text);
+}
+
+.adm-nav-item.is-active {
+    background: var(--adm-panel-2);
+    border-color: var(--adm-line);
+    color: var(--adm-text);
+    box-shadow: inset 3px 0 0 var(--adm-accent);
+}
+
+.adm-nav-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.adm-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.55rem 0.6rem;
+    border: 1px solid var(--adm-line);
+    border-radius: 8px;
+    background: var(--adm-panel-2);
+}
+
+.adm-stat-value {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.adm-stat-label {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--adm-dim);
+}
+
+.adm-nav-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--adm-line);
+}
+
+.adm-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 1.5rem;
+}
+
+/* ── view ── */
+
+.adm-view {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.adm-view-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.adm-view-head h1 {
+    margin: 0 0 0.25rem;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.adm-view-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.adm-filters {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--adm-line);
+    border-radius: 10px;
+    background: var(--adm-panel);
+}
+
+/* ── table ── */
+
+.adm-table-wrap {
+    /* Horizontal scroll instead of wrapping: on a phone a seven-column
+       table has to scroll, and squeezing it makes every cell unreadable. */
+    overflow-x: auto;
+    border: 1px solid var(--adm-line);
+    border-radius: 10px;
+    background: var(--adm-panel);
+    -webkit-overflow-scrolling: touch;
+}
+
+.adm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+}
+
+.adm-table th,
+.adm-table td {
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--adm-line);
+}
+
+.adm-table th {
+    position: sticky;
+    top: 0;
+    background: var(--adm-panel-2);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--adm-dim);
+}
+
+.adm-table tbody tr {
+    cursor: pointer;
+}
+
+.adm-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.adm-table tbody tr.is-selected {
+    background: rgba(232, 163, 61, 0.12);
+    box-shadow: inset 3px 0 0 var(--adm-accent);
+}
+
+.adm-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.adm-empty {
+    padding: 2rem 0.8rem !important;
+    text-align: center !important;
+    color: var(--adm-dim);
+    white-space: normal !important;
+}
+
+.adm-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+}
+
+/* ── badge ── */
+
+.adm-badge {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.adm-badge.is-ok {
+    background: rgba(52, 192, 122, 0.16);
+    border-color: rgba(52, 192, 122, 0.45);
+    color: #8ee8b6;
+}
+
+.adm-badge.is-bad {
+    background: rgba(226, 86, 77, 0.14);
+    border-color: rgba(226, 86, 77, 0.42);
+    color: #ffaba4;
+}
+
+.adm-badge.is-pending {
+    background: rgba(232, 163, 61, 0.14);
+    border-color: rgba(232, 163, 61, 0.42);
+    color: #f0c078;
+}
+
+/* ── detail drawer ── */
+
+.adm-detail {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    width: min(420px, 100%);
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--adm-line);
+    background: var(--adm-panel);
+    box-shadow: -18px 0 40px rgba(0, 0, 0, 0.45);
+}
+
+.adm-detail > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.1rem;
+    border-bottom: 1px solid var(--adm-line);
+}
+
+.adm-detail > header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.adm-detail-close {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--adm-line);
+    border-radius: 8px;
+    background: var(--adm-panel-2);
+    color: var(--adm-text);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.adm-detail-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.1rem;
+}
+
+.adm-detail-row {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(42, 47, 61, 0.6);
+}
+
+.adm-detail-label {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--adm-dim);
+}
+
+.adm-detail-value {
+    font-size: 0.88rem;
+    /* Long emails and drive links must break rather than widen the
+       drawer and force it to scroll sideways. */
+    overflow-wrap: anywhere;
+}
+
+.adm-detail-value a {
+    color: var(--adm-accent);
+}
+
+.adm-detail-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+}
+
+.adm-detail-note {
+    margin-top: 0.25rem;
+    line-height: 1.5;
+}
+
+/* ── payment proof ── */
+
+.adm-proof {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.adm-proof-img {
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    /* `contain`, not `cover`: a UPI screenshot cropped at the edges can
+       hide the amount, which is the one thing being checked. */
+    object-fit: contain;
+    border: 1px solid var(--adm-line);
+    border-radius: 8px;
+    background: #0b0d12;
+}
+
+/* ── mobile ── */
+
+@media (max-width: 860px) {
+    .adm-shell {
+        flex-direction: column;
+    }
+
+    .adm-nav {
+        flex: 0 0 auto;
+        width: 100%;
+        height: auto;
+        gap: 0.75rem;
+        border-right: none;
+        border-bottom: 1px solid var(--adm-line);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+    }
+
+    .adm-nav-toggle {
+        display: block;
+    }
+
+    /* Collapsed by default on a phone: the sections and stats would
+       otherwise push the table a screen and a half down. */
+    .adm-nav-list,
+    .adm-nav-stats,
+    .adm-nav-foot {
+        display: none;
+    }
+
+    .adm-nav.is-open .adm-nav-list {
+        display: flex;
+    }
+
+    .adm-nav.is-open .adm-nav-stats {
+        display: grid;
+    }
+
+    .adm-nav.is-open .adm-nav-foot {
+        display: flex;
+    }
+
+    .adm-main {
+        padding: 1rem;
+    }
+
+    .adm-filters {
+        gap: 0.6rem;
+        padding: 0.75rem;
+    }
+
+    .adm-field,
+    .adm-field-grow {
+        flex: 1 1 100%;
+    }
+
+    /* Full-screen sheet instead of a side drawer - a 420px panel on a
+       390px phone is the whole viewport anyway, minus a sliver that
+       looks like a mistake. */
+    .adm-detail {
+        left: 0;
+        width: 100%;
+        border-left: none;
+    }
+
+    .adm-detail-row {
+        grid-template-columns: 1fr;
+        gap: 0.2rem;
+    }
+}

@@ -858,7 +858,7 @@ if (rotationTimerRef.current) {
                     <dd>₹{placedOrder.totalAmount}/-</dd>
                   </div>
                   <div>
-                    <dt>Payment</dt>
+                    <dt>Verification</dt>
                     <dd>{placedOrder.paymentStatus}</dd>
                   </div>
                 </dl>
