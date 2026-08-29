@@ -4468,3 +4468,474 @@
   }
 }
 
+
+/* =========================================================
+   PAYMENT DIALOG
+   =========================================================
+   Self-contained on purpose. The shop details panel
+   (.mr-shop-modal-*) is a wide two-column sheet that slides up from
+   the bottom; a payment form does not fit that shape, so this is its
+   own narrow centred dialog and shares none of those classes.
+
+   Single column throughout, so the mobile layout is the same layout at
+   a smaller size rather than a separate one. */
+
+.mr-pay-overlay {
+  position: fixed;
+  inset: 0;
+
+  /* Must beat .mr-shop-modal-overlay (9999), which stays open
+     underneath: the payment dialog is opened FROM it, so closing
+     payment returns the user to the product details. 9000 put this
+     behind that sheet and made the dialog invisible.
+
+     Above AuthModal's 10000 too, which is safe because the two are
+     mutually exclusive - the auth modal only opens when there is no
+     logged-in user, and in that case payment never opens. Belt and
+     braces: opening the auth modal also closes this one (see
+     handleProceedToPayment in merch.jsx). */
+  z-index: 10001;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(10, 0, 0, 0.72);
+
+  /* Two rules, both load-bearing, both learned the hard way:
+       1. the value goes through a custom property, and
+       2. -webkit- is declared FIRST with the standard property LAST.
+     The production minifier collapses a prefix pair and keeps the LAST
+     declaration, so writing the standard one first gets it dropped -
+     leaving only -webkit-backdrop-filter, which Chrome does not
+     support. This exact ordering is what Tailwind's own
+     backdrop-blur-* utilities emit, and it is why they never broke. */
+  --mr-pay-blur: blur(6px);
+  -webkit-backdrop-filter: var(--mr-pay-blur);
+  backdrop-filter: var(--mr-pay-blur);
+
+  /* Not display:none, so the fade can animate. visibility keeps it out
+     of the tab order and the a11y tree while closed. */
+  opacity: 0;
+  visibility: hidden;
+
+  transition: opacity 240ms ease, visibility 240ms ease;
+}
+
+.mr-pay-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.mr-pay-dialog {
+  width: 100%;
+  max-width: 380px;
+
+  /* Caps the height on short screens and lets the body scroll instead
+     of the dialog overflowing off the viewport. */
+  max-height: calc(100svh - 40px);
+  display: flex;
+  flex-direction: column;
+
+  background: #1a0a10;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.7);
+
+  /* Slight rise on open, matching the app's other modals without
+     borrowing the full bottom-sheet motion. */
+  transform: translateY(12px) scale(0.98);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mr-pay-overlay.show .mr-pay-dialog {
+  transform: translateY(0) scale(1);
+}
+
+/* ── Header ── */
+
+.mr-pay-head {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 18px 52px 14px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.mr-pay-head h2 {
+  margin: 0;
+
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: clamp(17px, 4.6vw, 21px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.mr-pay-close {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+
+  /* 34px keeps the tap target usable on a phone without visually
+     competing with the title. */
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 22px;
+  line-height: 1;
+
+  cursor: pointer;
+
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+.mr-pay-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* ── Body ── */
+
+.mr-pay-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  padding: 18px 20px 22px;
+
+  overflow-y: auto;
+}
+
+/* QR left, quantity right. */
+.mr-pay-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mr-pay-qr {
+  flex-shrink: 0;
+
+  width: 124px;
+  height: 124px;
+
+  padding: 8px;
+
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.mr-pay-qr img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
+.mr-pay-qty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.mr-pay-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.mr-pay-stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mr-pay-stepper button {
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(56, 11, 18, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+
+  color: #ffffff;
+  font-size: 19px;
+  line-height: 1;
+
+  cursor: pointer;
+
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.mr-pay-stepper button:hover:not(:disabled) {
+  background: rgba(255, 229, 229, 0.16);
+  border-color: #ffffff;
+}
+
+/* Disabled at 1 and at the cap, so the value can never leave range. */
+.mr-pay-stepper button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.mr-pay-stepper output {
+  min-width: 34px;
+
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mr-pay-qty-cap {
+  color: rgba(255, 255, 255, 0.5);
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+
+.mr-pay-amount {
+  margin: 0;
+  padding: 10px 12px;
+
+  background: rgba(94, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  text-align: center;
+}
+
+.mr-pay-amount strong {
+  color: #ffffff;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+}
+
+/* Item / size / unit price, stacked. */
+.mr-pay-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  margin: 0;
+}
+
+.mr-pay-summary > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mr-pay-summary dt {
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.mr-pay-summary dd {
+  margin: 0;
+
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 650;
+  text-align: right;
+
+  /* A long product name wraps instead of widening the dialog. */
+  overflow-wrap: anywhere;
+}
+
+.mr-pay-note {
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.mr-pay-note strong {
+  color: #ffffff;
+  letter-spacing: 0.08em;
+}
+
+/* ── File input ── */
+
+.mr-pay-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mr-pay-file {
+  width: 100%;
+
+  color: rgba(255, 255, 255, 0.8);
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+/* The native button is restyled rather than hidden: a custom control
+   would need its own keyboard and screen-reader handling, and this one
+   already announces itself correctly. */
+.mr-pay-file::file-selector-button {
+  margin-right: 10px;
+  padding: 8px 14px;
+
+  background: #ffe5e5;
+  border: none;
+  border-radius: 7px;
+
+  color: #280001;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  cursor: pointer;
+
+  transition: background-color 200ms ease;
+}
+
+.mr-pay-file::file-selector-button:hover {
+  background: #ffffff;
+}
+
+.mr-pay-hint {
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-sans);
+  font-size: 11px;
+
+  /* A long filename must not widen the dialog. */
+  overflow-wrap: anywhere;
+}
+
+.mr-pay-error {
+  margin: 0;
+
+  color: #ff9797;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ── Submit ── */
+
+.mr-pay-submit {
+  width: 100%;
+  height: 46px;
+
+  margin-top: 2px;
+
+  background: #ffe5e5;
+  border: none;
+  border-radius: 8px;
+
+  color: #280001;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+
+  cursor: pointer;
+
+  transition: background-color 200ms ease, transform 200ms ease;
+}
+
+.mr-pay-submit:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.mr-pay-submit:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.mr-pay-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ── Mobile ──
+   The layout is already one column, so this only tightens spacing and
+   shrinks the QR. Below 360px the QR and stepper stop sharing a row,
+   since 124px + a 36/34/36 stepper cannot both fit. */
+
+@media (max-width: 420px) {
+  .mr-pay-overlay {
+    padding: 12px;
+  }
+
+  .mr-pay-dialog {
+    max-height: calc(100svh - 24px);
+    border-radius: 16px;
+  }
+
+  .mr-pay-head {
+    padding: 15px 48px 12px;
+  }
+
+  .mr-pay-body {
+    gap: 12px;
+    padding: 15px 16px 18px;
+  }
+
+  .mr-pay-qr {
+    width: 104px;
+    height: 104px;
+  }
+}
+
+@media (max-width: 359px) {
+  .mr-pay-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .mr-pay-qr {
+    width: 116px;
+    height: 116px;
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .mr-pay-overlay,
+  .mr-pay-dialog {
+    transition: none;
+  }
+}

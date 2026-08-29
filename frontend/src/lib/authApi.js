@@ -138,3 +138,124 @@ export function registerForEvent(payload) {
     body: JSON.stringify(payload),
   });
 }
+
+/* ============================================================
+   MERCHANDISE
+   ============================================================ */
+
+const MERCH_BASE_URL =
+  import.meta.env.VITE_MERCH_API_URL ||
+  "http://localhost:5000/api/merch";
+
+async function merchRequest(path, options = {}) {
+  const response = await fetch(`${MERCH_BASE_URL}${path}`, {
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+
+  let data = null;
+
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const message =
+      data?.message || "Something went wrong. Please try again.";
+    throw new Error(message);
+  }
+
+  return data;
+}
+
+/** Prices come from the server so the UI can never disagree with what
+ *  actually gets charged. */
+export function getMerchCatalogue() {
+  return merchRequest("/catalogue", {
+    method: "GET",
+  });
+}
+
+export function createProofUploadSignature() {
+  return merchRequest("/orders/upload-signature", {
+    method: "POST",
+  });
+}
+
+export function placeMerchOrder({
+  itemId,
+  size,
+  quantity,
+  paymentReference,
+  proofPublicId,
+}) {
+  return merchRequest("/orders", {
+    method: "POST",
+    body: JSON.stringify({
+      itemId,
+      size,
+      quantity,
+      paymentReference,
+      proofPublicId,
+    }),
+  });
+}
+
+export function getMyMerchOrders() {
+  return merchRequest("/orders/mine", {
+    method: "GET",
+  });
+}
+
+/**
+ * Uploads the payment proof straight to Cloudinary using a signature
+ * minted by our backend.
+ *
+ * The file deliberately does NOT pass through our server: proxying
+ * multipart through the API would mean raising its 1mb JSON body limit
+ * and burning bandwidth on a free instance. The signature restricts the
+ * upload to a server-chosen path inside the caller's own folder, so
+ * nothing here can be re-pointed by the client.
+ *
+ * Note this is a bare fetch, not merchRequest: it targets Cloudinary
+ * rather than our API, must not send our cookies, and must not set
+ * Content-Type - the browser has to pick the multipart boundary itself.
+ */
+export async function uploadPaymentProof(signature, file) {
+  const form = new FormData();
+
+  form.append("file", file);
+  form.append("api_key", signature.apiKey);
+  form.append("timestamp", signature.timestamp);
+  form.append("signature", signature.signature);
+  form.append("public_id", signature.publicId);
+  form.append("type", signature.type);
+
+  const response = await fetch(signature.uploadUrl, {
+    method: "POST",
+    body: form,
+  });
+
+  let data = null;
+
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data?.error?.message ||
+        "Could not upload the payment screenshot. Please try again."
+    );
+  }
+
+  return data;
+}
