@@ -363,6 +363,21 @@ if (rotationTimerRef.current) {
 
   return (
     <>
+      {/* Navbar sits OUTSIDE <main> here, matching Events and Schedule.
+          It used to be nested in .mr-merch-hero, which sets
+          `isolation: isolate` - that forces a new stacking context, so the
+          AuthModal rendered inside Navbar had its z-[10000] measured only
+          against the hero's own children instead of the page. The footer
+          (z-20, a sibling of <main>) therefore painted over it, and the
+          hero's `overflow: hidden` clipped it too. That is why login,
+          signup, forgot-password, OTP and password-change were hidden
+          behind the footer on this page only.
+
+          Nothing is lost by moving it: Navbar is `position: fixed` with
+          its own top/z-index, so it positions against the viewport
+          regardless of where it sits in the tree. */}
+      <Navbar />
+
       <main className="mr-merch-page">
         <section
           ref={heroRef}
@@ -380,10 +395,6 @@ if (rotationTimerRef.current) {
             `,
           }}
         >
-          <div className="mr-merch-navbar-shell">
-            <Navbar />
-          </div>
-
           <div className="mr-merch-vignette" aria-hidden="true" />
           <div className="mr-merch-bottom-shade" aria-hidden="true" />
 

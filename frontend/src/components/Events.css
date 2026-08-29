@@ -76,8 +76,13 @@
 
   /* glass */
   background: rgba(255, 255, 255, 0.10);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  /* Blur via a custom property, not a literal: the production minifier
+     reduces a literal prefix pair to -webkit- only, which Chrome does not
+     support, so the glass effect vanished in deployed builds. var() is
+     opaque to that optimisation and both declarations survive. */
+  --glass-blur: blur(5px);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 
   /* Transparent border for pseudo-element */
   border: 1px solid transparent;
@@ -600,8 +605,13 @@
 
   background: rgba(20, 0, 0, 0.20);
 
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  /* Blur via a custom property, not a literal: the production minifier
+     reduces a literal prefix pair to -webkit- only, which Chrome does not
+     support, so the glass effect vanished in deployed builds. var() is
+     opaque to that optimisation and both declarations survive. */
+  --glass-blur: blur(5px);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 
   opacity: 0;
   pointer-events: none;
@@ -633,8 +643,10 @@
 
   background: rgba(28, 3, 3, 0.62);
 
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
+  /* var() so the minifier keeps the unprefixed property - see above. */
+  --glass-blur: blur(7px);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 
   border: 1px solid rgba(255, 255, 255, 0.82);
 

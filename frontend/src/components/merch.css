@@ -80,15 +80,9 @@
   background-repeat: no-repeat;
 }
 
-.mr-merch-navbar-shell {
-  position: absolute;
-
-  inset: 0 0 auto 0;
-
-  z-index: 100;
-
-  pointer-events: auto;
-}
+/* .mr-merch-navbar-shell removed: Navbar is rendered outside <main> now
+   (see merch.jsx), so it is no longer wrapped and this rule had no other
+   consumer. It only positioned a wrapper around an already-fixed bar. */
 
 /* =========================================================
    SUBTLE BACKGROUND
@@ -752,8 +746,13 @@
   box-shadow:
     0 8px 18px rgba(0, 0, 0, 0.17);
 
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  /* Blur via a custom property, not a literal: the production minifier
+     reduces a literal prefix pair to -webkit- only, which Chrome does not
+     support, so the glass effect vanished in deployed builds. var() is
+     opaque to that optimisation and both declarations survive. */
+  --glass-blur: blur(4px);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 
   transition:
     transform 180ms ease,
@@ -1035,8 +1034,10 @@
   padding: 0 clamp(18px, 4.2vw, 72px);
 
   background: rgba(13, 0, 0, 0.18);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  /* var() so the minifier keeps the unprefixed property - see above. */
+  --glass-blur: blur(5px);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 
   opacity: 0;
   visibility: hidden;
@@ -2680,8 +2681,10 @@
   background: rgba(48, 2, 3, 0.34);
   color: rgba(255, 255, 255, 0.96);
 
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  /* var() so the minifier keeps the unprefixed property - see above. */
+  --glass-blur: blur(6px);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 
   box-shadow:
     0 8px 20px rgba(0, 0, 0, 0.18);
