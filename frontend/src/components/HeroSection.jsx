@@ -1793,11 +1793,14 @@ export default function HeroSection() {
             ============================================================== */}
 
         {/* ── Mandala Background ── */}
+        {/* The mandala sits behind the clock and shares its coordinates, so the
+            About-state left moved from 10% to 4% in step with it. Left at 10%
+            the pattern would no longer be centred on the clock. */}
         <motion.div
           className="absolute z-[5] w-[33vh] pointer-events-none select-none flex justify-center"
           initial={false}
           animate={{
-            left: isMerchVertical ? "75%" : (isMerch ? "50%" : (isAbout ? "10%" : "50%")),
+            left: isMerchVertical ? "75%" : (isMerch ? "50%" : (isAbout ? "4%" : "50%")),
             x: isMerchVertical ? "0%" : (isMerch ? "-50%" : (isAbout ? "0%" : "-50%")),
             bottom: isMerchVertical ? "3vh" : (isAbout ? "2.5vh" : "-6vh")
           }}
@@ -1812,12 +1815,15 @@ export default function HeroSection() {
           </div>
         </motion.div>
 
-        {/* ── Countdown Clock + Scroll CTA ── */}
+        {/* ── Countdown Clock + Scroll CTA ──
+            About state uses left:4% (was 10%) to sit closer to the left edge,
+            under the About copy. The other states are unchanged: 50% + x:-50%
+            centres it, and the merch-vertical state parks it at 75%. */}
         <motion.div
           className="absolute z-[40]"
           initial={false}
           animate={{
-            left: isMerchVertical ? "75%" : (isMerch ? "50%" : (isAbout ? "10%" : "50%")),
+            left: isMerchVertical ? "75%" : (isMerch ? "50%" : (isAbout ? "6%" : "50%")),
             x: isMerchVertical ? "0%" : (isMerch ? "-50%" : (isAbout ? "0%" : "-50%")),
             bottom: isMerchVertical ? "2vh" : (isAbout ? "2.5vh" : "-6vh")
           }}
