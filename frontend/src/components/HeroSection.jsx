@@ -1334,6 +1334,226 @@ export default function HeroSection() {
     offset: ["start start", "end end"]
   });
 
+  /* ── One section per scroll gesture (desktop only) ─────────────────
+     The hero is a 450vh section whose scroll progress drives five states, with
+     thresholds at 0.15 / 0.42 / 0.72 / 0.85. Native scrolling is continuous, so
+     a single fast wheel flick or trackpad swipe covers several hundred pixels
+     and crosses two or three of those thresholds at once — which is why the page
+     appeared to shoot to the bottom.
+
+     This intercepts wheel input while the hero is on screen and converts it into
+     discrete steps: one gesture moves exactly one section, no matter how hard
+     it's thrown.
+
+     How it works:
+       - preventDefault stops the browser's own scrolling, so distance travelled
+         no longer depends on how fast the wheel spun. The listener must be
+         { passive: false } or preventDefault is ignored.
+       - STOPS are absolute progress values, one per state, each sitting in the
+         MIDDLE of its band rather than on a threshold. Landing mid-band means a
+         sub-pixel rounding error can't flip the state back and forth.
+       - `animating` gates input for the duration of the smooth scroll. Without
+         it, the inertia tail of one trackpad swipe would immediately queue
+         several more steps.
+
+     Deliberately scoped:
+       - Desktop only. Touch scrolling is untouched, and the mobile hero is a
+         separate flat-flow tree that should scroll normally.
+       - Released at both ends: at the last stop a further downward gesture is
+         allowed through so the page continues into the sections below the hero,
+         and at the first stop an upward one scrolls back to the top. Otherwise
+         the hero would trap the page.
+       - Skipped entirely when the user prefers reduced motion, since the
+         animated scroll is the whole mechanism. */
+  useEffect(() => {
+    if (isMobile) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    /* `mounted` is a dependency purely to re-run this once the desktop tree has
+       rendered. containerRef is attached to the desktop <section>, so on the
+       very first pass it is still null and an early return here would leave the
+       listener permanently unattached. */
+    const node = containerRef.current;
+    if (!node) return;
+
+    /* One stop per state, positioned inside its band. */
+    const STOPS = [0.05, 0.28, 0.57, 0.78, 0.93];
+
+    let animating = false;
+    let frame = 0;
+
+    /* The authoritative stop index. Tracked explicitly rather than derived from
+       scroll position on every event, because during a tween the page is
+       physically BETWEEN two stops — reading position mid-flight returned
+       whichever stop happened to be nearer, so a second gesture could resolve to
+       the stop we were already leaving and appear to do nothing. That is the
+       "sometimes I have to scroll several times" symptom.
+
+       null means "not yet known"; the first gesture resolves it from position. */
+    let index = null;
+
+    /* Duration of one section step, in ms. THE knob for scroll speed. */
+    const STEP_MS = 900;
+
+    /* Hand-rolled scroll tween instead of window.scrollTo({ behavior: "smooth" }).
+       Two reasons the native version was still fast:
+
+         1. Its duration is fixed by the browser (roughly 300ms in Chrome) and
+            cannot be configured, so the step was always a quick snap regardless
+            of anything set here.
+         2. index.css sets `scroll-behavior: smooth` on html, which makes the
+            browser own the animation for ANY programmatic scroll — including a
+            plain scrollTo — so its timing could not be overridden.
+
+       Driving scrollTop frame by frame takes that away from the browser: the
+       duration is exactly STEP_MS and the easing is ours. `behavior: "instant"`
+       on each frame is what defeats the stylesheet's scroll-behavior, which
+       would otherwise try to smooth each individual step and fight this. */
+    const glideTo = (target) => {
+      cancelAnimationFrame(frame);
+
+      const start = window.scrollY;
+      const distance = target - start;
+      if (Math.abs(distance) < 1) {
+        animating = false;
+        return;
+      }
+
+      const startTime = performance.now();
+      /* easeInOutCubic — symmetric, so it accelerates and settles evenly. An
+         ease-out curve front-loads the movement and reads as a snap even over a
+         long duration. */
+      const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+      const tick = (now) => {
+        const t = Math.min(1, (now - startTime) / STEP_MS);
+        window.scrollTo({ top: start + distance * ease(t), behavior: "instant" });
+
+        if (t < 1) {
+          frame = requestAnimationFrame(tick);
+        } else {
+          /* Released immediately on completion. There is no cooldown tail: the
+             gesture grouping below already prevents a single fling from stepping
+             twice, and an extra delay here only made a deliberate second scroll
+             feel ignored. */
+          animating = false;
+        }
+      };
+
+      frame = requestAnimationFrame(tick);
+    };
+
+    const currentIndex = () => {
+      const { top, height } = node.getBoundingClientRect();
+      const scrollable = height - window.innerHeight;
+      if (scrollable <= 0) return 0;
+
+      const progress = Math.min(1, Math.max(0, -top / scrollable));
+
+      /* Nearest stop, so a step always moves relative to where the page
+         actually is — including after a scrollbar drag or an anchor jump. */
+      let nearest = 0;
+      let best = Infinity;
+      STOPS.forEach((stop, i) => {
+        const d = Math.abs(stop - progress);
+        if (d < best) {
+          best = d;
+          nearest = i;
+        }
+      });
+      return nearest;
+    };
+
+    /* ── Gesture tracking ──
+       A wheel "gesture" is not one event. One trackpad flick emits dozens of
+       wheel events as its inertia decays; a mouse wheel emits one per notch.
+
+       A gesture ends once the event stream has been QUIET for GESTURE_GAP. The
+       important detail is that only events which actually reach the decision
+       point refresh that clock — the swallowed inertia tail does not. Previously
+       every event refreshed it, so a long fling kept the gesture alive
+       indefinitely and the next genuine scroll was still treated as part of it,
+       which is why a step sometimes seemed to be ignored. */
+    const GESTURE_GAP = 140;
+    let gestureEndsAt = 0;
+
+    const onWheel = (event) => {
+      const { top, height } = node.getBoundingClientRect();
+      const scrollable = height - window.innerHeight;
+      if (scrollable <= 0) return;
+
+      /* Only engage while the hero fills the viewport. The 1px tolerance keeps
+         the handler live at the exact final stop, so a fling's tail can't slip
+         into native scrolling there. */
+      const inRange = top <= 1 && -top <= scrollable + 1;
+      if (!inRange) {
+        index = null;
+        return;
+      }
+
+      const now = performance.now();
+
+      /* Resolve the index from real position only when we don't already know it:
+         on the first gesture, or after the page has been scrolled by some other
+         means (scrollbar drag, anchor jump, re-entering the hero). */
+      if (index === null) index = currentIndex();
+
+      const down = event.deltaY > 0;
+      const target = index + (down ? 1 : -1);
+
+      /* Leaving the hero at either end. Allowed only once the current gesture
+         has fully expired, so the tail of a fling cannot carry the page past the
+         hero — that leak is what sent a fast scroll straight to the bottom. */
+      if (target < 0 || target > STOPS.length - 1) {
+        if (now < gestureEndsAt) {
+          event.preventDefault();
+          gestureEndsAt = now + GESTURE_GAP;
+        } else {
+          index = null;
+        }
+        return;
+      }
+
+      /* Inside the hero every event is ours. preventDefault comes first so
+         nothing that gets swallowed below can reach the browser. */
+      event.preventDefault();
+
+      /* Mid-gesture inertia, or a step still animating — swallow it.
+
+         The window IS extended here, so a decaying fling keeps the gesture alive
+         and cannot trigger a second step once the clock runs out. GESTURE_GAP is
+         deliberately short (140ms) so that as soon as the inertia events stop
+         arriving, the very next deliberate scroll is treated as new. That's the
+         balance: long enough to absorb a fling's tail, short enough that a
+         genuine second scroll is never ignored. */
+      if (now < gestureEndsAt || animating) {
+        gestureEndsAt = now + GESTURE_GAP;
+        return;
+      }
+
+      /* A new gesture: step exactly one section, right now. */
+      index = target;
+      gestureEndsAt = now + GESTURE_GAP;
+      animating = true;
+      glideTo(node.offsetTop + STOPS[target] * scrollable);
+    };
+
+    /* While a step is animating, swallow any wheel event outright. Without this
+       the tween and the browser can both be scrolling at once, which lands the
+       page somewhere between two stops. */
+    const onWheelCapture = (event) => {
+      if (animating) event.preventDefault();
+    };
+
+    window.addEventListener("wheel", onWheelCapture, { passive: false, capture: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      window.removeEventListener("wheel", onWheelCapture, { capture: true });
+      window.removeEventListener("wheel", onWheel);
+      cancelAnimationFrame(frame);
+    };
+  }, [isMobile, mounted]);
+
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     // Five-state system: Hero → About → Star Night → Merch Horizontal → Merch Vertical
     if (latest > 0.85) {
