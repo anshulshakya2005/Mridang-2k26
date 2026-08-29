@@ -628,9 +628,23 @@ function HeroSectionMobile() {
             className="font-sans mt-4 shrink-0 font-medium text-white/85"
             style={{ fontSize: "clamp(12.5px, 3.3vw, 15px)", lineHeight: 1.6 }}
           >
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-            incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
-            exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+            Mridang is a tradition with attitude problems. Music that hits, dance that goes
+            hard, art that speaks, fashion that serves, stories that stick, and a whole lot of
+            people bringing their own flavor to the mix. Mridang takes everything we love about
+            our roots and gives it a fresh spin.
+            {/* The tagline is a block-level span inside the same <p> rather than
+                a second <p>: it stays part of one paragraph for screen readers,
+                while `block` puts it on its own line of its own.
+
+                No whitespace-nowrap here, unlike desktop. At the 12.5px floor
+                this line needs roughly 290px, and a 320px phone only offers ~280
+                inside the panel gutters — forcing one line would overflow the
+                panel and reintroduce the horizontal scroll this layout has been
+                fixed for twice. It wraps to two lines on the narrowest phones
+                and sits on one from about 360px up. */}
+            <span className="mt-2 block font-bold text-white">
+              Old roots. New energy. Same soul. That&rsquo;s Mridang.
+            </span>
           </p>
           {/* hero-m-about-cta scales these two down. The size lives in CSS
               rather than as inline styles because .btn-register / .btn-explore
@@ -1953,10 +1967,17 @@ export default function HeroSection() {
               marginTop: "clamp(16px, 2.6vh, 40px)",
             }}
           >
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-            incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
-            exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Ut enim ad
-            minim veniam, quis nostrud exercitation laboris ut aliqui.
+            Mridang is a tradition with attitude problems. Music that hits, dance that goes
+            hard, art that speaks, fashion that serves, stories that stick, and a whole lot of
+            people bringing their own flavor to the mix. Mridang takes everything we love about
+            our roots and gives it a fresh spin.
+            {/* Block-level span rather than a second <p>, so it reads as one
+                paragraph but occupies its own line. text-left overrides the
+                parent's text-justify, which would otherwise stretch this single
+                short line across the full column width. */}
+            <span className="mt-3 block whitespace-nowrap text-left font-bold text-white">
+              Old roots. New energy. Same soul. That&rsquo;s Mridang.
+            </span>
           </p>
           <div
             className="flex flex-wrap items-center"
