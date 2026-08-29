@@ -1701,19 +1701,7 @@
     grid-template-columns: 1fr;
   }
 }
-
-/* =========================================================
-   MOBILE RESPONSIVE PASS (≤600px)
-
-   The page had tablet (1000px) and a partial 600px block, but several fixed
-   widths still forced the layout wider than a phone viewport. A too-wide layout
-   is what pushed the navbar's hamburger off screen: the bar is
-   `position: fixed; left: 0; right: 0`, so it spans the VIEWPORT, but the page
-   could still be scrolled sideways — leaving the bar's right end, and the
-   hamburger on it, beyond the visible area.
-
-   Fixing the overflow is therefore the fix for the hamburger too.
-========================================================= */
+ 
 
 @media (max-width: 600px) {
 
@@ -1817,5 +1805,239 @@
 
   .events-mridang-logo {
     width: 56px;
+  }
+}
+
+ 
+
+@media (max-width: 900px) {
+
+  /*
+    Keep the modal inside the visible viewport.
+    The outer page does not need to scroll while the modal is open.
+  */
+  .event-modal {
+    height: calc(100dvh - 110px);
+    max-height: calc(100dvh - 110px);
+
+    overflow: hidden;
+  }
+
+  /* ---------------------------------------------------------
+     EVENT DETAILS VIEW
+     Header stays in place; only the content area scrolls.
+  --------------------------------------------------------- */
+  .event-details-screen {
+    overflow: hidden;
+  }
+
+  .event-modal-body {
+    height: calc(100% - 76px);
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+
+    scrollbar-width: thin;
+    scrollbar-color:
+      rgba(255, 255, 255, 0.62)
+      rgba(255, 255, 255, 0.08);
+
+    padding-bottom: 34px;
+  }
+
+  .event-modal-body::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .event-modal-body::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+  }
+
+  .event-modal-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.62);
+    border-radius: 999px;
+  }
+
+  /* ---------------------------------------------------------
+     REGISTRATION FORM
+     This fixes the current overflow:hidden that clips the lower
+     fields/buttons on small screens.
+  --------------------------------------------------------- */
+  .registration-screen {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+
+    scrollbar-width: thin;
+    scrollbar-color:
+      rgba(255, 255, 255, 0.68)
+      rgba(255, 255, 255, 0.08);
+
+    /*
+      Extra bottom space means APPLY / DISCARD are never hidden
+      against the lower edge of the modal.
+    */
+    padding-bottom: 42px;
+  }
+
+  .registration-screen::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .registration-screen::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+  }
+
+  .registration-screen::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.68);
+    border-radius: 999px;
+  }
+
+  .event-registration-form {
+    padding-bottom: 24px;
+  }
+}
+
+
+/* =========================================================
+   PHONE LAYOUT
+   Make the event-details view readable instead of squeezing
+   two narrow columns into a ~350px modal.
+========================================================= */
+
+@media (max-width: 650px) {
+
+  .event-modal-overlay {
+    padding-top: 78px;
+  }
+
+  .event-modal {
+    width: 94vw;
+
+    height: calc(100dvh - 78px);
+    max-height: calc(100dvh - 78px);
+
+    border-radius: 20px 20px 0 0;
+  }
+
+  .event-modal-header {
+    height: 68px;
+
+    grid-template-columns: 28px minmax(0, 1fr) 105px;
+
+    padding:
+      6px
+      18px
+      0
+      18px;
+  }
+
+  .event-modal-header h2 {
+    font-size: 34px;
+  }
+
+  .event-modal-register {
+    width: 105px;
+    height: 30px;
+  }
+
+  /*
+    Details become one column on phones.
+    This is still one vertical slider — much easier to read.
+  */
+  .event-modal-body {
+    height: calc(100% - 68px);
+
+    display: block;
+
+    padding:
+      18px
+      18px
+      40px;
+  }
+
+  .event-modal-images {
+    height: auto;
+
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 10px;
+
+    padding: 0 0 18px;
+
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  }
+
+  .event-modal-image-placeholder {
+    width: 100%;
+    height: 115px;
+  }
+
+  .event-modal-content {
+    padding:
+      18px
+      2px
+      0;
+  }
+
+  .event-description {
+    margin-bottom: 22px !important;
+  }
+
+  .modal-prizes {
+    max-width: 100%;
+  }
+
+  /* Registration form scrolls as one clean vertical form. */
+  .registration-screen {
+    padding:
+      18px
+      18px
+      48px;
+  }
+
+  .registration-header {
+    min-height: 54px;
+    margin-bottom: 14px;
+  }
+
+  .registration-header h2 {
+    font-size: 27px;
+  }
+
+  .registration-row,
+  .registration-full-row {
+    margin-bottom: 14px;
+  }
+
+  .registration-actions {
+    margin-top: 22px;
+    padding-bottom: 12px;
+  }
+}
+
+
+/* Very narrow phones: make image previews stack naturally. */
+@media (max-width: 430px) {
+
+  .event-modal-images {
+    grid-template-columns: 1fr;
+  }
+
+  .event-modal-image-placeholder {
+    height: 145px;
+  }
+
+  .registration-field label {
+    font-size: 12px;
   }
 }

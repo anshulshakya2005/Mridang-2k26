@@ -12,7 +12,7 @@ const NAV_LINKS = [
  { label: "Schedule", target: "schedule", isRoute: true },
   { label: "Events", target: "events", isRoute: true },
   { label: "Sponsors", target: "sponsors" },
-  { label: "Merch", target: "merch" },
+  { label: "Merch", target: "merch", isRoute: true },
   { label: "Our Team", target: "teams" },
   { label: "About Us", target: "about" },
 ];
