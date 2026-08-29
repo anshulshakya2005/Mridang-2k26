@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback, useId } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, useScroll, useMotionValueEvent, AnimatePresence } from "framer-motion";
 import radioImg from "../assets/Radio.webp";
 import radioControl from "../assets/radio-control.webp";
@@ -24,6 +25,21 @@ import flashMobImg from "../assets/flash_mob.webp";
 import battleOfBandsImg from "../assets/battle_of_bands.webp";
 import artExhibitionImg from "../assets/art_exhibition.webp";
 import djNightImg from "../assets/DJ_night.webp";
+
+/* About-section collage. The filenames encode their slot: "behind"/"front" is
+   the layer, and top/second/third/bottom is the vertical order within it.
+
+   Filenames contain spaces, which is legal in a Vite import specifier — the
+   string is a path, not an identifier. Left as-is to match the files on disk
+   exactly rather than renaming them. */
+import behindTopImg from "../assets/behind top.webp";
+import behindSecondImg from "../assets/behind second.webp";
+import behindThirdImg from "../assets/behind third.webp";
+import behindBottomImg from "../assets/behind bottom.webp";
+import frontTopImg from "../assets/front top.webp";
+import frontSecondImg from "../assets/front second.webp";
+import frontThirdImg from "../assets/front third.webp";
+import frontBottomImg from "../assets/front bottom.webp";
 import { Button } from "./ui/Button";
 import { useCountdown } from "../hooks/useCountdown";
 
@@ -196,6 +212,10 @@ function HeroSectionMobile() {
   const [merchIndex, setMerchIndex] = useState(0);
   const [mounted, setMounted] = useState(false);
   const COUNTDOWN_UNITS = useCountdown();
+  /* Client-side navigation. Button also accepts an `href`, but that renders an
+     <a> and triggers a full document reload, discarding the SPA state and
+     re-downloading the bundle. */
+  const navigate = useNavigate();
 
   useEffect(() => {
     const t = setTimeout(() => setMounted(true), 80);
@@ -628,9 +648,23 @@ function HeroSectionMobile() {
             className="font-sans mt-4 shrink-0 font-medium text-white/85"
             style={{ fontSize: "clamp(12.5px, 3.3vw, 15px)", lineHeight: 1.6 }}
           >
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-            incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
-            exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+            Mridang is a tradition with attitude problems. Music that hits, dance that goes
+            hard, art that speaks, fashion that serves, stories that stick, and a whole lot of
+            people bringing their own flavor to the mix. Mridang takes everything we love about
+            our roots and gives it a fresh spin.
+            {/* The tagline is a block-level span inside the same <p> rather than
+                a second <p>: it stays part of one paragraph for screen readers,
+                while `block` puts it on its own line of its own.
+
+                No whitespace-nowrap here, unlike desktop. At the 12.5px floor
+                this line needs roughly 290px, and a 320px phone only offers ~280
+                inside the panel gutters — forcing one line would overflow the
+                panel and reintroduce the horizontal scroll this layout has been
+                fixed for twice. It wraps to two lines on the narrowest phones
+                and sits on one from about 360px up. */}
+            <span className="mt-2 block font-bold text-white">
+              Old roots. New energy. Same soul. That&rsquo;s Mridang.
+            </span>
           </p>
           {/* hero-m-about-cta scales these two down. The size lives in CSS
               rather than as inline styles because .btn-register / .btn-explore
@@ -645,8 +679,8 @@ function HeroSectionMobile() {
             className="hero-m-about-cta flex shrink-0 items-center gap-3"
             style={{ marginTop: "clamp(36px, 8vh, 30px)" }}
           >
-            <Button variant="explore">EXPLORE</Button>
-            <Button variant="register">REGISTER</Button>
+            <Button variant="explore" onClick={() => navigate("/schedule")}>EXPLORE</Button>
+            <Button variant="register" onClick={() => navigate("/events")}>REGISTER</Button>
           </div>
 
           {/* ── Photo collage ──
@@ -906,14 +940,14 @@ function HeroSectionMobile() {
           className="font-sans mx-auto max-w-[38ch] text-center font-medium leading-[1.7] text-white/70"
           style={{ ...smallText, marginTop: "clamp(28px, 5vh, 52px)" }}
         >
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-          Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+          Events that bring people together and energy that refuses to sit still.
+          Big moments, loud cheers, and a little bit of madness&mdash;just how we like it.
         </p>
         <div
           className="flex justify-center"
           style={{ marginTop: "clamp(32px, 5.5vh, 36px)" }}
         >
-          <Button variant="explore">EXPLORE</Button>
+          <Button variant="explore" onClick={() => navigate("/events")}>EXPLORE</Button>
         </div>
       </div>
 
@@ -1008,14 +1042,27 @@ function HeroSectionMobile() {
           className="font-sans mx-auto max-w-[38ch] text-center font-medium leading-[1.8] text-white/80"
           style={{ ...smallText, marginTop: "clamp(28px, 5vh, 52px)" }}
         >
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-          incididunt ut labore et dolore magna aliqua.
+          Merchandise that lets you wear the vibe, not just the logo. Pieces with a little
+          tradition, a little attitude, and a whole lot of personality. Made to rep Mridang
+          long after the music stops and the lights go down.
+          {/* Block-level span in the same <p>, matching how the About tagline is
+              handled: one paragraph semantically, its own line visually. No
+              whitespace-nowrap — at the mobile type floor this line would
+              overflow the panel gutters on a 320px screen. */}
+          <span className="mt-2 block font-bold text-white">
+            Old roots. Fresh fits. Same soul.
+          </span>
         </p>
+        {/* The previous value was clamp(32px, 5.5vh, 16px) — a malformed clamp,
+            since the max (16px) is below the min (32px). CSS resolves that by
+            clamping the max up to the min, so it was pinned at a flat 32px and
+            the 5.5vh never applied. Now a valid range, and larger, which is what
+            actually pushes the button down. */}
         <div
           className="flex justify-center"
-          style={{ marginTop: "clamp(32px, 5.5vh, 16px)" }}
+          style={{ marginTop: "clamp(44px, 7vh, 72px)" }}
         >
-          <Button variant="explore">Shop Now</Button>
+          <Button variant="explore" onClick={() => navigate("/merch")}>Shop Now</Button>
         </div>
       </div>
 
@@ -1208,18 +1255,26 @@ function HeroSectionMobile() {
    returns the identical [{ value, label }] shape, so the markup that
    maps over it is unchanged. */
 
+/* ── About collage images ──
+   COL1 is the BEHIND layer, COL2 the FRONT layer: COL2's tiles are listed later
+   in COLLAGE_TILES, and with absolutely positioned siblings the later element
+   paints on top. So the front tiles overlap the behind ones, which is what the
+   composition relies on.
+
+   Within each layer the order is top → second → third → bottom, matching the
+   ascending `top` percentages in COLLAGE_TILES below. */
 const COLLAGE_IMAGES_COL1 = [
-  "https://picsum.photos/seed/c1a/450/300", // 3:2
-  "https://picsum.photos/seed/c1b/450/450", // 1:1
-  "https://picsum.photos/seed/c1c/450/270", // 5:3
-  "https://picsum.photos/seed/c1d/315/315", // 1:1, narrower
+  behindTopImg,
+  behindSecondImg,
+  behindThirdImg,
+  behindBottomImg,
 ];
 
 const COLLAGE_IMAGES_COL2 = [
-  "https://picsum.photos/seed/c2a/450/338", // 4:3, pulled up
-  "https://picsum.photos/seed/c2b/450/375", // 6:5
-  "https://picsum.photos/seed/c2c/450/338", // 4:3, largest
-  "https://picsum.photos/seed/c2d/450/675", // 2:3, tallest portrait
+  frontTopImg,
+  frontSecondImg,
+  frontThirdImg,
+  frontBottomImg,
 ];
 
 /* ── Collage tile geometry ──
@@ -1283,6 +1338,10 @@ const MERCH_PRODUCTS = [
 export default function HeroSection() {
   const isMobile = useIsMobile();
   const COUNTDOWN_UNITS = useCountdown();
+  /* Client-side navigation — see the note in HeroSectionMobile. Called
+     unconditionally, before the isMobile early-return below, because hooks must
+     run in the same order on every render. */
+  const navigate = useNavigate();
   const [mounted, setMounted] = useState(false);
   const containerRef = useRef(null);
 
@@ -1793,11 +1852,14 @@ export default function HeroSection() {
             ============================================================== */}
 
         {/* ── Mandala Background ── */}
+        {/* The mandala sits behind the clock and shares its coordinates, so the
+            About-state left moved from 10% to 4% in step with it. Left at 10%
+            the pattern would no longer be centred on the clock. */}
         <motion.div
           className="absolute z-[5] w-[33vh] pointer-events-none select-none flex justify-center"
           initial={false}
           animate={{
-            left: isMerchVertical ? "75%" : (isMerch ? "50%" : (isAbout ? "10%" : "50%")),
+            left: isMerchVertical ? "75%" : (isMerch ? "50%" : (isAbout ? "4%" : "50%")),
             x: isMerchVertical ? "0%" : (isMerch ? "-50%" : (isAbout ? "0%" : "-50%")),
             bottom: isMerchVertical ? "3vh" : (isAbout ? "2.5vh" : "-6vh")
           }}
@@ -1812,12 +1874,15 @@ export default function HeroSection() {
           </div>
         </motion.div>
 
-        {/* ── Countdown Clock + Scroll CTA ── */}
+        {/* ── Countdown Clock + Scroll CTA ──
+            About state uses left:4% (was 10%) to sit closer to the left edge,
+            under the About copy. The other states are unchanged: 50% + x:-50%
+            centres it, and the merch-vertical state parks it at 75%. */}
         <motion.div
           className="absolute z-[40]"
           initial={false}
           animate={{
-            left: isMerchVertical ? "75%" : (isMerch ? "50%" : (isAbout ? "10%" : "50%")),
+            left: isMerchVertical ? "75%" : (isMerch ? "50%" : (isAbout ? "6%" : "50%")),
             x: isMerchVertical ? "0%" : (isMerch ? "-50%" : (isAbout ? "0%" : "-50%")),
             bottom: isMerchVertical ? "2vh" : (isAbout ? "2.5vh" : "-6vh")
           }}
@@ -1947,17 +2012,24 @@ export default function HeroSection() {
               marginTop: "clamp(16px, 2.6vh, 40px)",
             }}
           >
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-            incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
-            exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Ut enim ad
-            minim veniam, quis nostrud exercitation laboris ut aliqui.
+            Mridang is a tradition with attitude problems. Music that hits, dance that goes
+            hard, art that speaks, fashion that serves, stories that stick, and a whole lot of
+            people bringing their own flavor to the mix. Mridang takes everything we love about
+            our roots and gives it a fresh spin.
+            {/* Block-level span rather than a second <p>, so it reads as one
+                paragraph but occupies its own line. text-left overrides the
+                parent's text-justify, which would otherwise stretch this single
+                short line across the full column width. */}
+            <span className="mt-3 block whitespace-nowrap text-left font-bold text-white">
+              Old roots. New energy. Same soul. That&rsquo;s Mridang.
+            </span>
           </p>
           <div
             className="flex flex-wrap items-center"
             style={{ gap: "clamp(12px, 1.6vw, 24px)", marginTop: "clamp(16px, 2.6vh, 40px)" }}
           >
-            <Button variant="explore">EXPLORE</Button>
-            <Button variant="register">REGISTER</Button>
+            <Button variant="explore" onClick={() => navigate("/schedule")}>EXPLORE</Button>
+            <Button variant="register" onClick={() => navigate("/events")}>REGISTER</Button>
           </div>
         </motion.div>
 
@@ -1973,7 +2045,19 @@ export default function HeroSection() {
           transition={transitionConfig}
           style={{ transformOrigin: "center center" }}
         >
-          <div className="relative w-full h-full overflow-hidden pointer-events-auto">
+          {/* Same trap as the merch footer bar: the wrapper above is
+              pointer-events-none, but this inner div re-enabled them
+              unconditionally so the collage stayed hit-testable at opacity 0.
+              It occupies the right half of the viewport at z-30, which is
+              directly over the star-night EXPLORE button at right-[5%].
+
+              Gated on aboutOnly so the collage is only interactive while the
+              About state is actually showing — which is the only time its
+              hover-to-desaturate does anything anyway. */}
+          <div
+            className="relative w-full h-full overflow-hidden"
+            style={{ pointerEvents: aboutOnly ? "auto" : "none" }}
+          >
             {/* ───────────── IMG 1 ───────────── */}
             <div className="absolute top-0 right-0 w-[24.3%] h-[12%] overflow-hidden">
               <img src={COLLAGE_IMAGES_COL1[0]} alt="" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" />
@@ -2025,8 +2109,11 @@ export default function HeroSection() {
           transition={transitionConfig}
           style={{ pointerEvents: starNightOnly ? "auto" : "none", transformOrigin: "center center" }}
         >
-          {/* Carousel Container */}
-          <div className="relative w-full flex flex-col items-center" style={{ marginTop: "24vh" }}>
+          {/* Carousel Container.
+              marginTop is the single knob for the whole star-night block —
+              carousel, title and copy all sit inside it, so lowering this lifts
+              the group together. Reduced from 24vh. */}
+          <div className="relative w-full flex flex-col items-center" style={{ marginTop: "17vh" }}>
             {/* ── Image Carousel ──
                 85vw wide, capped at 1200px, 55vh tall. This box is the
                 positioning context every slide is placed against. */}
@@ -2225,29 +2312,53 @@ export default function HeroSection() {
               className="text-white/70 font-sans text-center max-w-lg leading-[1.7] font-medium"
               style={{ fontSize: "clamp(14px, 1.6vh, 18px)", marginTop: "1.5vh", padding: "0 20px" }}
             >
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-              Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+              Events that bring people together and energy that refuses to sit still.
+              Big moments, loud cheers, and a little bit of madness&mdash;just how we like it.
             </p>
           </div>
 
+          {/* Vertically centred on the Mridang clock.
+
+              The clock sits at bottom:-6vh in this state, and its ring is 22.5vh
+              tall scaled 1.25 from a bottom-centre origin — so it occupies
+              -6vh to 22.125vh, putting its centre at about 8vh from the bottom.
+
+              The button is 35px tall (fixed by .btn-explore), so subtracting half
+              of that from 8vh aligns the two centres rather than their edges. */}
           <motion.div
-            className="absolute bottom-[3vh] right-[5%] z-[40]"
+            className="absolute right-[5%] z-[40]"
+            style={{ bottom: "calc(8vh - 17.5px)" }}
             initial={false}
             animate={{ opacity: starNightOnly ? 1 : 0 }}
             transition={fastTransition}
           >
-            <Button variant="explore">EXPLORE</Button>
+            <Button variant="explore" onClick={() => navigate("/events")}>EXPLORE</Button>
           </motion.div>
         </motion.div>
 
+        {/* ── Merch footer bar ──
+            pointerEvents is tied to isMerchVertical instead of the hardcoded
+            `pointer-events-auto` it had before.
+
+            This bar is z-[38], full width and 22vh tall from the bottom edge, so
+            it physically covers where the star-night EXPLORE button sits. It was
+            invisible in that state (opacity 0) but STILL HIT-TESTABLE —
+            opacity: 0 does not stop an element receiving pointer events, only
+            visibility/display/pointer-events do. So every hover and click aimed
+            at EXPLORE was being swallowed by this transparent bar, which is why
+            the button felt dead on desktop.
+
+            It worked on a phone because the mobile hero is a completely separate
+            render tree (HeroSectionMobile) and never renders this layer. */}
         <motion.div
-          className="absolute bottom-0 left-0 w-full h-[22vh] z-[38] bg-gradient-to-r from-[#5E0000] to-[#36070A]/0 pointer-events-auto flex items-center overflow-hidden"
+          className="absolute bottom-0 left-0 w-full h-[22vh] z-[38] bg-gradient-to-r from-[#5E0000] to-[#36070A]/0 flex items-center overflow-hidden"
           initial={false}
           animate={{
             opacity: isMerchVertical ? 1 : 0,
             y: isMerchVertical ? "0vh" : "5vh"
           }}
           transition={transitionConfig}
+          style={{ pointerEvents: isMerchVertical ? "auto" : "none" }}
         >
           {/* Mridang Logo - emerges immediately with footer */}
           <motion.div
@@ -2550,12 +2661,26 @@ export default function HeroSection() {
                 className="text-white/80 font-sans text-justify leading-[1.8] font-medium"
                 style={{ fontSize: "clamp(15px, 1.5vw, 20px)" }}
               >
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-                incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
-                exercitation ullamco laboris nisi ut aliquip ex ea
+                Merchandise that lets you wear the vibe, not just the logo. Pieces with a little
+                tradition, a little attitude, and a whole lot of personality. Made to rep Mridang
+                long after the music stops and the lights go down.
+                {/* text-left overrides the parent's text-justify, which would
+                    otherwise stretch this single short line across the whole
+                    column. Same treatment as the About tagline. */}
+                <span className="mt-3 block whitespace-nowrap text-left font-bold text-white">
+                  Old roots. Fresh fits. Same soul.
+                </span>
               </p>
-              <div className="mt-8">
-                <Button variant="explore">Shop Now</Button>
+              {/* A margin alone barely moves this. The parent row is
+                  `items-center`, so growing this column just re-centres it and
+                  the button ends up almost where it started — roughly half of
+                  any margin added here is cancelled by the re-centring.
+
+                  translateY is applied after layout, so the column's height
+                  never changes and there is nothing for the centring to
+                  compensate for. The button simply drops. This is the knob. */}
+              <div className="mt-8" style={{ transform: "translateY(26px)" }}>
+                <Button variant="explore" onClick={() => navigate("/merch")}>Shop Now</Button>
               </div>
             </div>
 
