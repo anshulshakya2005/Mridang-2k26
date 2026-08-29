@@ -4,6 +4,8 @@ import cookieParser from "cookie-parser";
 
 import authRoutes from "./routes/auth.routes.js";
 import registrationRoutes from "./routes/registration.routes.js";
+import merchRoutes from "./routes/merch.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 
 const app =
     express();
@@ -69,6 +71,16 @@ app.use(
 app.use(
     "/api/registrations",
     registrationRoutes
+);
+
+app.use(
+    "/api/merch",
+    merchRoutes
+);
+
+app.use(
+    "/api/admin",
+    adminRoutes
 );
 
 app.use(
