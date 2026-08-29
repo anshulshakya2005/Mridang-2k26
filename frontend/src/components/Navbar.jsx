@@ -167,9 +167,22 @@ export default function Navbar() {
           of that on every route. Inline because a fresh arbitrary utility can
           silently fail to generate, and the hamburger is the ONLY route to
           navigation on mobile — it must not depend on the JIT scanner. */}
+      {/* pointerEvents: none on the <nav> itself, re-enabled on the interactive
+          children below.
+
+          This bar is `fixed left-0 right-0` at z-index 200 and 72px tall from
+          top:15px, so it spans the FULL viewport width and covers roughly the
+          top 87px of the page — including the empty space either side of the
+          centred 1301px content box. Anything underneath that band was
+          unreachable: the About collage's top-right tiles sit at top:0 and
+          top:20.6% and never received hover, which is why two of the eight
+          images had no grayscale-to-colour effect while the rest did.
+
+          The logos, nav pill, SIGN UP button and hamburger each set
+          pointer-events back to auto, so every real control still works. */}
       <nav
         className="nav-gutter fixed left-0 right-0 flex justify-center"
-        style={{ top: "15px", zIndex: 200 }}
+        style={{ top: "15px", zIndex: 200, pointerEvents: "none" }}
       >
       {/* Outer rectangle — Figma: 1301 x 72, top 15, opacity 1, sticky, centered.
           The spec's left:70 is the centering margin, not a hard offset:
@@ -196,11 +209,16 @@ export default function Navbar() {
             justify-between) is what keeps the centre pill actually centred:
             equal side columns regardless of how wide the logos or the button
             render. Figma leaves 318 / 320 either side of it. */}
+        {/* This column stays pointer-events-none — it's a flex-1 spacer roughly a
+            third of the bar wide, so re-enabling it here would keep blocking the
+            page beneath the empty space beside the logos. The two <Link>s opt
+            back in individually, which is the smallest area that has to be
+            clickable. */}
         <div className="flex-1 min-w-0 flex items-center gap-4 lg:gap-6">
             <Link
               to="/"
               onClick={handleBrandClick}
-              className="transition-transform duration-200 hover:scale-105 active:scale-95"
+              className="pointer-events-auto transition-transform duration-200 hover:scale-105 active:scale-95"
             >
               <img
                 src={logoImg}
@@ -212,7 +230,7 @@ export default function Navbar() {
             <Link
               to="/"
               onClick={handleBrandClick}
-              className="transition-transform duration-200 hover:scale-105 active:scale-95"
+              className="pointer-events-auto transition-transform duration-200 hover:scale-105 active:scale-95"
             >
               <img
                 src={titleImg}
@@ -224,8 +242,9 @@ export default function Navbar() {
         </div>
 
         {/* ── Center: Nav links in bordered pill ── */}
+        {/* The pill is a real visible surface, so the whole capsule opts back in. */}
         <div
-          className={`hidden lg:flex gradient-ring nav-menu-capsule ${isScrolled ? "scrolled-capsule" : ""}`}
+          className={`pointer-events-auto hidden lg:flex gradient-ring nav-menu-capsule ${isScrolled ? "scrolled-capsule" : ""}`}
         >
           {NAV_LINKS.map((link) => (
             link.isRoute ? (
@@ -249,8 +268,11 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* ── Right: SIGN UP button, or profile badge when logged in ── */}
-        <div className="hidden lg:flex flex-1 min-w-0 justify-end">
+        {/* ── Right: SIGN UP button, or profile badge when logged in ──
+            Only the button/badge itself takes pointer events, not this flex-1
+            column — the empty space to its left must stay transparent to clicks
+            so the collage underneath keeps its hover. */}
+        <div className="nav-side-group hidden lg:flex flex-1 min-w-0 justify-end">
           {user ? (
             <div className="relative" ref={profileMenuRef}>
               <button
@@ -295,7 +317,7 @@ export default function Navbar() {
 
             flex-1 + justify-end mirrors the desktop right-hand group, keeping
             the logo left and this hard right. */}
-        <div className="flex flex-1 min-w-0 justify-end lg:hidden">
+        <div className="nav-side-group flex flex-1 min-w-0 justify-end lg:hidden">
           <button
             type="button"
             onClick={() => setIsDrawerOpen(true)}
