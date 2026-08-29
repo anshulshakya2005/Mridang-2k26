@@ -1,0 +1,189 @@
+/*
+ * Admin dashboard API client.
+ *
+ * Deliberately separate from authApi.js: the admin session is a
+ * different cookie backed by a different secret, so mixing them in one
+ * module would invite a buyer-session helper being used on an admin
+ * route (or vice versa) by accident.
+ */
+
+const ADMIN_BASE_URL =
+    import.meta.env.VITE_ADMIN_API_URL ||
+    "http://localhost:5000/api/admin";
+
+async function adminRequest(path, options = {}) {
+    const response = await fetch(`${ADMIN_BASE_URL}${path}`, {
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {}),
+        },
+        ...options,
+    });
+
+    let data = null;
+
+    try {
+        data = await response.json();
+    } catch {
+        data = null;
+    }
+
+    if (!response.ok) {
+        const error = new Error(
+            data?.message || "Something went wrong. Please try again."
+        );
+
+        // Surfaced so the dashboard can drop back to the login screen on
+        // 401 instead of showing a generic error next to an empty table.
+        error.status = response.status;
+
+        throw error;
+    }
+
+    return data;
+}
+
+/**
+ * Turns a filter object into a query string, dropping empty values so
+ * the server never receives `?size=` and tries to match on it.
+ */
+function toQuery(params = {}) {
+    const search = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== "") {
+            search.set(key, value);
+        }
+    });
+
+    const query = search.toString();
+
+    return query ? `?${query}` : "";
+}
+
+/* ── session ── */
+
+export function adminLogin(username, password) {
+    return adminRequest("/login", {
+        method: "POST",
+        body: JSON.stringify({ username, password }),
+    });
+}
+
+export function adminLogout() {
+    return adminRequest("/logout", { method: "POST" });
+}
+
+export function getAdminSession() {
+    return adminRequest("/me", { method: "GET" });
+}
+
+/* ── dashboard ── */
+
+export function getAdminSummary() {
+    return adminRequest("/summary", { method: "GET" });
+}
+
+export function getAdminFilters() {
+    return adminRequest("/filters", { method: "GET" });
+}
+
+/* ── registrations ── */
+
+export function getRegistrations(filters) {
+    return adminRequest(`/registrations${toQuery(filters)}`, {
+        method: "GET",
+    });
+}
+
+export function reviewRegistration(id, body) {
+    return adminRequest(`/registrations/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+    });
+}
+
+/* ── merch orders ── */
+
+export function getMerchOrders(filters) {
+    return adminRequest(`/merch-orders${toQuery(filters)}`, {
+        method: "GET",
+    });
+}
+
+export function getMerchProofUrl(id) {
+    return adminRequest(`/merch-orders/${id}/proof-url`, {
+        method: "GET",
+    });
+}
+
+export function reviewMerchOrder(id, body) {
+    return adminRequest(`/merch-orders/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+    });
+}
+
+/* ── CSV downloads ── */
+
+/**
+ * Downloads a CSV.
+ *
+ * Uses fetch + a blob rather than pointing a link at the URL: the admin
+ * cookie is SameSite=none in production (dashboard on Vercel, API on
+ * Render), and a plain top-level navigation to another origin is not a
+ * reliable way to send it. Fetching with credentials always is.
+ */
+async function downloadCsv(path, fallbackName) {
+    const response = await fetch(`${ADMIN_BASE_URL}${path}`, {
+        credentials: "include",
+    });
+
+    if (!response.ok) {
+        const error = new Error("Could not generate the export.");
+        error.status = response.status;
+        throw error;
+    }
+
+    // The server exposes Content-Disposition via CORS so the real
+    // filename (which carries a timestamp) survives.
+    const disposition = response.headers.get("content-disposition") || "";
+    const match = disposition.match(/filename="?([^";]+)"?/i);
+    const filename = match ? match[1] : fallbackName;
+
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    // Released on the next tick; revoking immediately can cancel the
+    // download in some browsers.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function exportRegistrationsCsv(filters) {
+    return downloadCsv(
+        `/registrations/export${toQuery(filters)}`,
+        "registrations.csv"
+    );
+}
+
+export function exportMerchOrdersCsv(filters) {
+    return downloadCsv(
+        `/merch-orders/export${toQuery(filters)}`,
+        "merch-orders.csv"
+    );
+}
+
+export function exportVendorSummaryCsv() {
+    return downloadCsv(
+        "/merch-orders/export/vendor",
+        "vendor-summary.csv"
+    );
+}
