@@ -7,6 +7,14 @@ import img1 from "../assets/merch/img1.png";
 import img2 from "../assets/merch/image.png";
 import shirt from "../assets/merch/shirt.png";
 import shirt2 from "../assets/merch/shirt2.png";
+import paymentQr from "../assets/payment-qr.png";
+import AuthModal from "./AuthModal";
+import { useAuth } from "../context/AuthContext";
+import {
+  createProofUploadSignature,
+  uploadPaymentProof,
+  placeMerchOrder,
+} from "../lib/authApi";
 import starNightImage from "../assets/events/event1.png";
 import mridang from "../assets/events/Group 3.png";
 
@@ -110,7 +118,10 @@ const merchItems = [
   {
     id: "main-shirt",
     image: img1,
-    label: "Mridang Official Shirt",
+    // Placeholder names until the real ones are decided. These must
+    // match the labels in backend/src/config/merchCatalogue.js, which
+    // is what gets stored on the order and shown to the organisers.
+    label: "Item 1",
     depth: 5,
     delay: "0s",
     details: OFFICIAL_MERCH_DETAILS,
@@ -118,7 +129,7 @@ const merchItems = [
   {
     id: "right-mid",
     image: img2,
-    label: "Mridang Merch Right",
+    label: "Item 2",
     depth: 10,
     delay: "-1.4s",
     details: OFFICIAL_MERCH_DETAILS,
@@ -126,7 +137,7 @@ const merchItems = [
   {
     id: "right-bottom",
     image: shirt,
-    label: "Mridang Merch Bottom Right",
+    label: "Item 3",
     depth: 13,
     delay: "-2.1s",
     details: OFFICIAL_MERCH_DETAILS,
@@ -134,7 +145,7 @@ const merchItems = [
   {
     id: "left-bottom",
     image: shirt2,
-    label: "Mridang Merch Bottom Left",
+    label: "Item 4",
     depth: 13,
     delay: "-0.9s",
     details: OFFICIAL_MERCH_DETAILS,
@@ -142,7 +153,7 @@ const merchItems = [
   {
     id: "left-mid",
     image: shirt,
-    label: "Mridang Merch Left",
+    label: "Item 5",
     depth: 10,
     delay: "-1.8s",
     details: OFFICIAL_MERCH_DETAILS,
@@ -213,6 +224,158 @@ export default function Merch() {
   const selectedSizeInfo =
     activeDetails.sizes[selectedSize] ??
     activeDetails.sizes[activeDetails.defaultSize];
+
+  /* =========================================================
+     PAYMENT STAGE
+     =========================================================
+     Second modal, opened from the SHOP NOW button inside the shop
+     details panel. Merch is paid at order time because the order has
+     to be placed with the vendor by phone, so the buyer scans the QR,
+     enters the UPI reference and attaches a screenshot before the
+     order is accepted. */
+  const { user } = useAuth();
+
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [proofFile, setProofFile] = useState(null);
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
+  const [orderError, setOrderError] = useState("");
+  const [placedOrder, setPlacedOrder] = useState(null);
+
+  // Displayed only. The server recomputes this from its own catalogue,
+  // so a tampered value here changes nothing that gets charged.
+  const orderTotal = selectedSizeInfo.price * quantity;
+
+  const MAX_QUANTITY = 5;
+  const MAX_PROOF_MB = 10;
+  const ACCEPTED_PROOF_TYPES = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/heic",
+    "application/pdf",
+  ];
+
+  const resetPaymentState = () => {
+    setQuantity(1);
+    setProofFile(null);
+    setOrderError("");
+    setPlacedOrder(null);
+    setIsSubmittingOrder(false);
+  };
+
+  const decreaseQuantity = () => {
+    setQuantity((current) => Math.max(1, current - 1));
+  };
+
+  const increaseQuantity = () => {
+    setQuantity((current) => Math.min(MAX_QUANTITY, current + 1));
+  };
+
+  const closePaymentModal = () => {
+    if (isSubmittingOrder) return;
+
+    setIsPaymentModalOpen(false);
+    resetPaymentState();
+  };
+
+  /* SHOP NOW inside the details panel. Ordering requires an account -
+     the order is tied to a user so the organisers know who to hand the
+     merch to - so an unauthenticated visitor gets the auth modal
+     instead, matching how Events.jsx gates registration. */
+  const handleProceedToPayment = () => {
+    if (!user) {
+      /* Payment sits at z-index 10001, above AuthModal's 10000, so it
+         is explicitly closed here rather than relying on the two never
+         overlapping - otherwise a stale payment dialog would cover the
+         login form. */
+      setIsPaymentModalOpen(false);
+      setIsAuthModalOpen(true);
+      return;
+    }
+
+    resetPaymentState();
+    setIsPaymentModalOpen(true);
+  };
+
+  const handleProofFileChange = (event) => {
+    const file = event.target.files?.[0] || null;
+
+    setOrderError("");
+
+    if (!file) {
+      setProofFile(null);
+      return;
+    }
+
+    // Checked here purely to save the user a pointless upload; the
+    // server re-checks against Cloudinary's own metadata afterwards.
+    if (!ACCEPTED_PROOF_TYPES.includes(file.type)) {
+      setProofFile(null);
+      setOrderError(
+        "Attach a JPG, PNG, WEBP, HEIC or PDF of your payment."
+      );
+      return;
+    }
+
+    if (file.size > MAX_PROOF_MB * 1024 * 1024) {
+      setProofFile(null);
+      setOrderError(`Screenshot must be under ${MAX_PROOF_MB}MB.`);
+      return;
+    }
+
+    setProofFile(file);
+  };
+
+  const handleSubmitOrder = async (event) => {
+    event.preventDefault();
+
+    if (isSubmittingOrder) return;
+
+    setOrderError("");
+
+    if (!proofFile) {
+      setOrderError("Attach a screenshot of your payment.");
+      return;
+    }
+
+    setIsSubmittingOrder(true);
+
+    try {
+      /* Three steps, in this order:
+         1. ask our backend for a signed, folder-scoped upload
+         2. send the file straight to Cloudinary (never through our API)
+         3. hand the resulting public id to our order endpoint, which
+            verifies the asset exists and belongs to this account */
+      const signatureResponse = await createProofUploadSignature();
+      const signature = signatureResponse?.data;
+
+      if (!signature?.uploadUrl) {
+        throw new Error(
+          "Could not start the upload. Please try again."
+        );
+      }
+
+      await uploadPaymentProof(signature, proofFile);
+
+      /* No paymentReference: checkout does not ask for a UTR. The
+         screenshot is the proof, and the server keys anti-reuse off its
+         content hash instead. */
+      const orderResponse = await placeMerchOrder({
+        itemId: activeMerch.id,
+        size: selectedSize,
+        quantity,
+        proofPublicId: signature.publicId,
+      });
+
+      setPlacedOrder(orderResponse?.data || null);
+    } catch (error) {
+      setOrderError(error.message);
+    } finally {
+      setIsSubmittingOrder(false);
+    }
+  };
 
   useEffect(() => {
     return () => {
@@ -621,12 +784,194 @@ if (rotationTimerRef.current) {
               </div>
             </div>
 
-            <button type="button" className="mr-shop-modal-cta">
+            <button
+              type="button"
+              className="mr-shop-modal-cta"
+              onClick={handleProceedToPayment}
+            >
               SHOP NOW
             </button>
           </section>
         </div>
+
+        {/* =====================================================
+            PAYMENT — second stage, opened from SHOP NOW above.
+
+            Deliberately does NOT reuse the .mr-shop-modal-* classes.
+            Those are built for a wide, two-column panel that slides up
+            from the bottom, and forcing a payment form into that shape
+            fought the layout. This is its own narrow, centred, single
+            column dialog.
+        ====================================================== */}
+        <div
+          className={`mr-pay-overlay ${isPaymentModalOpen ? "show" : ""}`}
+          onClick={closePaymentModal}
+          aria-hidden={!isPaymentModalOpen}
+        >
+          <section
+            className="mr-pay-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Complete your payment"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="mr-pay-head">
+              <h2>{placedOrder ? "ORDER RECEIVED" : "COMPLETE PAYMENT"}</h2>
+
+              <button
+                type="button"
+                className="mr-pay-close"
+                onClick={closePaymentModal}
+                aria-label="Close payment"
+              >
+                ×
+              </button>
+            </header>
+
+            {placedOrder ? (
+              /* The order is saved but NOT yet verified - saying
+                 "confirmed" would be wrong, an organiser still has to
+                 check the payment. */
+              <div className="mr-pay-body">
+                <p className="mr-pay-note">
+                  Your order code is{" "}
+                  <strong>{placedOrder.orderCode}</strong>. We&apos;ll verify
+                  your payment and confirm shortly. Keep this code handy when
+                  collecting your merchandise at the fest.
+                </p>
+
+                <dl className="mr-pay-summary">
+                  <div>
+                    <dt>Item</dt>
+                    <dd>{placedOrder.item?.label}</dd>
+                  </div>
+                  <div>
+                    <dt>Size</dt>
+                    <dd>{placedOrder.size}</dd>
+                  </div>
+                  <div>
+                    <dt>Quantity</dt>
+                    <dd>{placedOrder.quantity}</dd>
+                  </div>
+                  <div>
+                    <dt>Amount</dt>
+                    <dd>₹{placedOrder.totalAmount}/-</dd>
+                  </div>
+                  <div>
+                    <dt>Payment</dt>
+                    <dd>{placedOrder.paymentStatus}</dd>
+                  </div>
+                </dl>
+
+                <button
+                  type="button"
+                  className="mr-pay-submit"
+                  onClick={closePaymentModal}
+                >
+                  DONE
+                </button>
+              </div>
+            ) : (
+              <form className="mr-pay-body" onSubmit={handleSubmitOrder}>
+                {/* QR on the left, quantity stepper on the right. */}
+                <div className="mr-pay-row">
+                  <div className="mr-pay-qr">
+                    <img src={paymentQr} alt="Scan this UPI QR code to pay" />
+                  </div>
+
+                  <div className="mr-pay-qty">
+                    <span className="mr-pay-label">Quantity</span>
+
+                    <div className="mr-pay-stepper">
+                      <button
+                        type="button"
+                        onClick={decreaseQuantity}
+                        disabled={quantity <= 1}
+                        aria-label="Decrease quantity"
+                      >
+                        −
+                      </button>
+
+                      {/* Read-only text, not a number input: the value is
+                          only ever changed by the two buttons, and a
+                          spinner would allow 0 or a pasted 999. */}
+                      <output aria-live="polite">{quantity}</output>
+
+                      <button
+                        type="button"
+                        onClick={increaseQuantity}
+                        disabled={quantity >= MAX_QUANTITY}
+                        aria-label="Increase quantity"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <span className="mr-pay-qty-cap">
+                      Max {MAX_QUANTITY} per order
+                    </span>
+                  </div>
+                </div>
+
+                <p className="mr-pay-amount">
+                  Scan &amp; pay <strong>₹{orderTotal}/-</strong>
+                </p>
+
+                <dl className="mr-pay-summary">
+                  <div>
+                    <dt>Item</dt>
+                    <dd>{activeMerch.label}</dd>
+                  </div>
+                  <div>
+                    <dt>Size</dt>
+                    <dd>
+                      {selectedSize} — {selectedSizeInfo.name}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Unit price</dt>
+                    <dd>₹{selectedSizeInfo.price}/-</dd>
+                  </div>
+                </dl>
+
+                <div className="mr-pay-field">
+                  <span className="mr-pay-label">Payment screenshot</span>
+
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"
+                    onChange={handleProofFileChange}
+                    className="mr-pay-file"
+                    required
+                  />
+
+                  {proofFile && (
+                    <p className="mr-pay-hint">Attached: {proofFile.name}</p>
+                  )}
+                </div>
+
+                {orderError && (
+                  <p className="mr-pay-error">{orderError}</p>
+                )}
+
+                <button
+                  type="submit"
+                  className="mr-pay-submit"
+                  disabled={isSubmittingOrder}
+                >
+                  {isSubmittingOrder ? "SUBMITTING..." : "SUBMIT ORDER"}
+                </button>
+              </form>
+            )}
+          </section>
+        </div>
       </main>
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        initialMode="login"
+      />
 
       <Footer />
     </>

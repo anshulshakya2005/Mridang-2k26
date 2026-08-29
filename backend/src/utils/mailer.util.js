@@ -215,6 +215,252 @@ const sendPasswordResetOtpEmail = async (to, otp) => {
 };
 
 /**
+ * Sends a confirmation email after a merchandise pre-order.
+ *
+ * Deliberately states that payment is still being verified: the buyer
+ * has uploaded a proof but an organiser has not checked it yet, so
+ * promising a confirmed order here would be wrong.
+ */
+const sendMerchOrderConfirmationEmail = async (
+    to,
+    {
+        fullName,
+        orderCode,
+        itemLabel,
+        size,
+        quantity,
+        totalAmount,
+        imageUrl,
+        merchUrl,
+    }
+) => {
+    const amount = `Rs. ${totalAmount}`;
+
+    /*
+     * Everything below is built with nested <table> elements and inline
+     * styles on purpose. Email clients are not browsers: Outlook renders
+     * through Word's HTML engine, so flexbox, grid and external
+     * stylesheets are unreliable, and tables are the only layout
+     * primitive that behaves everywhere.
+     *
+     * Where a modern-only property is used (border-radius, gradients) it
+     * is paired with a solid background-color first, so Outlook simply
+     * shows square corners and a flat colour instead of breaking.
+     */
+
+    /*
+     * The product photo is a remote <img>, not an inline CID attachment.
+     * A CID would render without the recipient clicking "show images",
+     * but it means shipping the bytes through the mail provider on every
+     * send, and the source images are 227KB-984KB. The URL points at a
+     * Cloudinary transformation (w_320,f_auto,q_auto) that delivers
+     * roughly 19-62KB instead.
+     *
+     * Consequence worth knowing: most clients block remote images until
+     * the reader allows them, so nothing essential lives in the picture.
+     * Every detail is repeated as text beside it, and in the plain text
+     * part.
+     */
+    const productCell = imageUrl
+        ? `
+                                <td width="132" valign="top" style="padding: 0 16px 0 0;">
+                                    <img src="${imageUrl}" alt="${itemLabel}" width="120" style="display: block; width: 120px; max-width: 120px; height: auto; border: 1px solid #3a1a20; border-radius: 8px;" />
+                                </td>`
+        : "";
+
+    // Bulletproof button: a padded <a> inside a background-coloured
+    // table cell, which is the only pattern that survives Outlook.
+    const merchButtonHtml = merchUrl
+        ? `
+                        <tr>
+                            <td align="center" style="padding: 26px 28px 6px;">
+                                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                    <tr>
+                                        <td align="center" bgcolor="#FFE5E5" style="border-radius: 8px;">
+                                            <a href="${merchUrl}" style="display: inline-block; padding: 13px 30px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; letter-spacing: 1.5px; color: #280001; text-decoration: none; border-radius: 8px;">EXPLORE MORE MERCH</a>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>`
+        : "";
+
+    const merchLinkText = merchUrl
+        ? `Thank you! Check out more merchandise at ${merchUrl}\n`
+        : "Thank you!\n";
+
+    await deliver({
+        to,
+        subject: `Order placed successfully - ${orderCode} | Mridang 2k26`,
+        text:
+            `Hi ${fullName},\n\n` +
+            `ORDER PLACED SUCCESSFULLY\n\n` +
+            `Order code: ${orderCode}\n` +
+            `Item: ${itemLabel}\n` +
+            `Size: ${size}\n` +
+            `Quantity: ${quantity}\n` +
+            `Total amount: ${amount}\n\n` +
+            `Our team will verify your payment and you will be notified once ` +
+            `it gets verified.\n\n` +
+            `This is a pre-order for collection at the fest - it will not be ` +
+            `shipped. Please keep your order code handy when collecting your ` +
+            `merchandise.\n\n` +
+            merchLinkText,
+        html: `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Order Placed Successfully</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4eef0;">
+
+    <!-- Preheader: the grey preview line next to the subject in most
+         inboxes. Hidden in the body itself, otherwise the client would
+         pull the first visible words instead, which reads badly. -->
+    <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all;">
+        ${itemLabel} &middot; size ${size} &middot; ${amount} &middot; order ${orderCode}
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4eef0;">
+        <tr>
+            <td align="center" style="padding: 24px 12px;">
+
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #1a0a10; border-radius: 14px; overflow: hidden;">
+
+                    <!-- Brand band. Solid colour first so Outlook, which
+                         ignores gradients, still gets the maroon. -->
+                    <tr>
+                        <td align="center" bgcolor="#5E0000" style="background-color: #5E0000; background-image: linear-gradient(105deg, #5E0000 0%, #36070A 100%); padding: 26px 28px 22px;">
+                            <div style="font-family: Georgia, 'Times New Roman', serif; font-size: 25px; font-weight: bold; letter-spacing: 5px; color: #ffffff;">
+                                MRIDANG 2K26
+                            </div>
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; letter-spacing: 3px; color: #FF9797; padding-top: 7px;">
+                                OFFICIAL MERCHANDISE
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Confirmation -->
+                    <tr>
+                        <td style="padding: 30px 28px 0;">
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 21px; font-weight: bold; color: #ffffff;">
+                                Order Placed Successfully
+                            </div>
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.6; color: #c9b3b8; padding-top: 10px;">
+                                Hi ${fullName}, we&rsquo;ve received your merchandise pre-order.
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Order code -->
+                    <tr>
+                        <td style="padding: 20px 28px 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#2a1016" style="background-color: #2a1016; border-radius: 10px;">
+                                <tr>
+                                    <td align="center" style="padding: 14px 16px;">
+                                        <div style="font-family: Arial, Helvetica, sans-serif; font-size: 10px; letter-spacing: 2px; color: #9a8288;">
+                                            ORDER CODE
+                                        </div>
+                                        <div style="font-family: 'Courier New', Courier, monospace; font-size: 21px; font-weight: bold; letter-spacing: 3px; color: #ffffff; padding-top: 6px;">
+                                            ${orderCode}
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Product: photo beside the details -->
+                    <tr>
+                        <td style="padding: 22px 28px 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    ${productCell}
+                                    <td valign="top">
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                            <tr>
+                                                <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #9a8288; padding: 0 0 7px;">Item</td>
+                                                <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #ffffff; padding: 0 0 7px;">${itemLabel}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #9a8288; padding: 7px 0; border-top: 1px solid #3a1a20;">Size</td>
+                                                <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #ffffff; padding: 7px 0; border-top: 1px solid #3a1a20;">${size}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #9a8288; padding: 7px 0; border-top: 1px solid #3a1a20;">Quantity</td>
+                                                <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #ffffff; padding: 7px 0; border-top: 1px solid #3a1a20;">${quantity}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #FF9797; padding: 9px 0 0; border-top: 2px solid #5E0000;">Total paid</td>
+                                                <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 19px; font-weight: bold; color: #ffffff; padding: 9px 0 0; border-top: 2px solid #5E0000;">${amount}</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Verification status -->
+                    <tr>
+                        <td style="padding: 24px 28px 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#2a1016" style="background-color: #2a1016; border-left: 3px solid #FF9797; border-radius: 6px;">
+                                <tr>
+                                    <td style="padding: 14px 16px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.6; color: #e2d2d6;">
+                                        <strong style="color: #ffffff;">Payment under verification.</strong><br />
+                                        Our team will verify your payment and you will be
+                                        notified once it gets verified.
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Pickup -->
+                    <tr>
+                        <td style="padding: 18px 28px 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.7; color: #c9b3b8;">
+                            This is a <strong style="color: #ffffff;">pre-order for collection at the fest</strong>
+                            &mdash; it will not be shipped. Please keep your order code
+                            handy when collecting your merchandise.
+                        </td>
+                    </tr>
+                    ${merchButtonHtml}
+
+                    <!-- Sign-off -->
+                    <tr>
+                        <td align="center" style="padding: 22px 28px 28px; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; color: #ffffff;">
+                            Thank you!
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td bgcolor="#140508" style="background-color: #140508; padding: 18px 28px;">
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 1.6; color: #7d666c;">
+                                Indian Institute of Information Technology Una, Himachal Pradesh
+                            </div>
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 1.6; color: #7d666c; padding-top: 6px;">
+                                If our emails land in your spam folder, mark this one as
+                                &ldquo;Not spam&rdquo; so you receive future Mridang updates.
+                            </div>
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>
+        `,
+    });
+};
+
+/**
  * Sends a confirmation email after a successful event
  * registration, including social links so attendees can
  * follow along for updates.
@@ -264,5 +510,6 @@ const sendEventRegistrationConfirmationEmail = async (
 export {
     sendOtpEmail,
     sendPasswordResetOtpEmail,
+    sendMerchOrderConfirmationEmail,
     sendEventRegistrationConfirmationEmail,
 };

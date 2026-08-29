@@ -1477,6 +1477,14 @@ export default function HeroSection() {
     const GESTURE_GAP = 140;
     let gestureEndsAt = 0;
 
+    /* gestureEndsAt must only ever move FORWARD. It is now seeded from the
+       tween's completion time when a step fires, so a later swallowed event
+       computing `now + GESTURE_GAP` would otherwise SHORTEN the guard and
+       reopen the hole this is meant to close. */
+    const holdUntil = (until) => {
+      if (until > gestureEndsAt) gestureEndsAt = until;
+    };
+
     const onWheel = (event) => {
       const { top, height } = node.getBoundingClientRect();
       const scrollable = height - window.innerHeight;
@@ -1507,7 +1515,7 @@ export default function HeroSection() {
       if (target < 0 || target > STOPS.length - 1) {
         if (now < gestureEndsAt) {
           event.preventDefault();
-          gestureEndsAt = now + GESTURE_GAP;
+          holdUntil(now + GESTURE_GAP);
         } else {
           index = null;
         }
@@ -1527,13 +1535,28 @@ export default function HeroSection() {
          balance: long enough to absorb a fling's tail, short enough that a
          genuine second scroll is never ignored. */
       if (now < gestureEndsAt || animating) {
-        gestureEndsAt = now + GESTURE_GAP;
+        holdUntil(now + GESTURE_GAP);
         return;
       }
 
-      /* A new gesture: step exactly one section, right now. */
+      /* A new gesture: step exactly one section, right now.
+
+         The guard is seeded from when the tween will FINISH, not from now.
+         Previously this was `now + GESTURE_GAP`, and because only incoming
+         events pushed it forward, a wheel roll whose events stopped before
+         the 900ms tween ended left the window expired for the rest of the
+         step - with `animating` (released with no cooldown) as the only
+         remaining guard. The first notch after the tween then stepped again,
+         which is the double-jump: 2-3 wheel notches landing two sections on.
+
+         STEP_MS + GESTURE_GAP gives every step the same predictable cooldown
+         regardless of input device, instead of depending on how densely the
+         device happens to emit events. A physical wheel spaces notches
+         100-200ms apart, which straddled the old bare 140ms window; a
+         trackpad emits every ~16ms and grouped fine, which is why this only
+         showed up with a mouse. */
       index = target;
-      gestureEndsAt = now + GESTURE_GAP;
+      holdUntil(now + STEP_MS + GESTURE_GAP);
       animating = true;
       glideTo(node.offsetTop + STOPS[target] * scrollable);
     };
