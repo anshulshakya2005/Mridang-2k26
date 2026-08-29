@@ -491,8 +491,18 @@ button {
   letter-spacing: 0.02em;
   cursor: pointer;
   user-select: none;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+
+  /* Blur routed through a custom property on purpose - do not inline it.
+     The production CSS minifier analyses a literal `blur(8px)` and
+     "optimises" the prefix pair down to -webkit- only, which Chrome does
+     NOT support (that prefix is Safari-only), so the effect silently died
+     in every deployed build while working in dev, where CSS is not
+     minified. A var() value is opaque to that analysis, so both
+     declarations survive. This is also why Tailwind's own
+     backdrop-blur-* utilities never broke: they use var() too. */
+  --glass-blur: blur(8px);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   transition:
     background-color 300ms ease-in-out,
     border-color 300ms ease-in-out,
@@ -1057,8 +1067,11 @@ button {
 
 .nav-menu-capsule.scrolled-capsule {
   background-color: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  /* var() so the minifier keeps the unprefixed property - see the note
+     on .view-event-btn above. */
+  --glass-blur: blur(12px);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 .nav-menu-link {
@@ -2424,8 +2437,9 @@ button {
 
 .auth-modal-overlay {
   background: rgba(20, 0, 0, 0.40);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  --glass-blur: blur(8px);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   animation: authModalFadeIn 0.3s ease-out;
 }
 
@@ -2705,8 +2719,11 @@ button.nav-burger:focus-visible {
   z-index: 210;
 
   background: rgba(12, 0, 2, 0.55);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  /* var() so the minifier keeps the unprefixed property - see the note
+     on .view-event-btn above. */
+  --glass-blur: blur(4px);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 
   opacity: 0;
   pointer-events: none;
