@@ -209,21 +209,43 @@ function HeroSectionMobile() {
     setCarouselIndex((p) => (p - 1 + STAR_NIGHT_IMAGES.length) % STAR_NIGHT_IMAGES.length);
   }, []);
 
+  /* Bumped by a tap, a swipe or a dot — never by the auto-advance. It's a
+     dependency of the autoplay effect below, so any manual step restarts the
+     timer and gets a full dwell. */
+  const [manualStep, setManualStep] = useState(0);
+
+  const goNext = useCallback(() => {
+    setManualStep((n) => n + 1);
+    nextSlide();
+  }, [nextSlide]);
+
+  const goPrev = useCallback(() => {
+    setManualStep((n) => n + 1);
+    prevSlide();
+  }, [prevSlide]);
+
+  const goTo = useCallback((i) => {
+    setManualStep((n) => n + 1);
+    setCarouselIndex(i);
+  }, []);
+
   /* Swipe: commit on a 56px throw or a fast flick */
   const handleDragEnd = useCallback(
     (_event, info) => {
-      if (info.offset.x < -56 || info.velocity.x < -420) nextSlide();
-      else if (info.offset.x > 56 || info.velocity.x > 420) prevSlide();
+      if (info.offset.x < -56 || info.velocity.x < -420) goNext();
+      else if (info.offset.x > 56 || info.velocity.x > 420) goPrev();
     },
-    [nextSlide, prevSlide]
+    [goNext, goPrev]
   );
 
-  /* Auto-advance; the timer restarts on every index change, so a manual
-     tap or swipe always gets a full dwell before the next auto step. */
+  /* Auto-advance. Keyed on manualStep rather than carouselIndex: both restart
+     the timer after a manual step, but carouselIndex also changes on every
+     automatic tick, which restarted the interval from inside its own callback.
+     manualStep only moves on real input, so the 6.5s cadence stays honest. */
   useEffect(() => {
     const id = setInterval(nextSlide, 6500);
     return () => clearInterval(id);
-  }, [carouselIndex, nextSlide]);
+  }, [manualStep, nextSlide]);
 
   const bodyText = { fontSize: "clamp(14px, 3.9vw, 17px)" };
   const smallText = { fontSize: "clamp(13px, 3.6vw, 16px)" };
@@ -789,7 +811,7 @@ function HeroSectionMobile() {
               by narrowing it to 78%. */}
           <button
             type="button"
-            onClick={prevSlide}
+            onClick={goPrev}
             aria-label="Previous slide"
             className="carousel-arrow carousel-arrow-prev absolute left-[-13%] top-1/2 z-10"
           >
@@ -800,7 +822,7 @@ function HeroSectionMobile() {
           </button>
           <button
             type="button"
-            onClick={nextSlide}
+            onClick={goNext}
             aria-label="Next slide"
             className="carousel-arrow carousel-arrow-next absolute right-[-13%] top-1/2 z-10"
           >
@@ -819,7 +841,7 @@ function HeroSectionMobile() {
             <button
               key={slide.title}
               type="button"
-              onClick={() => setCarouselIndex(i)}
+              onClick={() => goTo(i)}
               /* Names the destination rather than "slide 3", which tells a
                  screen-reader user nothing about where they're going. */
               aria-label={`Show ${slide.title}`}
@@ -1342,7 +1364,9 @@ export default function HeroSection() {
     }
   });
 
-  /* ── Carousel Navigation ── */
+  /* ── Carousel Navigation ──
+     nextSlide/prevSlide are the AUTOMATIC steps. The arrow buttons call the
+     goNext/goPrev wrappers below instead, which additionally bump manualStep. */
   const nextSlide = useCallback(() => {
     setCarouselIndex((prev) => (prev + 1) % STAR_NIGHT_IMAGES.length);
   }, []);
@@ -1350,6 +1374,28 @@ export default function HeroSection() {
   const prevSlide = useCallback(() => {
     setCarouselIndex((prev) => (prev - 1 + STAR_NIGHT_IMAGES.length) % STAR_NIGHT_IMAGES.length);
   }, []);
+
+  /* Bumped only by a real click on an arrow. It's a dependency of the autoplay
+     effect, so incrementing it tears down the running interval and starts a
+     fresh one — which is what gives a manual step a full 8s dwell instead of
+     being cut short by whatever time was left on the old timer.
+
+     A counter rather than a boolean: two clicks in a row must each be a distinct
+     value or the effect wouldn't re-run on the second one. And deliberately NOT
+     carouselIndex, which also changes on auto-advance and so would restart the
+     timer on every automatic tick too — harmless, but it makes the interval
+     meaningless. */
+  const [manualStep, setManualStep] = useState(0);
+
+  const goNext = useCallback(() => {
+    setManualStep((n) => n + 1);
+    nextSlide();
+  }, [nextSlide]);
+
+  const goPrev = useCallback(() => {
+    setManualStep((n) => n + 1);
+    prevSlide();
+  }, [prevSlide]);
 
   /* Auto-advance carousel every 8s when Star Night is active */
   useEffect(() => {
@@ -1359,7 +1405,7 @@ export default function HeroSection() {
       clearInterval(autoPlayRef.current);
     }
     return () => clearInterval(autoPlayRef.current);
-  }, [isStarNight, isMerch, nextSlide]);
+  }, [isStarNight, isMerch, nextSlide, manualStep]);
 
   const transitionConfig = { duration: 4, ease: [0.16, 1, 0.3, 1] };
   const fastTransition = { duration: 2, ease: "easeOut" };
@@ -1869,7 +1915,7 @@ export default function HeroSection() {
 
               {/* Left Arrow */}
               <button
-                onClick={prevSlide}
+                onClick={goPrev}
                 className="carousel-arrow carousel-arrow-prev absolute left-[-4vw] top-1/2 z-10"
                 aria-label="Previous slide"
               >
@@ -1889,7 +1935,7 @@ export default function HeroSection() {
               {/* Right Arrow */}
               {/* Right Arrow */}
               <button
-                onClick={nextSlide}
+                onClick={goNext}
                 className="carousel-arrow carousel-arrow-next absolute right-[-4vw] top-1/2 z-10"
                 aria-label="Next slide"
               >
