@@ -2052,8 +2052,11 @@ export default function HeroSection() {
           transition={transitionConfig}
           style={{ pointerEvents: starNightOnly ? "auto" : "none", transformOrigin: "center center" }}
         >
-          {/* Carousel Container */}
-          <div className="relative w-full flex flex-col items-center" style={{ marginTop: "24vh" }}>
+          {/* Carousel Container.
+              marginTop is the single knob for the whole star-night block —
+              carousel, title and copy all sit inside it, so lowering this lifts
+              the group together. Reduced from 24vh. */}
+          <div className="relative w-full flex flex-col items-center" style={{ marginTop: "17vh" }}>
             {/* ── Image Carousel ──
                 85vw wide, capped at 1200px, 55vh tall. This box is the
                 positioning context every slide is placed against. */}
