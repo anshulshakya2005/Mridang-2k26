@@ -6,7 +6,7 @@ import Schedule from "./components/Schedule";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
 import ScrollToTop from "./components/ScrollToTop";
-
+import Merch from "./components/merch";
 export default function App() {
   return (
     <>
@@ -18,6 +18,7 @@ export default function App() {
         <Route path="/schedule" element={<Schedule />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/merch" element={<Merch />} />
       </Routes>
     </>
   );
