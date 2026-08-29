@@ -509,14 +509,24 @@ button {
   background: rgba(255, 255, 255, 0.06);
   border: 1.5px solid rgba(255, 255, 255, 0.12);
   cursor: pointer;
-  transition: all 0.3s ease;
+  /* Named properties, NOT `all`. `transition: all` also covered `transform`,
+     and on the desktop merch strip framer-motion rewrites the inline transform
+     every frame — CSS then tried to ease each of those values in turn, which
+     lagged the thumbnails behind their real position and smeared their shape.
+     Colour and shadow are the only things that should ease here. */
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
   flex-shrink: 0;
 }
 
 .merch-thumb:hover {
   border-color: rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.1);
-  transform: scale(1.08);
+  /* No transform here — the desktop strip drives hover scale through
+     framer-motion's whileHover so it composes with the x/y it already owns.
+     A CSS transform would be overwritten by that inline transform anyway. */
 }
 
 .merch-thumb-active {

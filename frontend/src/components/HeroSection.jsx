@@ -1274,6 +1274,34 @@ export default function HeroSection() {
   const [merchProductIndex, setMerchProductIndex] = useState(0);
   const autoPlayRef = useRef(null);
 
+  /* ── Product image box size, measured ──
+     The merch thumbnail strip animates between "centred under the image" and
+     "centred beside the image". Those coordinates depend on the image box's
+     pixel size, and the box is sized with clamp()/vw/vh so its value isn't
+     knowable from JS without measuring.
+
+     They have to be NUMBERS: framer-motion interpolates numeric x/y natively,
+     but cannot tween between two different calc() strings — it would snap
+     instead of animate, which is the jump this whole sequence was suffering
+     from. ResizeObserver keeps them correct through window resizes. */
+  const merchImageRef = useRef(null);
+  const [merchBox, setMerchBox] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    if (isMobile) return;
+    const node = merchImageRef.current;
+    if (!node) return;
+
+    const measure = () => {
+      setMerchBox({ width: node.offsetWidth, height: node.offsetHeight });
+    };
+    measure();
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isMobile]);
+
   useEffect(() => {
     const t = setTimeout(() => setMounted(true), 100);
     return () => clearTimeout(t);
@@ -1335,6 +1363,19 @@ export default function HeroSection() {
 
   const transitionConfig = { duration: 4, ease: [0.16, 1, 0.3, 1] };
   const fastTransition = { duration: 2, ease: "easeOut" };
+
+  /* Shared config for every `layout` animation in the merch thumbnail strip.
+     It has to be passed EXPLICITLY to each element that carries `layout`,
+     including the buttons — framer-motion does not inherit a parent's
+     transition for layout animations, and an element without one falls back to
+     a default SPRING. A spring overshoots its target, which is exactly the
+     "bulge out and then settle" on the horizontal-to-vertical switch.
+
+     A tween with a fixed duration cannot overshoot, so the strip eases straight
+     into place. One shared object also keeps the container and its children on
+     the same clock; mixing the 4s transitionConfig on the parent with a spring
+     on the children made them visibly fight each other mid-flight. */
+  const layoutTransition = { duration: 1.2, ease: [0.4, 0, 0.2, 1] };
 
   /* Helpers */
   const aboutOnly = isAbout && !isStarNight;
@@ -2030,18 +2071,29 @@ export default function HeroSection() {
           transition={transitionConfig}
           style={{ pointerEvents: isMerch ? "auto" : "none" }}
         >
-          <motion.div
-            layout
+          {/* `layout` removed here too. Nothing in this subtree changes its box
+              any more — the thumbnails moved to absolute positioning — so a
+              layout animation had nothing left to do except risk re-introducing
+              the scaleX/scaleY distortion on everything inside. */}
+          <div
             className="w-full flex items-center justify-center gap-[6vw] px-[8%]"
             style={{ marginTop: "-4vh" }}
           >
-            {/* ── Left: Product Image + Thumbnails ── */}
-            <motion.div
-              layout
-              className={`flex ${isMerchVertical ? "flex-row items-center gap-[2vw]" : "flex-col items-center"} shrink-0`}
-            >
-              {/* Main product image */}
-              <motion.div layout className="relative" style={{ width: "clamp(260px, 30vw, 400px)", height: "clamp(280px, 38vh, 440px)" }}>
+            {/* ── Left: Product Image + Thumbnails ──
+                `layout` removed from this column and from the image box below.
+                Both boxes change shape when the strip flips axis, and a layout
+                animation implements that as a scaleX/scaleY tween that every
+                descendant inherits — including the thumbnails, which is what
+                stretched them into rectangles on the way across. A plain CSS
+                transition on flex-direction's effects is enough here, since the
+                only thing that needs to move smoothly is the strip, and it now
+                animates its own x/y. */}
+            <div className="shrink-0">
+              {/* Main product image. `relative` matters: it's the positioning
+                  context the thumbnail strip anchors to, which is what lets the
+                  strip travel from "below, centred" to "right, centred" as one
+                  continuous move. */}
+              <div ref={merchImageRef} className="relative shrink-0" style={{ width: "clamp(260px, 30vw, 400px)", height: "clamp(280px, 38vh, 440px)" }}>
                 <AnimatePresence mode="wait">
                   <motion.img
                     key={merchProductIndex}
@@ -2055,36 +2107,109 @@ export default function HeroSection() {
                     transition={{ duration: 0.4, ease: "easeInOut" }}
                   />
                 </AnimatePresence>
-              </motion.div>
 
-              {/* Thumbnails - Automatically animates layout changes */}
-              <motion.div
-                layout
-                className={`flex ${isMerchVertical ? "flex-col" : "flex-row"} gap-3 ${isMerchVertical ? "mt-0" : "mt-4"}`}
-                transition={transitionConfig}
-              >
-                {MERCH_PRODUCTS.map((product, i) => (
-                  <motion.button
-                    layout
-                    key={product.label}
-                    onClick={() => setMerchProductIndex(i)}
-                    className={`merch-thumb w-[64px] h-[64px] rounded-md overflow-hidden transition-colors duration-300 ${i === merchProductIndex
-                      ? "merch-thumb-active border-2 border-white/80"
-                      : "border border-white/30 opacity-70 hover:opacity-100"
-                      }`}
-                  >
-                    <img
-                      src={product.src}
-                      alt={product.label}
-                      className="w-full h-full object-cover"
-                    />
-                  </motion.button>
-                ))}
-              </motion.div>
-            </motion.div>
+                {/* ── Thumbnail strip ──
+                    Every thumbnail is ABSOLUTELY POSITIONED against the product
+                    image box, and only x/y are animated. Nothing here is in
+                    flex flow and nothing uses `layout`.
 
-            {/* ── Right: Title + Description + CTA ── */}
-            <motion.div layout className="flex flex-col max-w-lg">
+                    That's the whole trick, and it's why the earlier attempts
+                    looked wrong:
+
+                    1. `layout` animates a box change by tweening scaleX/scaleY.
+                       The strip's box went from a wide row to a tall column, so
+                       mid-flight everything inside was squashed on one axis and
+                       stretched on the other — the rectangle the squares passed
+                       through. The plain <img> in each button can't be
+                       scale-corrected, so the artwork distorted too.
+
+                    2. Switching the parent between flex-col and flex-row is not
+                       animatable. flex-direction has no interpolation, so the
+                       container SNAPPED to its new position and only then did
+                       the thumbs tween. That is the "moves horizontally first,
+                       then goes vertical" step.
+
+                    With absolute positioning there is no reflow at all. Each
+                    thumb has one start coordinate and one end coordinate, and
+                    framer-motion interpolates both axes simultaneously — so a
+                    thumb travelling from the row into the column moves
+                    diagonally, on a single continuous path, at the same time as
+                    every other thumb. The row visibly folds into the column.
+
+                    Row:    laid out left-to-right, centred under the product.
+                    Column: stacked bottom-to-top to the right of the product,
+                            item 0 highest so the reading order is preserved. */}
+                {(() => {
+                  const THUMB = 60;
+                  const GAP = 12;
+                  const STEP = THUMB + GAP;
+                  const COUNT = MERCH_PRODUCTS.length;
+                  const LAST = COUNT - 1;
+                  const SPAN = THUMB * COUNT + GAP * LAST;
+
+                  /* The ROW position is the element's real CSS position, set
+                     with calc() and needing no measurement — so the thumbnails
+                     are always laid out and visible even before the observer has
+                     reported, and even if it never fires.
+
+                     x/y then animate the DELTA from that row slot to the column
+                     slot. Deltas are plain numbers, which framer-motion can
+                     tween, and both axes run off the same clock so each thumb
+                     glides along one diagonal path rather than stepping sideways
+                     and then down.
+
+                     COL_GAP / COL_RISE are the only two knobs for where the
+                     stack lands. COL_GAP pushes it further right of the image;
+                     COL_RISE lifts it above vertical centre (negative = up).
+                     Neither affects the row state. */
+                  const COL_GAP = -25;
+                  const COL_RISE = -15;
+
+                  const rowLeft = (i) => (merchBox.width - SPAN) / 2 + i * STEP;
+                  const rowTop = merchBox.height + 16;
+                  const colLeft = merchBox.width + COL_GAP;
+                  const colTop = (i) => (merchBox.height - SPAN) / 2 + COL_RISE + i * STEP;
+
+                  return MERCH_PRODUCTS.map((product, i) => (
+                    <motion.button
+                      key={product.label}
+                      onClick={() => setMerchProductIndex(i)}
+                      className={`merch-thumb absolute overflow-hidden rounded-md ${i === merchProductIndex ? "merch-thumb-active" : "opacity-70 hover:opacity-100"}`}
+                      /* Row slot in CSS, so it renders correctly with zero JS.
+                         50%/100% resolve against the image box, which is this
+                         element's positioning context. */
+                      style={{
+                        left: `calc(50% - ${SPAN / 2}px + ${i * STEP}px)`,
+                        top: "calc(100% + 16px)",
+                      }}
+                      initial={false}
+                      animate={{
+                        x: isMerchVertical ? colLeft - rowLeft(i) : 0,
+                        y: isMerchVertical ? colTop(LAST - i) - rowTop : 0,
+                      }}
+                      /* whileHover, not a CSS :hover transform — it composes
+                         with the animated x/y instead of being overwritten by
+                         the inline transform framer-motion writes. */
+                      whileHover={{ scale: 1.08 }}
+                      whileTap={{ scale: 0.96 }}
+                      transition={layoutTransition}
+                    >
+                      <img
+                        src={product.src}
+                        alt={product.label}
+                        className="h-full w-full rounded-[6px] object-cover"
+                      />
+                    </motion.button>
+                  ));
+                })()}
+              </div>
+            </div>
+
+            {/* ── Right: Title + Description + CTA ──
+                `layout` removed here too: its box shifts when the left column
+                changes shape, and the resulting scale tween was distorting this
+                text the same way it distorted the thumbnails. */}
+            <div className="flex flex-col max-w-lg">
               <div className="flex items-center gap-3 mb-6">
                 <img src={mrImg} alt="Mridang" className="h-[50px] lg:h-[65px] w-auto object-contain" />
                 <h2
@@ -2105,9 +2230,9 @@ export default function HeroSection() {
               <div className="mt-8">
                 <Button variant="explore">Shop Now</Button>
               </div>
-            </motion.div>
+            </div>
 
-          </motion.div>
+          </div>
         </motion.div>
 
       </div>
