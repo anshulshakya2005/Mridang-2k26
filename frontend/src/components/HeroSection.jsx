@@ -209,21 +209,43 @@ function HeroSectionMobile() {
     setCarouselIndex((p) => (p - 1 + STAR_NIGHT_IMAGES.length) % STAR_NIGHT_IMAGES.length);
   }, []);
 
+  /* Bumped by a tap, a swipe or a dot — never by the auto-advance. It's a
+     dependency of the autoplay effect below, so any manual step restarts the
+     timer and gets a full dwell. */
+  const [manualStep, setManualStep] = useState(0);
+
+  const goNext = useCallback(() => {
+    setManualStep((n) => n + 1);
+    nextSlide();
+  }, [nextSlide]);
+
+  const goPrev = useCallback(() => {
+    setManualStep((n) => n + 1);
+    prevSlide();
+  }, [prevSlide]);
+
+  const goTo = useCallback((i) => {
+    setManualStep((n) => n + 1);
+    setCarouselIndex(i);
+  }, []);
+
   /* Swipe: commit on a 56px throw or a fast flick */
   const handleDragEnd = useCallback(
     (_event, info) => {
-      if (info.offset.x < -56 || info.velocity.x < -420) nextSlide();
-      else if (info.offset.x > 56 || info.velocity.x > 420) prevSlide();
+      if (info.offset.x < -56 || info.velocity.x < -420) goNext();
+      else if (info.offset.x > 56 || info.velocity.x > 420) goPrev();
     },
-    [nextSlide, prevSlide]
+    [goNext, goPrev]
   );
 
-  /* Auto-advance; the timer restarts on every index change, so a manual
-     tap or swipe always gets a full dwell before the next auto step. */
+  /* Auto-advance. Keyed on manualStep rather than carouselIndex: both restart
+     the timer after a manual step, but carouselIndex also changes on every
+     automatic tick, which restarted the interval from inside its own callback.
+     manualStep only moves on real input, so the 6.5s cadence stays honest. */
   useEffect(() => {
     const id = setInterval(nextSlide, 6500);
     return () => clearInterval(id);
-  }, [carouselIndex, nextSlide]);
+  }, [manualStep, nextSlide]);
 
   const bodyText = { fontSize: "clamp(14px, 3.9vw, 17px)" };
   const smallText = { fontSize: "clamp(13px, 3.6vw, 16px)" };
@@ -789,7 +811,7 @@ function HeroSectionMobile() {
               by narrowing it to 78%. */}
           <button
             type="button"
-            onClick={prevSlide}
+            onClick={goPrev}
             aria-label="Previous slide"
             className="carousel-arrow carousel-arrow-prev absolute left-[-13%] top-1/2 z-10"
           >
@@ -800,7 +822,7 @@ function HeroSectionMobile() {
           </button>
           <button
             type="button"
-            onClick={nextSlide}
+            onClick={goNext}
             aria-label="Next slide"
             className="carousel-arrow carousel-arrow-next absolute right-[-13%] top-1/2 z-10"
           >
@@ -819,7 +841,7 @@ function HeroSectionMobile() {
             <button
               key={slide.title}
               type="button"
-              onClick={() => setCarouselIndex(i)}
+              onClick={() => goTo(i)}
               /* Names the destination rather than "slide 3", which tells a
                  screen-reader user nothing about where they're going. */
               aria-label={`Show ${slide.title}`}
@@ -1274,6 +1296,34 @@ export default function HeroSection() {
   const [merchProductIndex, setMerchProductIndex] = useState(0);
   const autoPlayRef = useRef(null);
 
+  /* ── Product image box size, measured ──
+     The merch thumbnail strip animates between "centred under the image" and
+     "centred beside the image". Those coordinates depend on the image box's
+     pixel size, and the box is sized with clamp()/vw/vh so its value isn't
+     knowable from JS without measuring.
+
+     They have to be NUMBERS: framer-motion interpolates numeric x/y natively,
+     but cannot tween between two different calc() strings — it would snap
+     instead of animate, which is the jump this whole sequence was suffering
+     from. ResizeObserver keeps them correct through window resizes. */
+  const merchImageRef = useRef(null);
+  const [merchBox, setMerchBox] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    if (isMobile) return;
+    const node = merchImageRef.current;
+    if (!node) return;
+
+    const measure = () => {
+      setMerchBox({ width: node.offsetWidth, height: node.offsetHeight });
+    };
+    measure();
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isMobile]);
+
   useEffect(() => {
     const t = setTimeout(() => setMounted(true), 100);
     return () => clearTimeout(t);
@@ -1283,6 +1333,226 @@ export default function HeroSection() {
     target: containerRef,
     offset: ["start start", "end end"]
   });
+
+  /* ── One section per scroll gesture (desktop only) ─────────────────
+     The hero is a 450vh section whose scroll progress drives five states, with
+     thresholds at 0.15 / 0.42 / 0.72 / 0.85. Native scrolling is continuous, so
+     a single fast wheel flick or trackpad swipe covers several hundred pixels
+     and crosses two or three of those thresholds at once — which is why the page
+     appeared to shoot to the bottom.
+
+     This intercepts wheel input while the hero is on screen and converts it into
+     discrete steps: one gesture moves exactly one section, no matter how hard
+     it's thrown.
+
+     How it works:
+       - preventDefault stops the browser's own scrolling, so distance travelled
+         no longer depends on how fast the wheel spun. The listener must be
+         { passive: false } or preventDefault is ignored.
+       - STOPS are absolute progress values, one per state, each sitting in the
+         MIDDLE of its band rather than on a threshold. Landing mid-band means a
+         sub-pixel rounding error can't flip the state back and forth.
+       - `animating` gates input for the duration of the smooth scroll. Without
+         it, the inertia tail of one trackpad swipe would immediately queue
+         several more steps.
+
+     Deliberately scoped:
+       - Desktop only. Touch scrolling is untouched, and the mobile hero is a
+         separate flat-flow tree that should scroll normally.
+       - Released at both ends: at the last stop a further downward gesture is
+         allowed through so the page continues into the sections below the hero,
+         and at the first stop an upward one scrolls back to the top. Otherwise
+         the hero would trap the page.
+       - Skipped entirely when the user prefers reduced motion, since the
+         animated scroll is the whole mechanism. */
+  useEffect(() => {
+    if (isMobile) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    /* `mounted` is a dependency purely to re-run this once the desktop tree has
+       rendered. containerRef is attached to the desktop <section>, so on the
+       very first pass it is still null and an early return here would leave the
+       listener permanently unattached. */
+    const node = containerRef.current;
+    if (!node) return;
+
+    /* One stop per state, positioned inside its band. */
+    const STOPS = [0.05, 0.28, 0.57, 0.78, 0.93];
+
+    let animating = false;
+    let frame = 0;
+
+    /* The authoritative stop index. Tracked explicitly rather than derived from
+       scroll position on every event, because during a tween the page is
+       physically BETWEEN two stops — reading position mid-flight returned
+       whichever stop happened to be nearer, so a second gesture could resolve to
+       the stop we were already leaving and appear to do nothing. That is the
+       "sometimes I have to scroll several times" symptom.
+
+       null means "not yet known"; the first gesture resolves it from position. */
+    let index = null;
+
+    /* Duration of one section step, in ms. THE knob for scroll speed. */
+    const STEP_MS = 900;
+
+    /* Hand-rolled scroll tween instead of window.scrollTo({ behavior: "smooth" }).
+       Two reasons the native version was still fast:
+
+         1. Its duration is fixed by the browser (roughly 300ms in Chrome) and
+            cannot be configured, so the step was always a quick snap regardless
+            of anything set here.
+         2. index.css sets `scroll-behavior: smooth` on html, which makes the
+            browser own the animation for ANY programmatic scroll — including a
+            plain scrollTo — so its timing could not be overridden.
+
+       Driving scrollTop frame by frame takes that away from the browser: the
+       duration is exactly STEP_MS and the easing is ours. `behavior: "instant"`
+       on each frame is what defeats the stylesheet's scroll-behavior, which
+       would otherwise try to smooth each individual step and fight this. */
+    const glideTo = (target) => {
+      cancelAnimationFrame(frame);
+
+      const start = window.scrollY;
+      const distance = target - start;
+      if (Math.abs(distance) < 1) {
+        animating = false;
+        return;
+      }
+
+      const startTime = performance.now();
+      /* easeInOutCubic — symmetric, so it accelerates and settles evenly. An
+         ease-out curve front-loads the movement and reads as a snap even over a
+         long duration. */
+      const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+      const tick = (now) => {
+        const t = Math.min(1, (now - startTime) / STEP_MS);
+        window.scrollTo({ top: start + distance * ease(t), behavior: "instant" });
+
+        if (t < 1) {
+          frame = requestAnimationFrame(tick);
+        } else {
+          /* Released immediately on completion. There is no cooldown tail: the
+             gesture grouping below already prevents a single fling from stepping
+             twice, and an extra delay here only made a deliberate second scroll
+             feel ignored. */
+          animating = false;
+        }
+      };
+
+      frame = requestAnimationFrame(tick);
+    };
+
+    const currentIndex = () => {
+      const { top, height } = node.getBoundingClientRect();
+      const scrollable = height - window.innerHeight;
+      if (scrollable <= 0) return 0;
+
+      const progress = Math.min(1, Math.max(0, -top / scrollable));
+
+      /* Nearest stop, so a step always moves relative to where the page
+         actually is — including after a scrollbar drag or an anchor jump. */
+      let nearest = 0;
+      let best = Infinity;
+      STOPS.forEach((stop, i) => {
+        const d = Math.abs(stop - progress);
+        if (d < best) {
+          best = d;
+          nearest = i;
+        }
+      });
+      return nearest;
+    };
+
+    /* ── Gesture tracking ──
+       A wheel "gesture" is not one event. One trackpad flick emits dozens of
+       wheel events as its inertia decays; a mouse wheel emits one per notch.
+
+       A gesture ends once the event stream has been QUIET for GESTURE_GAP. The
+       important detail is that only events which actually reach the decision
+       point refresh that clock — the swallowed inertia tail does not. Previously
+       every event refreshed it, so a long fling kept the gesture alive
+       indefinitely and the next genuine scroll was still treated as part of it,
+       which is why a step sometimes seemed to be ignored. */
+    const GESTURE_GAP = 140;
+    let gestureEndsAt = 0;
+
+    const onWheel = (event) => {
+      const { top, height } = node.getBoundingClientRect();
+      const scrollable = height - window.innerHeight;
+      if (scrollable <= 0) return;
+
+      /* Only engage while the hero fills the viewport. The 1px tolerance keeps
+         the handler live at the exact final stop, so a fling's tail can't slip
+         into native scrolling there. */
+      const inRange = top <= 1 && -top <= scrollable + 1;
+      if (!inRange) {
+        index = null;
+        return;
+      }
+
+      const now = performance.now();
+
+      /* Resolve the index from real position only when we don't already know it:
+         on the first gesture, or after the page has been scrolled by some other
+         means (scrollbar drag, anchor jump, re-entering the hero). */
+      if (index === null) index = currentIndex();
+
+      const down = event.deltaY > 0;
+      const target = index + (down ? 1 : -1);
+
+      /* Leaving the hero at either end. Allowed only once the current gesture
+         has fully expired, so the tail of a fling cannot carry the page past the
+         hero — that leak is what sent a fast scroll straight to the bottom. */
+      if (target < 0 || target > STOPS.length - 1) {
+        if (now < gestureEndsAt) {
+          event.preventDefault();
+          gestureEndsAt = now + GESTURE_GAP;
+        } else {
+          index = null;
+        }
+        return;
+      }
+
+      /* Inside the hero every event is ours. preventDefault comes first so
+         nothing that gets swallowed below can reach the browser. */
+      event.preventDefault();
+
+      /* Mid-gesture inertia, or a step still animating — swallow it.
+
+         The window IS extended here, so a decaying fling keeps the gesture alive
+         and cannot trigger a second step once the clock runs out. GESTURE_GAP is
+         deliberately short (140ms) so that as soon as the inertia events stop
+         arriving, the very next deliberate scroll is treated as new. That's the
+         balance: long enough to absorb a fling's tail, short enough that a
+         genuine second scroll is never ignored. */
+      if (now < gestureEndsAt || animating) {
+        gestureEndsAt = now + GESTURE_GAP;
+        return;
+      }
+
+      /* A new gesture: step exactly one section, right now. */
+      index = target;
+      gestureEndsAt = now + GESTURE_GAP;
+      animating = true;
+      glideTo(node.offsetTop + STOPS[target] * scrollable);
+    };
+
+    /* While a step is animating, swallow any wheel event outright. Without this
+       the tween and the browser can both be scrolling at once, which lands the
+       page somewhere between two stops. */
+    const onWheelCapture = (event) => {
+      if (animating) event.preventDefault();
+    };
+
+    window.addEventListener("wheel", onWheelCapture, { passive: false, capture: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      window.removeEventListener("wheel", onWheelCapture, { capture: true });
+      window.removeEventListener("wheel", onWheel);
+      cancelAnimationFrame(frame);
+    };
+  }, [isMobile, mounted]);
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     // Five-state system: Hero → About → Star Night → Merch Horizontal → Merch Vertical
@@ -1314,7 +1584,9 @@ export default function HeroSection() {
     }
   });
 
-  /* ── Carousel Navigation ── */
+  /* ── Carousel Navigation ──
+     nextSlide/prevSlide are the AUTOMATIC steps. The arrow buttons call the
+     goNext/goPrev wrappers below instead, which additionally bump manualStep. */
   const nextSlide = useCallback(() => {
     setCarouselIndex((prev) => (prev + 1) % STAR_NIGHT_IMAGES.length);
   }, []);
@@ -1322,6 +1594,28 @@ export default function HeroSection() {
   const prevSlide = useCallback(() => {
     setCarouselIndex((prev) => (prev - 1 + STAR_NIGHT_IMAGES.length) % STAR_NIGHT_IMAGES.length);
   }, []);
+
+  /* Bumped only by a real click on an arrow. It's a dependency of the autoplay
+     effect, so incrementing it tears down the running interval and starts a
+     fresh one — which is what gives a manual step a full 8s dwell instead of
+     being cut short by whatever time was left on the old timer.
+
+     A counter rather than a boolean: two clicks in a row must each be a distinct
+     value or the effect wouldn't re-run on the second one. And deliberately NOT
+     carouselIndex, which also changes on auto-advance and so would restart the
+     timer on every automatic tick too — harmless, but it makes the interval
+     meaningless. */
+  const [manualStep, setManualStep] = useState(0);
+
+  const goNext = useCallback(() => {
+    setManualStep((n) => n + 1);
+    nextSlide();
+  }, [nextSlide]);
+
+  const goPrev = useCallback(() => {
+    setManualStep((n) => n + 1);
+    prevSlide();
+  }, [prevSlide]);
 
   /* Auto-advance carousel every 8s when Star Night is active */
   useEffect(() => {
@@ -1331,10 +1625,48 @@ export default function HeroSection() {
       clearInterval(autoPlayRef.current);
     }
     return () => clearInterval(autoPlayRef.current);
-  }, [isStarNight, isMerch, nextSlide]);
+  }, [isStarNight, isMerch, nextSlide, manualStep]);
 
   const transitionConfig = { duration: 4, ease: [0.16, 1, 0.3, 1] };
   const fastTransition = { duration: 2, ease: "easeOut" };
+
+  /* Shared config for every `layout` animation in the merch thumbnail strip.
+     It has to be passed EXPLICITLY to each element that carries `layout`,
+     including the buttons — framer-motion does not inherit a parent's
+     transition for layout animations, and an element without one falls back to
+     a default SPRING. A spring overshoots its target, which is exactly the
+     "bulge out and then settle" on the horizontal-to-vertical switch.
+
+     A tween with a fixed duration cannot overshoot, so the strip eases straight
+     into place. One shared object also keeps the container and its children on
+     the same clock; mixing the 4s transitionConfig on the parent with a spring
+     on the children made them visibly fight each other mid-flight. */
+  const layoutTransition = { duration: 1.2, ease: [0.4, 0, 0.2, 1] };
+
+  /* Carousel slide transition — slow enough to actually watch the slides travel
+     between positions.
+
+     The ease is a gentle symmetric curve rather than the previous
+     [0.32, 0.72, 0, 1]. That one front-loaded almost all the movement into the
+     first third and then crawled, which reads as a snap followed by a drift no
+     matter how long the duration is. Easing in and out evenly is what makes a
+     long duration feel smooth instead of merely slow.
+
+     Still not transitionConfig (4s) — that drives the big scroll-state moves,
+     and a slide change at 4s stops feeling like a transition and starts feeling
+     broken. */
+  const carouselTransition = { duration: 1.6, ease: [0.4, 0, 0.3, 1] };
+
+  /* Signed distance from the active slide, wrapped to the shorter way round the
+     list, so slide 0 sits immediately right of the last slide instead of ten
+     places away. That's what lets the track wrap without a visible jump. */
+  const slideOffset = (i) => {
+    const n = STAR_NIGHT_SLIDES.length;
+    let d = i - carouselIndex;
+    if (d > n / 2) d -= n;
+    if (d < -n / 2) d += n;
+    return d;
+  };
 
   /* Helpers */
   const aboutOnly = isAbout && !isStarNight;
@@ -1472,8 +1804,11 @@ export default function HeroSection() {
           transition={transitionConfig}
         >
           <div className="absolute bottom-0 flex justify-center items-center pointer-events-none" style={{ transform: "translateY(50%)" }}>
-            {/* Increased max-width and base width to match 125% zoom */}
-            <img src={mandala} alt="" aria-hidden="true" draggable="false" className="w-[65vw] max-w-[900px] min-w-[500px] h-auto opacity-30 animate-rotate-ccw shrink-0" style={{ animationDuration: "35s" }} />
+            {/* min-w-[500px] removed: on a short laptop screen it forced the
+                mandala wider than its 65vw budget, which is what pushed it out
+                from under the clock and into the About text. 65vw with a max
+                cap scales cleanly at every width. */}
+            <img src={mandala} alt="" aria-hidden="true" draggable="false" className="w-[65vw] max-w-[900px] h-auto opacity-30 animate-rotate-ccw shrink-0" style={{ animationDuration: "35s" }} />
           </div>
         </motion.div>
 
@@ -1565,7 +1900,7 @@ export default function HeroSection() {
             ============================================================== */}
 
         <motion.div
-          className="absolute top-[14vh] left-[6vw] w-full max-w-2xl lg:max-w-3xl z-30"
+          className="absolute top-[14vh] left-[6vw] z-30"
           initial={false}
           animate={{
             opacity: aboutOnly ? 1 : 0,
@@ -1573,27 +1908,54 @@ export default function HeroSection() {
             x: aboutOnly ? "0px" : (isStarNight ? "0px" : "-50px"),
           }}
           transition={transitionConfig}
-          style={{ pointerEvents: aboutOnly ? "auto" : "none", transformOrigin: "center center" }}
+          style={{
+            width: "42vw",
+            maxWidth: "760px",
+            pointerEvents: aboutOnly ? "auto" : "none",
+            transformOrigin: "center center",
+          }}
         >
           <div className="flex items-end gap-2">
-            <img src={mrImg} alt="Mridang" className="h-[90px] lg:h-[130px] w-auto object-contain" />
+            <img
+              src={mrImg}
+              alt="Mridang"
+              className="w-auto shrink-0 object-contain"
+              /* Was h-[90px] lg:h-[130px] — a step change at one breakpoint.
+                 Tracking the heading's own size keeps the pair matched. */
+              style={{ height: "clamp(56px, 8.5vw, 130px)" }}
+            />
             <h2
-              className="font-dorsa text-white text-[80px] lg:text-[130px] leading-[0.7] tracking-widest uppercase mb-[-8px] lg:mb-[-12px]"
-              style={{ transform: "scaleY(1.35)", transformOrigin: "bottom left" }}
+              className="font-dorsa text-white leading-[0.7] tracking-widest uppercase"
+              style={{
+                fontSize: "clamp(48px, 8.5vw, 130px)",
+                marginBottom: "clamp(-12px, -0.8vw, -6px)",
+                transform: "scaleY(1.35)",
+                transformOrigin: "bottom left",
+              }}
             >
               INCOMING
             </h2>
           </div>
+          {/* max-w-2xl removed: it fought the 42vw parent, so the copy stopped
+              growing while the column kept going. The parent is the one width
+              that should govern here. */}
           <p
-            className="text-white/80 font-sans text-xl lg:text-[26px] leading-[1.8] max-w-2xl text-justify font-medium"
-            style={{ marginTop: "40px" }}
+            className="text-white/80 font-sans text-justify font-medium"
+            style={{
+              fontSize: "clamp(13px, 1.45vw, 26px)",
+              lineHeight: 1.8,
+              marginTop: "clamp(16px, 2.6vh, 40px)",
+            }}
           >
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
             incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
             exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Ut enim ad
             minim veniam, quis nostrud exercitation laboris ut aliqui.
           </p>
-          <div className="flex flex-wrap items-center gap-6" style={{ marginTop: "40px" }}>
+          <div
+            className="flex flex-wrap items-center"
+            style={{ gap: "clamp(12px, 1.6vw, 24px)", marginTop: "clamp(16px, 2.6vh, 40px)" }}
+          >
             <Button variant="explore">EXPLORE</Button>
             <Button variant="register">REGISTER</Button>
           </div>
@@ -1665,79 +2027,115 @@ export default function HeroSection() {
         >
           {/* Carousel Container */}
           <div className="relative w-full flex flex-col items-center" style={{ marginTop: "24vh" }}>
-            {/* ── Image Carousel ── */}
-            {/* Expanded width to 85vw and max-width to 1200px, height to 55vh */}
+            {/* ── Image Carousel ──
+                85vw wide, capped at 1200px, 55vh tall. This box is the
+                positioning context every slide is placed against. */}
             <div className="relative w-[85vw] max-w-[1200px]" style={{ height: "55vh" }}>
-              <div className="gradient-ring absolute left-1/2 top-0 rounded-[16px] overflow-hidden"
-                style={{ width: "42vw", maxWidth: "600px", height: "100%", transform: "translateX(-50%)", zIndex: 3, padding: "6px" }}
-              >
-                <div className="group w-full h-full rounded-[12px] overflow-hidden bg-black/20 relative cursor-pointer">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={carouselIndex}
-                      className="absolute inset-0 transition-all duration-500 group-hover:grayscale"
-                      initial={{ opacity: 0, x: 60, scale: 0.3 }}
-                      animate={{ opacity: 1, x: 0, scale: 1 }}
-                      exit={{ opacity: 0, x: -60, scale: 0.3 }}
-                      transition={{ duration: 0.5, ease: "easeInOut" }}
-                    >
-                      {/* Blurred backdrop for "contain" slides — see the mobile
-                          carousel for the full reasoning. The grayscale hover
-                          moved to this wrapper so both layers desaturate
-                          together; on the image alone the bars would have
-                          stayed colourful while the painting went grey. */}
-                      {(STAR_NIGHT_SLIDES[carouselIndex].fit ?? "cover") === "contain" && (
+              {/* ── Coverflow track ──
+                Rewritten from three independent frames (a centre one that
+                cross-faded via AnimatePresence, plus two static "peek" images
+                that only ever re-pointed their src) into ONE track where every
+                slide is a persistent element positioned by its distance from the
+                active index.
+
+                That's the fix for the transition. Before, the centre image was
+                unmounted and a new one faded in, while the side images silently
+                swapped their src — so nothing actually travelled between
+                positions. Now each slide has a real x/scale/opacity for every
+                offset, and changing carouselIndex re-targets all of them at
+                once: the right slide glides into the centre while the centre
+                slide simultaneously shrinks and slides out to the left, and the
+                far slides fade in behind. One continuous, synchronised motion,
+                and it works identically in reverse.
+
+                Slides beyond ±1 are parked at the ±1 position with opacity 0,
+                so an incoming slide emerges from behind its neighbour instead of
+                flying in from off-screen. */}
+              {STAR_NIGHT_SLIDES.map((slide, i) => {
+                const offset = slideOffset(i);
+                const isCentre = offset === 0;
+                const isAdjacent = Math.abs(offset) === 1;
+                /* Clamp to ±1 so distant slides stack at the edges rather than
+                   animating across the whole viewport. */
+                const clamped = Math.max(-1, Math.min(1, offset));
+
+                return (
+                  <motion.div
+                    key={slide.title}
+                    className={`absolute overflow-hidden ${isCentre ? "gradient-ring group cursor-pointer rounded-[16px]" : "rounded-[12px]"}`}
+                    initial={false}
+                    animate={{
+                      /* A plain NUMBER, read as a percentage of the slide's own
+                         width. Not a calc() string: framer-motion tweens numeric
+                         x natively but cannot interpolate between two different
+                         calc expressions, which would snap instead of glide.
+
+                         The -50% centring is handled by marginLeft in `style`
+                         below, so this value is purely the offset from centre:
+                         0 for the active slide, ±78 for its neighbours. */
+                      x: `${clamped * 78}%`,
+                      scale: isCentre ? 1 : 0.74,
+                      opacity: isCentre ? 1 : (isAdjacent ? 0.55 : 0),
+                    }}
+                    transition={carouselTransition}
+                    style={{
+                      left: "50%",
+                      top: 0,
+                      width: "42vw",
+                      maxWidth: "600px",
+                      height: "100%",
+                      /* Half-width pull to centre the slide on left:50%.
+                         Mirrors width's own clamp — 42vw capped at 600px — so
+                         half of it is 21vw capped at 300px. max() is correct
+                         here rather than min(): with negative numbers the
+                         "smaller magnitude" value is the LARGER one, so max()
+                         caps the pull at -300px once 21vw would exceed it. */
+                      marginLeft: "max(-21vw, -300px)",
+                      padding: isCentre ? "6px" : 0,
+                      /* zIndex is NOT animated: framer-motion would interpolate
+                         it through fractional values, and a slide passing
+                         through z 2 mid-flight flickers above its neighbour.
+                         Set directly, it switches cleanly. */
+                      zIndex: isCentre ? 3 : 1,
+                      pointerEvents: isCentre ? "auto" : "none",
+                    }}
+                  >
+                    <div className={`relative h-full w-full overflow-hidden bg-black/20 ${isCentre ? "rounded-[12px]" : "rounded-[10px]"}`}>
+                      {/* Blurred backdrop for "contain" slides — fills the
+                          letterbox strips with the artwork's own colours so the
+                          frame reads full without cropping the painting. */}
+                      {(slide.fit ?? "cover") === "contain" && (
                         <img
-                          src={STAR_NIGHT_SLIDES[carouselIndex].src}
+                          src={slide.src}
                           alt=""
                           aria-hidden="true"
                           draggable="false"
-                          className="absolute inset-0 w-full h-full scale-110 object-cover blur-2xl"
+                          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
                         />
                       )}
                       <img
-                        src={STAR_NIGHT_SLIDES[carouselIndex].src}
-                        alt={STAR_NIGHT_SLIDES[carouselIndex].title}
-                        /* object-fit is per-slide, same as mobile — see the
-                           `fit` note on STAR_NIGHT_SLIDES. */
-                        className="relative w-full h-full"
-                        style={{ objectFit: STAR_NIGHT_SLIDES[carouselIndex].fit ?? "cover" }}
+                        src={slide.src}
+                        alt={isCentre ? slide.title : ""}
+                        aria-hidden={isCentre ? undefined : true}
+                        draggable="false"
+                        className="relative h-full w-full transition-all duration-500 group-hover:grayscale"
+                        style={{ objectFit: slide.fit ?? "cover" }}
                       />
-                    </motion.div>
-                  </AnimatePresence>
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-400 z-10">
-                    <button className="view-event-btn">
-                      <span>View Event</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Left peek image */}
-              <motion.div
-                className="absolute top-[8%] rounded-[12px] overflow-hidden"
-                initial={false}
-                animate={{ x: starNightOnly ? "0%" : "40%", opacity: starNightOnly ? 0.6 : 0 }}
-                transition={{ ...transitionConfig, delay: starNightOnly ? 1.5 : 0 }}
-                style={{ left: "0", width: "30vw", maxWidth: "360px", height: "80%", zIndex: 1 }}
-              >
-                <img src={STAR_NIGHT_IMAGES[(carouselIndex - 1 + STAR_NIGHT_IMAGES.length) % STAR_NIGHT_IMAGES.length]} alt="" className="w-full h-full object-cover" />
-              </motion.div>
-
-              {/* Right peek image */}
-              <motion.div
-                className="absolute top-[8%] rounded-[12px] overflow-hidden"
-                initial={false}
-                animate={{ x: starNightOnly ? "0%" : "-40%", opacity: starNightOnly ? 0.6 : 0 }}
-                transition={{ ...transitionConfig, delay: starNightOnly ? 1.5 : 0 }}
-                style={{ right: "0", width: "30vw", maxWidth: "360px", height: "80%", zIndex: 1 }}
-              >
-                <img src={STAR_NIGHT_IMAGES[(carouselIndex + 1) % STAR_NIGHT_IMAGES.length]} alt="" className="w-full h-full object-cover" />
-              </motion.div>
+                      {isCentre && (
+                        <div className="absolute inset-0 z-10 flex items-center justify-center opacity-0 transition-opacity duration-400 group-hover:opacity-100">
+                          <button className="view-event-btn">
+                            <span>View Event</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
 
               {/* Left Arrow */}
               <button
-                onClick={prevSlide}
+                onClick={goPrev}
                 className="carousel-arrow carousel-arrow-prev absolute left-[-4vw] top-1/2 z-10"
                 aria-label="Previous slide"
               >
@@ -1757,7 +2155,7 @@ export default function HeroSection() {
               {/* Right Arrow */}
               {/* Right Arrow */}
               <button
-                onClick={nextSlide}
+                onClick={goNext}
                 className="carousel-arrow carousel-arrow-next absolute right-[-4vw] top-1/2 z-10"
                 aria-label="Next slide"
               >
@@ -2000,18 +2398,29 @@ export default function HeroSection() {
           transition={transitionConfig}
           style={{ pointerEvents: isMerch ? "auto" : "none" }}
         >
-          <motion.div
-            layout
+          {/* `layout` removed here too. Nothing in this subtree changes its box
+              any more — the thumbnails moved to absolute positioning — so a
+              layout animation had nothing left to do except risk re-introducing
+              the scaleX/scaleY distortion on everything inside. */}
+          <div
             className="w-full flex items-center justify-center gap-[6vw] px-[8%]"
             style={{ marginTop: "-4vh" }}
           >
-            {/* ── Left: Product Image + Thumbnails ── */}
-            <motion.div
-              layout
-              className={`flex ${isMerchVertical ? "flex-row items-center gap-[2vw]" : "flex-col items-center"} shrink-0`}
-            >
-              {/* Main product image */}
-              <motion.div layout className="relative" style={{ width: "clamp(260px, 30vw, 400px)", height: "clamp(280px, 38vh, 440px)" }}>
+            {/* ── Left: Product Image + Thumbnails ──
+                `layout` removed from this column and from the image box below.
+                Both boxes change shape when the strip flips axis, and a layout
+                animation implements that as a scaleX/scaleY tween that every
+                descendant inherits — including the thumbnails, which is what
+                stretched them into rectangles on the way across. A plain CSS
+                transition on flex-direction's effects is enough here, since the
+                only thing that needs to move smoothly is the strip, and it now
+                animates its own x/y. */}
+            <div className="shrink-0">
+              {/* Main product image. `relative` matters: it's the positioning
+                  context the thumbnail strip anchors to, which is what lets the
+                  strip travel from "below, centred" to "right, centred" as one
+                  continuous move. */}
+              <div ref={merchImageRef} className="relative shrink-0" style={{ width: "clamp(260px, 30vw, 400px)", height: "clamp(280px, 38vh, 440px)" }}>
                 <AnimatePresence mode="wait">
                   <motion.img
                     key={merchProductIndex}
@@ -2025,36 +2434,109 @@ export default function HeroSection() {
                     transition={{ duration: 0.4, ease: "easeInOut" }}
                   />
                 </AnimatePresence>
-              </motion.div>
 
-              {/* Thumbnails - Automatically animates layout changes */}
-              <motion.div
-                layout
-                className={`flex ${isMerchVertical ? "flex-col" : "flex-row"} gap-3 ${isMerchVertical ? "mt-0" : "mt-4"}`}
-                transition={transitionConfig}
-              >
-                {MERCH_PRODUCTS.map((product, i) => (
-                  <motion.button
-                    layout
-                    key={product.label}
-                    onClick={() => setMerchProductIndex(i)}
-                    className={`merch-thumb w-[64px] h-[64px] rounded-md overflow-hidden transition-colors duration-300 ${i === merchProductIndex
-                      ? "merch-thumb-active border-2 border-white/80"
-                      : "border border-white/30 opacity-70 hover:opacity-100"
-                      }`}
-                  >
-                    <img
-                      src={product.src}
-                      alt={product.label}
-                      className="w-full h-full object-cover"
-                    />
-                  </motion.button>
-                ))}
-              </motion.div>
-            </motion.div>
+                {/* ── Thumbnail strip ──
+                    Every thumbnail is ABSOLUTELY POSITIONED against the product
+                    image box, and only x/y are animated. Nothing here is in
+                    flex flow and nothing uses `layout`.
 
-            {/* ── Right: Title + Description + CTA ── */}
-            <motion.div layout className="flex flex-col max-w-lg">
+                    That's the whole trick, and it's why the earlier attempts
+                    looked wrong:
+
+                    1. `layout` animates a box change by tweening scaleX/scaleY.
+                       The strip's box went from a wide row to a tall column, so
+                       mid-flight everything inside was squashed on one axis and
+                       stretched on the other — the rectangle the squares passed
+                       through. The plain <img> in each button can't be
+                       scale-corrected, so the artwork distorted too.
+
+                    2. Switching the parent between flex-col and flex-row is not
+                       animatable. flex-direction has no interpolation, so the
+                       container SNAPPED to its new position and only then did
+                       the thumbs tween. That is the "moves horizontally first,
+                       then goes vertical" step.
+
+                    With absolute positioning there is no reflow at all. Each
+                    thumb has one start coordinate and one end coordinate, and
+                    framer-motion interpolates both axes simultaneously — so a
+                    thumb travelling from the row into the column moves
+                    diagonally, on a single continuous path, at the same time as
+                    every other thumb. The row visibly folds into the column.
+
+                    Row:    laid out left-to-right, centred under the product.
+                    Column: stacked bottom-to-top to the right of the product,
+                            item 0 highest so the reading order is preserved. */}
+                {(() => {
+                  const THUMB = 60;
+                  const GAP = 12;
+                  const STEP = THUMB + GAP;
+                  const COUNT = MERCH_PRODUCTS.length;
+                  const LAST = COUNT - 1;
+                  const SPAN = THUMB * COUNT + GAP * LAST;
+
+                  /* The ROW position is the element's real CSS position, set
+                     with calc() and needing no measurement — so the thumbnails
+                     are always laid out and visible even before the observer has
+                     reported, and even if it never fires.
+
+                     x/y then animate the DELTA from that row slot to the column
+                     slot. Deltas are plain numbers, which framer-motion can
+                     tween, and both axes run off the same clock so each thumb
+                     glides along one diagonal path rather than stepping sideways
+                     and then down.
+
+                     COL_GAP / COL_RISE are the only two knobs for where the
+                     stack lands. COL_GAP pushes it further right of the image;
+                     COL_RISE lifts it above vertical centre (negative = up).
+                     Neither affects the row state. */
+                  const COL_GAP = -25;
+                  const COL_RISE = -15;
+
+                  const rowLeft = (i) => (merchBox.width - SPAN) / 2 + i * STEP;
+                  const rowTop = merchBox.height + 16;
+                  const colLeft = merchBox.width + COL_GAP;
+                  const colTop = (i) => (merchBox.height - SPAN) / 2 + COL_RISE + i * STEP;
+
+                  return MERCH_PRODUCTS.map((product, i) => (
+                    <motion.button
+                      key={product.label}
+                      onClick={() => setMerchProductIndex(i)}
+                      className={`merch-thumb absolute overflow-hidden rounded-md ${i === merchProductIndex ? "merch-thumb-active" : "opacity-70 hover:opacity-100"}`}
+                      /* Row slot in CSS, so it renders correctly with zero JS.
+                         50%/100% resolve against the image box, which is this
+                         element's positioning context. */
+                      style={{
+                        left: `calc(50% - ${SPAN / 2}px + ${i * STEP}px)`,
+                        top: "calc(100% + 16px)",
+                      }}
+                      initial={false}
+                      animate={{
+                        x: isMerchVertical ? colLeft - rowLeft(i) : 0,
+                        y: isMerchVertical ? colTop(LAST - i) - rowTop : 0,
+                      }}
+                      /* whileHover, not a CSS :hover transform — it composes
+                         with the animated x/y instead of being overwritten by
+                         the inline transform framer-motion writes. */
+                      whileHover={{ scale: 1.08 }}
+                      whileTap={{ scale: 0.96 }}
+                      transition={layoutTransition}
+                    >
+                      <img
+                        src={product.src}
+                        alt={product.label}
+                        className="h-full w-full rounded-[6px] object-cover"
+                      />
+                    </motion.button>
+                  ));
+                })()}
+              </div>
+            </div>
+
+            {/* ── Right: Title + Description + CTA ──
+                `layout` removed here too: its box shifts when the left column
+                changes shape, and the resulting scale tween was distorting this
+                text the same way it distorted the thumbnails. */}
+            <div className="flex flex-col max-w-lg">
               <div className="flex items-center gap-3 mb-6">
                 <img src={mrImg} alt="Mridang" className="h-[50px] lg:h-[65px] w-auto object-contain" />
                 <h2
@@ -2075,9 +2557,9 @@ export default function HeroSection() {
               <div className="mt-8">
                 <Button variant="explore">Shop Now</Button>
               </div>
-            </motion.div>
+            </div>
 
-          </motion.div>
+          </div>
         </motion.div>
 
       </div>

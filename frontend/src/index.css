@@ -509,14 +509,24 @@ button {
   background: rgba(255, 255, 255, 0.06);
   border: 1.5px solid rgba(255, 255, 255, 0.12);
   cursor: pointer;
-  transition: all 0.3s ease;
+  /* Named properties, NOT `all`. `transition: all` also covered `transform`,
+     and on the desktop merch strip framer-motion rewrites the inline transform
+     every frame — CSS then tried to ease each of those values in turn, which
+     lagged the thumbnails behind their real position and smeared their shape.
+     Colour and shadow are the only things that should ease here. */
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
   flex-shrink: 0;
 }
 
 .merch-thumb:hover {
   border-color: rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.1);
-  transform: scale(1.08);
+  /* No transform here — the desktop strip drives hover scale through
+     framer-motion's whileHover so it composes with the x/y it already owns.
+     A CSS transform would be overwritten by that inline transform anyway. */
 }
 
 .merch-thumb-active {
@@ -993,10 +1003,15 @@ button {
      leftover width splits evenly between the five tabs — so the
      row fills exactly 663 without hardcoding per-word widths. */
   justify-content: space-between;
-  flex: 0 1 663px;
+  /* flex-basis is clamped rather than a flat 663px. At the lg breakpoint
+     (1024px) the old basis plus the logos and the SIGN UP button added up to
+     more than the bar could hold, so the button was pushed past the right edge
+     and clipped. Letting the pill give width back keeps every item on screen
+     from 1024px up, and it still reaches the Figma 663 once there's room. */
+  flex: 0 1 clamp(420px, 52vw, 663px);
   align-self: flex-end;
-  height: 60px;
-  padding: 0 28px;
+  height: clamp(48px, 4.6vw, 60px);
+  padding: 0 clamp(14px, 2.2vw, 28px);
   border-radius: 20px;
   background-color: transparent;
   box-shadow: 0 2px 7.8px 0 rgba(0, 0, 0, 0.4);
@@ -1013,9 +1028,13 @@ button {
 .nav-menu-link {
   font-family: var(--font-sans);
   /* Figma tab box: 83 x 25 for "Schedule". 25 is the line box;
-     18px + 0.02em tracking is what measures ~83 wide in Inter. */
-  font-size: 18px;
-  line-height: 25px;
+     18px + 0.02em tracking is what measures ~83 wide in Inter.
+
+     Clamped so the six labels shrink with the pill instead of holding 18px
+     until they overflow it. 18px is still the value once the window is wide
+     enough for the full 663px pill, so the Figma spec is unchanged there. */
+  font-size: clamp(13px, 1.35vw, 18px);
+  line-height: 1.4;
   font-weight: 400;
   color: rgba(255, 255, 255, 0.85);
   letter-spacing: 0.02em;
