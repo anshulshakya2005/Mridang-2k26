@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback, useId } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, useScroll, useMotionValueEvent, AnimatePresence } from "framer-motion";
 import radioImg from "../assets/Radio.webp";
 import radioControl from "../assets/radio-control.webp";
@@ -211,6 +212,10 @@ function HeroSectionMobile() {
   const [merchIndex, setMerchIndex] = useState(0);
   const [mounted, setMounted] = useState(false);
   const COUNTDOWN_UNITS = useCountdown();
+  /* Client-side navigation. Button also accepts an `href`, but that renders an
+     <a> and triggers a full document reload, discarding the SPA state and
+     re-downloading the bundle. */
+  const navigate = useNavigate();
 
   useEffect(() => {
     const t = setTimeout(() => setMounted(true), 80);
@@ -674,8 +679,8 @@ function HeroSectionMobile() {
             className="hero-m-about-cta flex shrink-0 items-center gap-3"
             style={{ marginTop: "clamp(36px, 8vh, 30px)" }}
           >
-            <Button variant="explore">EXPLORE</Button>
-            <Button variant="register">REGISTER</Button>
+            <Button variant="explore" onClick={() => navigate("/schedule")}>EXPLORE</Button>
+            <Button variant="register" onClick={() => navigate("/events")}>REGISTER</Button>
           </div>
 
           {/* ── Photo collage ──
@@ -942,7 +947,7 @@ function HeroSectionMobile() {
           className="flex justify-center"
           style={{ marginTop: "clamp(32px, 5.5vh, 36px)" }}
         >
-          <Button variant="explore">EXPLORE</Button>
+          <Button variant="explore" onClick={() => navigate("/events")}>EXPLORE</Button>
         </div>
       </div>
 
@@ -1057,7 +1062,7 @@ function HeroSectionMobile() {
           className="flex justify-center"
           style={{ marginTop: "clamp(44px, 7vh, 72px)" }}
         >
-          <Button variant="explore">Shop Now</Button>
+          <Button variant="explore" onClick={() => navigate("/merch")}>Shop Now</Button>
         </div>
       </div>
 
@@ -1333,6 +1338,10 @@ const MERCH_PRODUCTS = [
 export default function HeroSection() {
   const isMobile = useIsMobile();
   const COUNTDOWN_UNITS = useCountdown();
+  /* Client-side navigation — see the note in HeroSectionMobile. Called
+     unconditionally, before the isMobile early-return below, because hooks must
+     run in the same order on every render. */
+  const navigate = useNavigate();
   const [mounted, setMounted] = useState(false);
   const containerRef = useRef(null);
 
@@ -2019,8 +2028,8 @@ export default function HeroSection() {
             className="flex flex-wrap items-center"
             style={{ gap: "clamp(12px, 1.6vw, 24px)", marginTop: "clamp(16px, 2.6vh, 40px)" }}
           >
-            <Button variant="explore">EXPLORE</Button>
-            <Button variant="register">REGISTER</Button>
+            <Button variant="explore" onClick={() => navigate("/schedule")}>EXPLORE</Button>
+            <Button variant="register" onClick={() => navigate("/events")}>REGISTER</Button>
           </div>
         </motion.div>
 
@@ -2323,7 +2332,7 @@ export default function HeroSection() {
             animate={{ opacity: starNightOnly ? 1 : 0 }}
             transition={fastTransition}
           >
-            <Button variant="explore">EXPLORE</Button>
+            <Button variant="explore" onClick={() => navigate("/events")}>EXPLORE</Button>
           </motion.div>
         </motion.div>
 
@@ -2671,7 +2680,7 @@ export default function HeroSection() {
                   never changes and there is nothing for the centring to
                   compensate for. The button simply drops. This is the knob. */}
               <div className="mt-8" style={{ transform: "translateY(26px)" }}>
-                <Button variant="explore">Shop Now</Button>
+                <Button variant="explore" onClick={() => navigate("/merch")}>Shop Now</Button>
               </div>
             </div>
 
