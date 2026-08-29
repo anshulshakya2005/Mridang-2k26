@@ -1,14 +1,24 @@
 @import url('https://fonts.googleapis.com/css2?family=Dorsa&display=swap');
 .events-page {
   width: 100%;
+
+  /* svh so the height does not change when the mobile URL bar hides.
+     Plain 100vh resizes the page mid-scroll, which is what made the
+     viewport drift up and down. 100vh first as the fallback. */
   min-height: 100vh;
+  min-height: 100svh;
 
   padding: 115px 48px 60px;
 
   color: white;
 
-  /* DON'T create a separate vertical scrollbar */
+  /* DON'T create a separate vertical scrollbar.
+     clip rather than hidden: once one axis is not `visible` the other
+     computes to `auto`, so `hidden` was quietly making this a nested
+     scroll container and touch swipes could get captured by it.
+     `clip` clips with no scroll container. hidden first as fallback. */
   overflow-x: hidden;
+  overflow-x: clip;
 
   background:
     linear-gradient(

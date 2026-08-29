@@ -161,9 +161,45 @@ body {
   background-attachment: fixed;
   background-repeat: no-repeat;
   background-color: #0a0000;
+
+  /* svh = "small viewport height", i.e. the height with the mobile URL
+     bar VISIBLE. Plain 100vh tracks the *large* viewport, so it grows
+     and shrinks as the toolbar hides on scroll - which resizes the page
+     mid-scroll and makes the viewport drift up and down. Same two-line
+     pattern already used by .hero-m-screen. The 100vh line stays first
+     as the fallback for browsers without svh. */
   min-height: 100vh;
+  min-height: 100svh;
+
+  /* Left as `hidden` on purpose. Overflow set on body PROPAGATES to the
+     viewport while html's overflow is `visible`, so this never made body
+     a nested scroll container the way it does on a normal element - and
+     the desktop hero relies on a `position: sticky` container, whose
+     scrollport must stay the viewport. Not worth changing. The nested
+     scroll containers that did need fixing were .events-page and
+     .schedule-page, which are ordinary elements. */
   overflow-x: hidden;
+
   position: relative;
+}
+
+/* background-attachment: fixed is the single most expensive thing on a
+   touch device: iOS Safari effectively ignores it, and Chrome Android
+   repaints the whole backdrop every scroll frame - costly here because
+   the page also carries several MB of imagery. Switching to `scroll` on
+   small screens removes that per-frame repaint.
+
+   Visually this is close to imperceptible on these pages: .events-page
+   and .schedule-page lay a 0.72-0.95 opaque crimson gradient over the
+   top, plus the body::before wash further down this file, so almost
+   none of BG1 reads through anyway.
+
+   NOTE: deliberately not done with a fixed pseudo-element - body::before
+   is already taken by the crimson gradient overlay below. */
+@media (max-width: 1024px) {
+  body {
+    background-attachment: scroll;
+  }
 }
 
 /* Deep crimson/maroon overlay — two layers for richness */
