@@ -935,8 +935,8 @@ function HeroSectionMobile() {
           className="font-sans mx-auto max-w-[38ch] text-center font-medium leading-[1.7] text-white/70"
           style={{ ...smallText, marginTop: "clamp(28px, 5vh, 52px)" }}
         >
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-          Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+          Events that bring people together and energy that refuses to sit still.
+          Big moments, loud cheers, and a little bit of madness&mdash;just how we like it.
         </p>
         <div
           className="flex justify-center"
@@ -1037,12 +1037,25 @@ function HeroSectionMobile() {
           className="font-sans mx-auto max-w-[38ch] text-center font-medium leading-[1.8] text-white/80"
           style={{ ...smallText, marginTop: "clamp(28px, 5vh, 52px)" }}
         >
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-          incididunt ut labore et dolore magna aliqua.
+          Merchandise that lets you wear the vibe, not just the logo. Pieces with a little
+          tradition, a little attitude, and a whole lot of personality. Made to rep Mridang
+          long after the music stops and the lights go down.
+          {/* Block-level span in the same <p>, matching how the About tagline is
+              handled: one paragraph semantically, its own line visually. No
+              whitespace-nowrap — at the mobile type floor this line would
+              overflow the panel gutters on a 320px screen. */}
+          <span className="mt-2 block font-bold text-white">
+            Old roots. Fresh fits. Same soul.
+          </span>
         </p>
+        {/* The previous value was clamp(32px, 5.5vh, 16px) — a malformed clamp,
+            since the max (16px) is below the min (32px). CSS resolves that by
+            clamping the max up to the min, so it was pinned at a flat 32px and
+            the 5.5vh never applied. Now a valid range, and larger, which is what
+            actually pushes the button down. */}
         <div
           className="flex justify-center"
-          style={{ marginTop: "clamp(32px, 5.5vh, 16px)" }}
+          style={{ marginTop: "clamp(44px, 7vh, 72px)" }}
         >
           <Button variant="explore">Shop Now</Button>
         </div>
@@ -2290,8 +2303,8 @@ export default function HeroSection() {
               className="text-white/70 font-sans text-center max-w-lg leading-[1.7] font-medium"
               style={{ fontSize: "clamp(14px, 1.6vh, 18px)", marginTop: "1.5vh", padding: "0 20px" }}
             >
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-              Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+              Events that bring people together and energy that refuses to sit still.
+              Big moments, loud cheers, and a little bit of madness&mdash;just how we like it.
             </p>
           </div>
 
@@ -2639,11 +2652,25 @@ export default function HeroSection() {
                 className="text-white/80 font-sans text-justify leading-[1.8] font-medium"
                 style={{ fontSize: "clamp(15px, 1.5vw, 20px)" }}
               >
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-                incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
-                exercitation ullamco laboris nisi ut aliquip ex ea
+                Merchandise that lets you wear the vibe, not just the logo. Pieces with a little
+                tradition, a little attitude, and a whole lot of personality. Made to rep Mridang
+                long after the music stops and the lights go down.
+                {/* text-left overrides the parent's text-justify, which would
+                    otherwise stretch this single short line across the whole
+                    column. Same treatment as the About tagline. */}
+                <span className="mt-3 block whitespace-nowrap text-left font-bold text-white">
+                  Old roots. Fresh fits. Same soul.
+                </span>
               </p>
-              <div className="mt-8">
+              {/* A margin alone barely moves this. The parent row is
+                  `items-center`, so growing this column just re-centres it and
+                  the button ends up almost where it started — roughly half of
+                  any margin added here is cancelled by the re-centring.
+
+                  translateY is applied after layout, so the column's height
+                  never changes and there is nothing for the centring to
+                  compensate for. The button simply drops. This is the knob. */}
+              <div className="mt-8" style={{ transform: "translateY(26px)" }}>
                 <Button variant="explore">Shop Now</Button>
               </div>
             </div>
