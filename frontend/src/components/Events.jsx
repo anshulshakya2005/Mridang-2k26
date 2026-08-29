@@ -11,6 +11,7 @@ import { Button } from "../components/ui/Button";
 import AuthModal from "../components/AuthModal";
 import { useAuth } from "../context/AuthContext";
 import { registerForEvent } from "../lib/authApi";
+import { useScrollLock } from "../hooks/useScrollLock";
 const events = [
   {
     title: "STAR-NIGHT",
@@ -119,21 +120,10 @@ const registrationAnimationRef = useRef(null);
 const registrationLabelAnimationRef = useRef(null);
 
 // Prevent background scrolling when modal is open
-useEffect(() => {
-  if (isModalOpen) {
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-  } else {
-    document.body.style.overflow = '';
-    document.documentElement.style.overflow = '';
-  }
-
-  // Cleanup on unmount
-  return () => {
-    document.body.style.overflow = '';
-    document.documentElement.style.overflow = '';
-  };
-}, [isModalOpen]);
+/* Shared reference-counted lock — see useScrollLock. Managing overflow here
+   directly used to fight the auth modal and the nav drawer, since whichever
+   cleanup ran last decided the page's final scroll state. */
+useScrollLock(isModalOpen);
 
 
 const handleFormChange = (e) => {

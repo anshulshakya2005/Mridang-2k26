@@ -6,6 +6,7 @@ import titleImg from "../assets/titles.svg";
 import { Button } from "./ui/Button";
 import AuthModal from "./AuthModal";
 import { useAuth } from "../context/AuthContext";
+import { useScrollLock } from "../hooks/useScrollLock";
 
 const NAV_LINKS = [
  { label: "Schedule", target: "schedule", isRoute: true },
@@ -32,15 +33,13 @@ export default function Navbar() {
      doesn't scroll the page behind it. The previous value is restored rather
      than hardcoding "auto" — the app sets overflow-x on body, and clobbering it
      would drop that. */
-  useEffect(() => {
-    if (!isDrawerOpen) return;
-
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [isDrawerOpen]);
+  /* Shared reference-counted lock. This previously captured the CURRENT overflow
+     and restored it on close, which was the actual bug behind the page getting
+     stuck: if the drawer opened while the auth modal was already open it
+     captured "hidden", then wrote "hidden" back on close and nothing ever
+     cleared it. The page stayed frozen until some other overlay's cleanup
+     happened to reset it — hence "doesn't scroll until I click a button". */
+  useScrollLock(isDrawerOpen);
 
   /* Escape closes the drawer — expected for any modal-style overlay, and the
      only keyboard route out for users not using touch. */

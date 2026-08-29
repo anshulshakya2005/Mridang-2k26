@@ -12,6 +12,7 @@ import {
   resetPassword,
 } from '../lib/authApi';
 import { useAuth } from '../context/AuthContext';
+import { useScrollLock } from '../hooks/useScrollLock';
 
 const RESEND_COOLDOWN_SECONDS = 30;
 
@@ -94,21 +95,13 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
     }
   };
 
-  // Prevent background scrolling when modal is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      document.documentElement.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-    }
+  /* Prevent background scrolling while the modal is open.
 
-    return () => {
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-    };
-  }, [isOpen]);
+     Uses the shared reference-counted lock rather than writing
+     document.body.style.overflow directly. Three components need this, and when
+     they each managed it alone the last cleanup to run won — which could leave
+     the page frozen with nothing open. See useScrollLock for the detail. */
+  useScrollLock(isOpen);
 
   // Reset state when modal closes
   useEffect(() => {
