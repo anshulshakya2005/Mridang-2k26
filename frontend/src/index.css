@@ -2451,6 +2451,22 @@ button {
   animation: authModalSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ── Mobile gutter (≤767px) ──
+   On phones the card sat almost flush against the screen edges, so the
+   login / signup / OTP / forgot-password panels all get a wider inline
+   inset here. Plain CSS (not a Tailwind `sm:` variant) because unlayered
+   rules always win over the utility layer, so this can't be dropped by
+   the `px-4` on the overlay.
+
+   Scales 20px → 28px across the range and adds the iOS safe-area inset
+   on top, matching the .hero-m-panel gutter convention. */
+@media (max-width: 767px) {
+  .auth-modal-overlay {
+    padding-left: calc(clamp(20px, 6vw, 28px) + env(safe-area-inset-left, 0px));
+    padding-right: calc(clamp(20px, 6vw, 28px) + env(safe-area-inset-right, 0px));
+  }
+}
+
 @keyframes authModalFadeIn {
   from {
     opacity: 0;
