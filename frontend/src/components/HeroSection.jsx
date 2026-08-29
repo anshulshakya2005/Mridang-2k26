@@ -13,17 +13,17 @@ import iiituLogo from "../assets/ChatGPT Image Aug 27, 2026, 02_08_45 AM.png";
    is capitalised — these match the files on disk exactly, which matters because
    Vite resolves imports case-sensitively on Linux CI even though Windows and
    macOS let a wrong case slide. */
-import dancerDenImg from "../assets/dancer_den.jpeg";
-import fashionShowImg from "../assets/fashion_show.jpeg";
-import kaviSammelanImg from "../assets/kavi_sammelan.jpeg";
-import qawwaliImg from "../assets/qawwali.jpeg";
-import rapShowcaseImg from "../assets/rap_showcase.jpg";
-import skitImg from "../assets/Skit.jpg";
-import starNightImg from "../assets/star_night.jpeg";
-import flashMobImg from "../assets/flash_mob.jpeg";
-import battleOfBandsImg from "../assets/battle_of_bands.jpeg";
-import artExhibitionImg from "../assets/art_exhibition.jpeg";
-import djNightImg from "../assets/DJ_night.jpeg";
+import dancerDenImg from "../assets/dancer_den.webp";
+import fashionShowImg from "../assets/fashion_show.webp";
+import kaviSammelanImg from "../assets/kavi_sammelan.webp";
+import qawwaliImg from "../assets/qawwali.webp";
+import rapShowcaseImg from "../assets/rap_showcase.webp";
+import skitImg from "../assets/Skit.webp";
+import starNightImg from "../assets/star_night.webp";
+import flashMobImg from "../assets/flash_mob.webp";
+import battleOfBandsImg from "../assets/battle_of_bands.webp";
+import artExhibitionImg from "../assets/art_exhibition.webp";
+import djNightImg from "../assets/DJ_night.webp";
 import { Button } from "./ui/Button";
 import { useCountdown } from "../hooks/useCountdown";
 
