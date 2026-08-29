@@ -48,7 +48,7 @@ function useIsMobile() {
 /* ── Mobile: the hero's PANEL 1 mandala + countdown ring, stacked
    directly on top of the PANEL 5 footer band so the two connect. The
    ring is rounded-t only, so it reads as sitting on the band. ── */
-function FooterMobile() {
+function FooterMobile({ showCountdown = true }) {
     const COUNTDOWN_UNITS = useCountdown();
 
     return (
@@ -86,7 +86,12 @@ function FooterMobile() {
                 </div>
             </div>
 
-            {/* Countdown ring, sitting on the footer band's top edge */}
+            {/* Countdown ring, sitting on the footer band's top edge.
+                Hidden when showCountdown is false — the Schedule, Events and
+                Merch pages pass that, since a countdown to the fest only makes
+                sense on the landing page. The mandala above stays either way:
+                it's the footer's backdrop, not part of the clock. */}
+            {showCountdown && (
             <div
                 className="relative z-10 flex w-full shrink-0 justify-center"
                 /* vw, not vh. vh changes when the mobile URL bar hides,
@@ -155,6 +160,7 @@ function FooterMobile() {
                     </div>
                 </div>
             </div>
+            )}
 
             <FooterMobileBand />
         </div>
@@ -638,7 +644,17 @@ function FooterDesktopBand() {
     );
 }
 
-export default function Footer() {
+/**
+ * @param {object}  props
+ * @param {boolean} [props.showCountdown=true]
+ *   Mobile only. Set false to drop the countdown ring — used by Schedule, Events
+ *   and Merch, where a countdown to the fest isn't relevant. Defaults to true so
+ *   the homepage keeps it without passing anything.
+ *
+ *   Desktop is unaffected: its clock is part of the band's own layout, which
+ *   reserves horizontal space for it, so removing it there would leave a gap.
+ */
+export default function Footer({ showCountdown = true }) {
     const isMobile = useIsMobile();
 
     /* Sits in normal flow at the end of the page - it scrolls in like any
@@ -649,5 +665,5 @@ export default function Footer() {
        Schedule.css top out at z-index 11) while staying well below the
        event modal (9999) and the auth modal (10000). Nothing here clips,
        so the arc stays visible. */
-    return isMobile ? <FooterMobile /> : <FooterDesktop />;
+    return isMobile ? <FooterMobile showCountdown={showCountdown} /> : <FooterDesktop />;
 }

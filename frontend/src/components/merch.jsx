@@ -973,7 +973,7 @@ if (rotationTimerRef.current) {
         initialMode="login"
       />
 
-      <Footer />
+      <Footer showCountdown={false} />
     </>
   );
 }
