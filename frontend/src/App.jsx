@@ -6,6 +6,7 @@ import Schedule from "./components/Schedule";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
 import ScrollToTop from "./components/ScrollToTop";
+import Passes from "./components/pass";
 import Merch from "./components/merch";
 import AdminApp from "./pages/admin/AdminApp";
 export default function App() {
@@ -25,6 +26,7 @@ export default function App() {
             footer - so it sits alongside the public routes rather than
             inside a shared layout. */}
         <Route path="/admin" element={<AdminApp />} />
+        <Route path="/accommodation" element={<Passes />} />
       </Routes>
     </>
   );
