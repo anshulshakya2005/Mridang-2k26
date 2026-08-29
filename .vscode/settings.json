@@ -1,0 +1,13 @@
+{
+  // VS Code's built-in CSS validator predates Tailwind v4 and flags its
+  // at-rules as "Unknown at rule" - @theme, @apply, @plugin, @variant,
+  // @custom-variant, @source, @reference. They are valid and compile fine
+  // (verified: the @theme tokens land in the built CSS and @theme itself
+  // is compiled away), so the warnings are noise rather than problems.
+  //
+  // Scoped to unknown at-rules only, so genuine CSS errors are still
+  // reported.
+  "css.lint.unknownAtRules": "ignore",
+  "scss.lint.unknownAtRules": "ignore",
+  "less.lint.unknownAtRules": "ignore"
+}
