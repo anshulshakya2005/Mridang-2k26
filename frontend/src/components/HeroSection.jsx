@@ -2000,7 +2000,19 @@ export default function HeroSection() {
           transition={transitionConfig}
           style={{ transformOrigin: "center center" }}
         >
-          <div className="relative w-full h-full overflow-hidden pointer-events-auto">
+          {/* Same trap as the merch footer bar: the wrapper above is
+              pointer-events-none, but this inner div re-enabled them
+              unconditionally so the collage stayed hit-testable at opacity 0.
+              It occupies the right half of the viewport at z-30, which is
+              directly over the star-night EXPLORE button at right-[5%].
+
+              Gated on aboutOnly so the collage is only interactive while the
+              About state is actually showing — which is the only time its
+              hover-to-desaturate does anything anyway. */}
+          <div
+            className="relative w-full h-full overflow-hidden"
+            style={{ pointerEvents: aboutOnly ? "auto" : "none" }}
+          >
             {/* ───────────── IMG 1 ───────────── */}
             <div className="absolute top-0 right-0 w-[24.3%] h-[12%] overflow-hidden">
               <img src={COLLAGE_IMAGES_COL1[0]} alt="" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" />
@@ -2260,8 +2272,17 @@ export default function HeroSection() {
             </p>
           </div>
 
+          {/* Vertically centred on the Mridang clock.
+
+              The clock sits at bottom:-6vh in this state, and its ring is 22.5vh
+              tall scaled 1.25 from a bottom-centre origin — so it occupies
+              -6vh to 22.125vh, putting its centre at about 8vh from the bottom.
+
+              The button is 35px tall (fixed by .btn-explore), so subtracting half
+              of that from 8vh aligns the two centres rather than their edges. */}
           <motion.div
-            className="absolute bottom-[3vh] right-[5%] z-[40]"
+            className="absolute right-[5%] z-[40]"
+            style={{ bottom: "calc(8vh - 17.5px)" }}
             initial={false}
             animate={{ opacity: starNightOnly ? 1 : 0 }}
             transition={fastTransition}
@@ -2270,14 +2291,29 @@ export default function HeroSection() {
           </motion.div>
         </motion.div>
 
+        {/* ── Merch footer bar ──
+            pointerEvents is tied to isMerchVertical instead of the hardcoded
+            `pointer-events-auto` it had before.
+
+            This bar is z-[38], full width and 22vh tall from the bottom edge, so
+            it physically covers where the star-night EXPLORE button sits. It was
+            invisible in that state (opacity 0) but STILL HIT-TESTABLE —
+            opacity: 0 does not stop an element receiving pointer events, only
+            visibility/display/pointer-events do. So every hover and click aimed
+            at EXPLORE was being swallowed by this transparent bar, which is why
+            the button felt dead on desktop.
+
+            It worked on a phone because the mobile hero is a completely separate
+            render tree (HeroSectionMobile) and never renders this layer. */}
         <motion.div
-          className="absolute bottom-0 left-0 w-full h-[22vh] z-[38] bg-gradient-to-r from-[#5E0000] to-[#36070A]/0 pointer-events-auto flex items-center overflow-hidden"
+          className="absolute bottom-0 left-0 w-full h-[22vh] z-[38] bg-gradient-to-r from-[#5E0000] to-[#36070A]/0 flex items-center overflow-hidden"
           initial={false}
           animate={{
             opacity: isMerchVertical ? 1 : 0,
             y: isMerchVertical ? "0vh" : "5vh"
           }}
           transition={transitionConfig}
+          style={{ pointerEvents: isMerchVertical ? "auto" : "none" }}
         >
           {/* Mridang Logo - emerges immediately with footer */}
           <motion.div
