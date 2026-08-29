@@ -1472,8 +1472,11 @@ export default function HeroSection() {
           transition={transitionConfig}
         >
           <div className="absolute bottom-0 flex justify-center items-center pointer-events-none" style={{ transform: "translateY(50%)" }}>
-            {/* Increased max-width and base width to match 125% zoom */}
-            <img src={mandala} alt="" aria-hidden="true" draggable="false" className="w-[65vw] max-w-[900px] min-w-[500px] h-auto opacity-30 animate-rotate-ccw shrink-0" style={{ animationDuration: "35s" }} />
+            {/* min-w-[500px] removed: on a short laptop screen it forced the
+                mandala wider than its 65vw budget, which is what pushed it out
+                from under the clock and into the About text. 65vw with a max
+                cap scales cleanly at every width. */}
+            <img src={mandala} alt="" aria-hidden="true" draggable="false" className="w-[65vw] max-w-[900px] h-auto opacity-30 animate-rotate-ccw shrink-0" style={{ animationDuration: "35s" }} />
           </div>
         </motion.div>
 
@@ -1565,7 +1568,7 @@ export default function HeroSection() {
             ============================================================== */}
 
         <motion.div
-          className="absolute top-[14vh] left-[6vw] w-full max-w-2xl lg:max-w-3xl z-30"
+          className="absolute top-[14vh] left-[6vw] z-30"
           initial={false}
           animate={{
             opacity: aboutOnly ? 1 : 0,
@@ -1573,27 +1576,54 @@ export default function HeroSection() {
             x: aboutOnly ? "0px" : (isStarNight ? "0px" : "-50px"),
           }}
           transition={transitionConfig}
-          style={{ pointerEvents: aboutOnly ? "auto" : "none", transformOrigin: "center center" }}
+          style={{
+            width: "42vw",
+            maxWidth: "760px",
+            pointerEvents: aboutOnly ? "auto" : "none",
+            transformOrigin: "center center",
+          }}
         >
           <div className="flex items-end gap-2">
-            <img src={mrImg} alt="Mridang" className="h-[90px] lg:h-[130px] w-auto object-contain" />
+            <img
+              src={mrImg}
+              alt="Mridang"
+              className="w-auto shrink-0 object-contain"
+              /* Was h-[90px] lg:h-[130px] — a step change at one breakpoint.
+                 Tracking the heading's own size keeps the pair matched. */
+              style={{ height: "clamp(56px, 8.5vw, 130px)" }}
+            />
             <h2
-              className="font-dorsa text-white text-[80px] lg:text-[130px] leading-[0.7] tracking-widest uppercase mb-[-8px] lg:mb-[-12px]"
-              style={{ transform: "scaleY(1.35)", transformOrigin: "bottom left" }}
+              className="font-dorsa text-white leading-[0.7] tracking-widest uppercase"
+              style={{
+                fontSize: "clamp(48px, 8.5vw, 130px)",
+                marginBottom: "clamp(-12px, -0.8vw, -6px)",
+                transform: "scaleY(1.35)",
+                transformOrigin: "bottom left",
+              }}
             >
               INCOMING
             </h2>
           </div>
+          {/* max-w-2xl removed: it fought the 42vw parent, so the copy stopped
+              growing while the column kept going. The parent is the one width
+              that should govern here. */}
           <p
-            className="text-white/80 font-sans text-xl lg:text-[26px] leading-[1.8] max-w-2xl text-justify font-medium"
-            style={{ marginTop: "40px" }}
+            className="text-white/80 font-sans text-justify font-medium"
+            style={{
+              fontSize: "clamp(13px, 1.45vw, 26px)",
+              lineHeight: 1.8,
+              marginTop: "clamp(16px, 2.6vh, 40px)",
+            }}
           >
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
             incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
             exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Ut enim ad
             minim veniam, quis nostrud exercitation laboris ut aliqui.
           </p>
-          <div className="flex flex-wrap items-center gap-6" style={{ marginTop: "40px" }}>
+          <div
+            className="flex flex-wrap items-center"
+            style={{ gap: "clamp(12px, 1.6vw, 24px)", marginTop: "clamp(16px, 2.6vh, 40px)" }}
+          >
             <Button variant="explore">EXPLORE</Button>
             <Button variant="register">REGISTER</Button>
           </div>
