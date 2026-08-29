@@ -2587,6 +2587,22 @@ button {
    the logo lines up with the wordmark and body copy underneath it. Capped at
    16px from 768px up, where the navbar is centred in a 1301px frame and the
    gutter stops mattering. */
+/* ── Navbar side columns ──
+   The <nav> is pointer-events: none so the page beneath its full-width band
+   stays interactive — it is fixed, 87px tall and spans the whole viewport, and
+   it was swallowing hover from anything underneath (the About collage's top
+   tiles, most visibly).
+
+   These side columns are flex-1 spacers about a third of the bar wide, so they
+   must NOT take pointer events themselves; only their direct children do. In
+   plain CSS rather than a Tailwind `[&>*]:` arbitrary variant, for the same
+   reason the rest of this navbar avoids them: a variant that fails to generate
+   silently drops the rule, and here that would leave the SIGN UP button and the
+   hamburger unclickable. */
+.nav-side-group > * {
+  pointer-events: auto;
+}
+
 .nav-gutter {
   padding-left: calc(clamp(20px, 6vw, 32px) + env(safe-area-inset-left, 0px));
   padding-right: calc(clamp(20px, 6vw, 32px) + env(safe-area-inset-right, 0px));

@@ -24,6 +24,21 @@ import flashMobImg from "../assets/flash_mob.webp";
 import battleOfBandsImg from "../assets/battle_of_bands.webp";
 import artExhibitionImg from "../assets/art_exhibition.webp";
 import djNightImg from "../assets/DJ_night.webp";
+
+/* About-section collage. The filenames encode their slot: "behind"/"front" is
+   the layer, and top/second/third/bottom is the vertical order within it.
+
+   Filenames contain spaces, which is legal in a Vite import specifier — the
+   string is a path, not an identifier. Left as-is to match the files on disk
+   exactly rather than renaming them. */
+import behindTopImg from "../assets/behind top.webp";
+import behindSecondImg from "../assets/behind second.webp";
+import behindThirdImg from "../assets/behind third.webp";
+import behindBottomImg from "../assets/behind bottom.webp";
+import frontTopImg from "../assets/front top.webp";
+import frontSecondImg from "../assets/front second.webp";
+import frontThirdImg from "../assets/front third.webp";
+import frontBottomImg from "../assets/front bottom.webp";
 import { Button } from "./ui/Button";
 import { useCountdown } from "../hooks/useCountdown";
 
@@ -1222,18 +1237,26 @@ function HeroSectionMobile() {
    returns the identical [{ value, label }] shape, so the markup that
    maps over it is unchanged. */
 
+/* ── About collage images ──
+   COL1 is the BEHIND layer, COL2 the FRONT layer: COL2's tiles are listed later
+   in COLLAGE_TILES, and with absolutely positioned siblings the later element
+   paints on top. So the front tiles overlap the behind ones, which is what the
+   composition relies on.
+
+   Within each layer the order is top → second → third → bottom, matching the
+   ascending `top` percentages in COLLAGE_TILES below. */
 const COLLAGE_IMAGES_COL1 = [
-  "https://picsum.photos/seed/c1a/450/300", // 3:2
-  "https://picsum.photos/seed/c1b/450/450", // 1:1
-  "https://picsum.photos/seed/c1c/450/270", // 5:3
-  "https://picsum.photos/seed/c1d/315/315", // 1:1, narrower
+  behindTopImg,
+  behindSecondImg,
+  behindThirdImg,
+  behindBottomImg,
 ];
 
 const COLLAGE_IMAGES_COL2 = [
-  "https://picsum.photos/seed/c2a/450/338", // 4:3, pulled up
-  "https://picsum.photos/seed/c2b/450/375", // 6:5
-  "https://picsum.photos/seed/c2c/450/338", // 4:3, largest
-  "https://picsum.photos/seed/c2d/450/675", // 2:3, tallest portrait
+  frontTopImg,
+  frontSecondImg,
+  frontThirdImg,
+  frontBottomImg,
 ];
 
 /* ── Collage tile geometry ──
