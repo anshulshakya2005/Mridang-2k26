@@ -628,7 +628,8 @@ if (rotationTimerRef.current) {
         </div>
       </main>
 
-      <Footer />
+      {/* No countdown in the mobile footer — it belongs on the landing page. */}
+      <Footer showCountdown={false} />
     </>
   );
 }
