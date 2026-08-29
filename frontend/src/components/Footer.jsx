@@ -375,18 +375,26 @@ function FooterDesktop() {
                 <div className="flex flex-col items-center">
                     <div
                         className="gradient-ring flex flex-col items-center justify-center rounded-[2.04vh] bg-black/10 shadow-[0_0_8px_7px_rgba(0,0,0,0.5)] z-10 overflow-hidden relative"
-                        /* 18vh, not the 22.5vh the hero loads at: 22.5vh is
-                           the clock's size in the hero's *initial* state,
-                           and the hero shrinks it to 18vh once the footer
-                           band slides in. 18vh is therefore the size that
-                           actually sits next to this band on home. With
-                           scale(1.25) it renders as 22.5vh tall. */
+                        /* Kept at scale 1 (the hero's smallest state) rather
+                           than the 1.25 it uses elsewhere - dropping the
+                           scale is what makes this read small.
+
+                           Height is 18vh rather than the smallest state's
+                           15.6vh because MRIDANG IN has to fit. The interior
+                           is height less 2x1.8vh padding, and the contents
+                           are a fixed 10.8vh digit box plus the title's
+                           ~2.6vh and its 1vh margin = 14.4vh. So 18vh is the
+                           exact minimum: 18 - 3.6 = 14.4. At 15.6vh the
+                           interior is only 12vh and the title gets clipped by
+                           overflow-hidden, which is why the hero hides it in
+                           that state.
+
+                           Renders 18vh tall, against 22.5vh for the earlier
+                           18vh-at-scale-1.25 version. */
                         style={{
                             width: "33vh",
                             padding: "1.8vh",
                             height: "18vh",
-                            transform: "scale(1.25)",
-                            transformOrigin: "bottom center",
                         }}
                     >
                         {/* ── "MRIDANG IN" Title ── */}
@@ -403,13 +411,11 @@ function FooterDesktop() {
                             </span>
                         </div>
 
-                        {/* The hero applies translateY(-4.5vh) here, but that
-                            is one keyframe of an animation where the ring's
-                            height and scale are moving too. Frozen as a static
-                            copy it collides with the MRIDANG IN title: the ring
-                            is 18vh with 1.8vh padding = 14.4vh inside, and the
-                            title (~2.6vh) + 1vh margin + 10.8vh digit box fill
-                            that exactly, leaving no slack to shift into. */}
+                        {/* The hero applies translateY(-4.5vh) to the digit
+                            box, but that is one keyframe of an animation where
+                            the ring's height and scale are also moving. Frozen
+                            as a static copy it would drive the digits straight
+                            into the title above, so it is left off. */}
                         <div
                             className="flex items-center justify-center w-full h-[10.8vh] border border-white/20 rounded-[1.53vh] bg-black/30 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)] select-none shrink-0"
                         >
