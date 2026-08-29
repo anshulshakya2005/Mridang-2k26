@@ -57,28 +57,51 @@ function FooterMobile() {
            the page content rather than reserving space for itself. z-20
            puts the footer above page content but below the modals. */
         <div className="relative z-20 w-full">
-            {/* Mandala — anchored bottom-centre, half of it below the fold */}
-            <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[42%] select-none">
-                <img
-                    src={mandala}
-                    alt=""
-                    aria-hidden="true"
-                    draggable="false"
-                    className="animate-rotate-ccw w-[135vw] max-w-none opacity-[0.16]"
-                    style={{ animationDuration: "38s" }}
-                />
+            {/* Clip box. Bottom-anchored to the footer's bottom edge and
+                exactly as tall as the visible arc, so:
+                  - everything below the page's last pixel is cut off. That
+                    half was never meant to be seen, and because transforms
+                    contribute to scrollable overflow it was adding dead
+                    scroll height. Worse, the disc is rotating, so its
+                    bounding box swelled and shrank continuously and the
+                    document height pulsed on its own - the cause of the
+                    up/down drift.
+                  - the arc ABOVE the band is untouched, which a plain
+                    overflow-hidden on the footer wrapper would have killed.
+                Height = 58% of 135vw: the disc is shifted down 42%, so
+                58% of it sits above the bottom edge. */}
+            <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden select-none"
+                style={{ height: "78.3vw" }}
+            >
+                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[42%]">
+                    <img
+                        src={mandala}
+                        alt=""
+                        aria-hidden="true"
+                        draggable="false"
+                        className="animate-rotate-ccw w-[135vw] max-w-none opacity-[0.16]"
+                        style={{ animationDuration: "38s" }}
+                    />
+                </div>
             </div>
 
             {/* Countdown ring, sitting on the footer band's top edge */}
             <div
                 className="relative z-10 flex w-full shrink-0 justify-center"
-                style={{ paddingTop: "clamp(28px, 6vh, 56px)" }}
+                /* vw, not vh. vh changes when the mobile URL bar hides,
+                   which resized the footer mid-scroll and drove the
+                   up/down drift. vw is unaffected by the toolbar and
+                   still scales fluidly. Tuned to match the previous
+                   rendered sizes on a typical phone. */
+                style={{ paddingTop: "clamp(28px, 13vw, 56px)" }}
             >
                 <div
                     className="gradient-ring flex flex-col rounded-t-[14px] bg-black/15 shadow-[0_0_8px_7px_rgba(0,0,0,0.45)]"
                     style={{
                         width: "clamp(168px, 45vw, 210px)",
-                        minHeight: "clamp(86px, 12.5vh, 112px)",
+                        /* vw instead of vh - see the note on paddingTop. */
+                        minHeight: "clamp(86px, 27vw, 112px)",
                         paddingLeft: "7px",
                         paddingRight: "7px",
                         paddingTop: "15px",
@@ -146,7 +169,8 @@ function FooterMobileBand() {
                 background:
                     "linear-gradient(105deg, #5E0000 0%, rgba(94,0,0,0.55) 45%, rgba(54,7,10,0) 100%)",
                 paddingTop: "11px",
-                paddingBottom: "clamp(34px, 5vh, 52px)",
+                /* vw instead of vh - see the note on paddingTop. */
+                paddingBottom: "clamp(34px, 11vw, 52px)",
             }}
         >
             {/* Single row: logos · Navigations · Socials · Contacts. */}
@@ -316,23 +340,33 @@ function FooterDesktop() {
        overflow-x: hidden already on body, so no sideways scrollbar. */
     return (
         <div className="relative z-20 w-full" style={{ height: "22vh" }}>
-            {/* ── Mandala Background ── */}
+            {/* Clip box - same purpose as the mobile one: cut the disc off
+                at the footer's bottom edge so it stops extending (and,
+                because it rotates, continuously changing) the page's
+                scrollable height, while leaving the arc above intact.
+                Height = 3vh + half the disc, mirroring the image's own
+                clamp(500px, 65vw, 900px) halved. */}
             <div
-                className="absolute z-[5] w-[33vh] pointer-events-none select-none flex justify-center"
-                style={{ left: "75%", bottom: "3vh" }}
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] overflow-hidden select-none"
+                style={{ height: "calc(3vh + clamp(250px, 32.5vw, 450px))" }}
             >
                 <div
-                    className="absolute bottom-0 flex justify-center items-center pointer-events-none"
-                    style={{ transform: "translateY(50%)" }}
+                    className="absolute w-[33vh] pointer-events-none select-none flex justify-center"
+                    style={{ left: "75%", bottom: "3vh" }}
                 >
-                    <img
-                        src={mandala}
-                        alt=""
-                        aria-hidden="true"
-                        draggable="false"
-                        className="w-[65vw] max-w-[900px] min-w-[500px] h-auto opacity-30 animate-rotate-ccw shrink-0"
-                        style={{ animationDuration: "35s" }}
-                    />
+                    <div
+                        className="absolute bottom-0 flex justify-center items-center pointer-events-none"
+                        style={{ transform: "translateY(50%)" }}
+                    >
+                        <img
+                            src={mandala}
+                            alt=""
+                            aria-hidden="true"
+                            draggable="false"
+                            className="w-[65vw] max-w-[900px] min-w-[500px] h-auto opacity-30 animate-rotate-ccw shrink-0"
+                            style={{ animationDuration: "35s" }}
+                        />
+                    </div>
                 </div>
             </div>
 
