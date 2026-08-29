@@ -1377,6 +1377,31 @@ export default function HeroSection() {
      on the children made them visibly fight each other mid-flight. */
   const layoutTransition = { duration: 1.2, ease: [0.4, 0, 0.2, 1] };
 
+  /* Carousel slide transition — slow enough to actually watch the slides travel
+     between positions.
+
+     The ease is a gentle symmetric curve rather than the previous
+     [0.32, 0.72, 0, 1]. That one front-loaded almost all the movement into the
+     first third and then crawled, which reads as a snap followed by a drift no
+     matter how long the duration is. Easing in and out evenly is what makes a
+     long duration feel smooth instead of merely slow.
+
+     Still not transitionConfig (4s) — that drives the big scroll-state moves,
+     and a slide change at 4s stops feeling like a transition and starts feeling
+     broken. */
+  const carouselTransition = { duration: 1.6, ease: [0.4, 0, 0.3, 1] };
+
+  /* Signed distance from the active slide, wrapped to the shorter way round the
+     list, so slide 0 sits immediately right of the last slide instead of ten
+     places away. That's what lets the track wrap without a visible jump. */
+  const slideOffset = (i) => {
+    const n = STAR_NIGHT_SLIDES.length;
+    let d = i - carouselIndex;
+    if (d > n / 2) d -= n;
+    if (d < -n / 2) d += n;
+    return d;
+  };
+
   /* Helpers */
   const aboutOnly = isAbout && !isStarNight;
   const starNightOnly = isStarNight && !isMerch;
@@ -1736,75 +1761,111 @@ export default function HeroSection() {
         >
           {/* Carousel Container */}
           <div className="relative w-full flex flex-col items-center" style={{ marginTop: "24vh" }}>
-            {/* ── Image Carousel ── */}
-            {/* Expanded width to 85vw and max-width to 1200px, height to 55vh */}
+            {/* ── Image Carousel ──
+                85vw wide, capped at 1200px, 55vh tall. This box is the
+                positioning context every slide is placed against. */}
             <div className="relative w-[85vw] max-w-[1200px]" style={{ height: "55vh" }}>
-              <div className="gradient-ring absolute left-1/2 top-0 rounded-[16px] overflow-hidden"
-                style={{ width: "42vw", maxWidth: "600px", height: "100%", transform: "translateX(-50%)", zIndex: 3, padding: "6px" }}
-              >
-                <div className="group w-full h-full rounded-[12px] overflow-hidden bg-black/20 relative cursor-pointer">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={carouselIndex}
-                      className="absolute inset-0 transition-all duration-500 group-hover:grayscale"
-                      initial={{ opacity: 0, x: 60, scale: 0.3 }}
-                      animate={{ opacity: 1, x: 0, scale: 1 }}
-                      exit={{ opacity: 0, x: -60, scale: 0.3 }}
-                      transition={{ duration: 0.5, ease: "easeInOut" }}
-                    >
-                      {/* Blurred backdrop for "contain" slides — see the mobile
-                          carousel for the full reasoning. The grayscale hover
-                          moved to this wrapper so both layers desaturate
-                          together; on the image alone the bars would have
-                          stayed colourful while the painting went grey. */}
-                      {(STAR_NIGHT_SLIDES[carouselIndex].fit ?? "cover") === "contain" && (
+              {/* ── Coverflow track ──
+                Rewritten from three independent frames (a centre one that
+                cross-faded via AnimatePresence, plus two static "peek" images
+                that only ever re-pointed their src) into ONE track where every
+                slide is a persistent element positioned by its distance from the
+                active index.
+
+                That's the fix for the transition. Before, the centre image was
+                unmounted and a new one faded in, while the side images silently
+                swapped their src — so nothing actually travelled between
+                positions. Now each slide has a real x/scale/opacity for every
+                offset, and changing carouselIndex re-targets all of them at
+                once: the right slide glides into the centre while the centre
+                slide simultaneously shrinks and slides out to the left, and the
+                far slides fade in behind. One continuous, synchronised motion,
+                and it works identically in reverse.
+
+                Slides beyond ±1 are parked at the ±1 position with opacity 0,
+                so an incoming slide emerges from behind its neighbour instead of
+                flying in from off-screen. */}
+              {STAR_NIGHT_SLIDES.map((slide, i) => {
+                const offset = slideOffset(i);
+                const isCentre = offset === 0;
+                const isAdjacent = Math.abs(offset) === 1;
+                /* Clamp to ±1 so distant slides stack at the edges rather than
+                   animating across the whole viewport. */
+                const clamped = Math.max(-1, Math.min(1, offset));
+
+                return (
+                  <motion.div
+                    key={slide.title}
+                    className={`absolute overflow-hidden ${isCentre ? "gradient-ring group cursor-pointer rounded-[16px]" : "rounded-[12px]"}`}
+                    initial={false}
+                    animate={{
+                      /* A plain NUMBER, read as a percentage of the slide's own
+                         width. Not a calc() string: framer-motion tweens numeric
+                         x natively but cannot interpolate between two different
+                         calc expressions, which would snap instead of glide.
+
+                         The -50% centring is handled by marginLeft in `style`
+                         below, so this value is purely the offset from centre:
+                         0 for the active slide, ±78 for its neighbours. */
+                      x: `${clamped * 78}%`,
+                      scale: isCentre ? 1 : 0.74,
+                      opacity: isCentre ? 1 : (isAdjacent ? 0.55 : 0),
+                    }}
+                    transition={carouselTransition}
+                    style={{
+                      left: "50%",
+                      top: 0,
+                      width: "42vw",
+                      maxWidth: "600px",
+                      height: "100%",
+                      /* Half-width pull to centre the slide on left:50%.
+                         Mirrors width's own clamp — 42vw capped at 600px — so
+                         half of it is 21vw capped at 300px. max() is correct
+                         here rather than min(): with negative numbers the
+                         "smaller magnitude" value is the LARGER one, so max()
+                         caps the pull at -300px once 21vw would exceed it. */
+                      marginLeft: "max(-21vw, -300px)",
+                      padding: isCentre ? "6px" : 0,
+                      /* zIndex is NOT animated: framer-motion would interpolate
+                         it through fractional values, and a slide passing
+                         through z 2 mid-flight flickers above its neighbour.
+                         Set directly, it switches cleanly. */
+                      zIndex: isCentre ? 3 : 1,
+                      pointerEvents: isCentre ? "auto" : "none",
+                    }}
+                  >
+                    <div className={`relative h-full w-full overflow-hidden bg-black/20 ${isCentre ? "rounded-[12px]" : "rounded-[10px]"}`}>
+                      {/* Blurred backdrop for "contain" slides — fills the
+                          letterbox strips with the artwork's own colours so the
+                          frame reads full without cropping the painting. */}
+                      {(slide.fit ?? "cover") === "contain" && (
                         <img
-                          src={STAR_NIGHT_SLIDES[carouselIndex].src}
+                          src={slide.src}
                           alt=""
                           aria-hidden="true"
                           draggable="false"
-                          className="absolute inset-0 w-full h-full scale-110 object-cover blur-2xl"
+                          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
                         />
                       )}
                       <img
-                        src={STAR_NIGHT_SLIDES[carouselIndex].src}
-                        alt={STAR_NIGHT_SLIDES[carouselIndex].title}
-                        /* object-fit is per-slide, same as mobile — see the
-                           `fit` note on STAR_NIGHT_SLIDES. */
-                        className="relative w-full h-full"
-                        style={{ objectFit: STAR_NIGHT_SLIDES[carouselIndex].fit ?? "cover" }}
+                        src={slide.src}
+                        alt={isCentre ? slide.title : ""}
+                        aria-hidden={isCentre ? undefined : true}
+                        draggable="false"
+                        className="relative h-full w-full transition-all duration-500 group-hover:grayscale"
+                        style={{ objectFit: slide.fit ?? "cover" }}
                       />
-                    </motion.div>
-                  </AnimatePresence>
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-400 z-10">
-                    <button className="view-event-btn">
-                      <span>View Event</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Left peek image */}
-              <motion.div
-                className="absolute top-[8%] rounded-[12px] overflow-hidden"
-                initial={false}
-                animate={{ x: starNightOnly ? "0%" : "40%", opacity: starNightOnly ? 0.6 : 0 }}
-                transition={{ ...transitionConfig, delay: starNightOnly ? 1.5 : 0 }}
-                style={{ left: "0", width: "30vw", maxWidth: "360px", height: "80%", zIndex: 1 }}
-              >
-                <img src={STAR_NIGHT_IMAGES[(carouselIndex - 1 + STAR_NIGHT_IMAGES.length) % STAR_NIGHT_IMAGES.length]} alt="" className="w-full h-full object-cover" />
-              </motion.div>
-
-              {/* Right peek image */}
-              <motion.div
-                className="absolute top-[8%] rounded-[12px] overflow-hidden"
-                initial={false}
-                animate={{ x: starNightOnly ? "0%" : "-40%", opacity: starNightOnly ? 0.6 : 0 }}
-                transition={{ ...transitionConfig, delay: starNightOnly ? 1.5 : 0 }}
-                style={{ right: "0", width: "30vw", maxWidth: "360px", height: "80%", zIndex: 1 }}
-              >
-                <img src={STAR_NIGHT_IMAGES[(carouselIndex + 1) % STAR_NIGHT_IMAGES.length]} alt="" className="w-full h-full object-cover" />
-              </motion.div>
+                      {isCentre && (
+                        <div className="absolute inset-0 z-10 flex items-center justify-center opacity-0 transition-opacity duration-400 group-hover:opacity-100">
+                          <button className="view-event-btn">
+                            <span>View Event</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
 
               {/* Left Arrow */}
               <button
