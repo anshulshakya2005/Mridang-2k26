@@ -4,6 +4,17 @@ import mandala from "../assets/mandala.svg";
 import iiituLogo from "../assets/ChatGPT Image Aug 27, 2026, 02_08_45 AM.png";
 import { useCountdown } from "../hooks/useCountdown";
 
+/* Route-backed links only. The former Sponsors/Team hash links pointed to IDs
+   that do not exist in the current home render tree, so they appeared clickable
+   but went nowhere from Events, Schedule, and Merch. */
+const FOOTER_NAV_LINKS = [
+    { label: "Home", href: "/" },
+    { label: "Schedule", href: "/schedule" },
+    { label: "Events", href: "/events" },
+    { label: "Merch", href: "/merch" },
+    { label: "Accommodation", href: "/accommodation" },
+];
+
 /*
  * Shared footer for the non-home pages (Events, Schedule).
  *
@@ -207,13 +218,7 @@ function FooterMobileBand() {
                     >
                         Navigations
                     </span>
-                    {[
-                        { label: "Schedule", href: "/schedule" },
-                        { label: "Events", href: "/events" },
-                        { label: "Sponsors", href: "#sponsors" },
-                        { label: "Our Team", href: "#teams" },
-                        { label: "About Us", href: "#hero" },
-                    ].map((link) => (
+                    {FOOTER_NAV_LINKS.map((link) => (
                         <a
                             key={link.label}
                             href={link.href}
@@ -256,8 +261,18 @@ function FooterMobileBand() {
                             ),
                         },
                         {
+                            label: "mridang@iiitu.ac.in",
+                            href: "https://mail.google.com/mail/?view=cm&fs=1&to=mridang%40iiitu.ac.in",
+                            icon: (
+                                <>
+                                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                    <polyline points="3,7 12,13 21,7"></polyline>
+                                </>
+                            ),
+                        },
+                        {
                             label: "Mridang IIITU",
-                            href: "https://www.youtube.com/@MridangIIITU",
+                            href: "https://youtube.com/@mridangiiitu?si=O-ijH4ndTtcID6if",
                             icon: (
                                 <>
                                     <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"></path>
@@ -303,7 +318,9 @@ function FooterMobileBand() {
                         Contacts
                     </span>
                     <a
-                        href="mailto:mridang@iiitu.ac.in"
+                        href="https://mail.google.com/mail/?view=cm&fs=1&to=mridang%40iiitu.ac.in"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="font-sans whitespace-nowrap font-light leading-[1.35] text-white/80 transition-colors active:text-white"
                         style={{ fontSize: "clamp(7.5px, 2vw, 10px)" }}
                     >
@@ -507,7 +524,9 @@ function FooterDesktopBand() {
                                 style={{ fontSize: "1.5vh" }}
                             >
                                 <a
-                                    href="mailto:mridang@iiitu.ac.in"
+                                    href="https://mail.google.com/mail/?view=cm&fs=1&to=mridang%40iiitu.ac.in"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="hover:text-white transition-colors"
                                 >
                                     mridang@iiitu.ac.in
@@ -532,13 +551,7 @@ function FooterDesktopBand() {
                         >
                             Navigations
                         </span>
-                        {[
-                            { label: "Schedule", href: "/schedule" },
-                            { label: "Sponsors", href: "/#sponsors" },
-                            { label: "About Us", href: "/#hero" },
-                            { label: "Our Team", href: "/#teams" },
-                            { label: "Contact Us", href: "/#contact" },
-                        ].map((link) => (
+                        {FOOTER_NAV_LINKS.map((link) => (
                             <a
                                 key={link.label}
                                 href={link.href}
@@ -583,12 +596,12 @@ function FooterDesktopBand() {
                                 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                                 <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                             </svg>
-                            mridang.iiitu
+                            mridang_iiitu
                         </a>
 
-                        {/* Mail/Website */}
+                        {/* Gmail */}
                         <a
-                            href="https://mridang.iiitu.ac.in"
+                            href="https://mail.google.com/mail/?view=cm&fs=1&to=mridang%40iiitu.ac.in"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors"
@@ -605,16 +618,17 @@ function FooterDesktopBand() {
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 className="shrink-0"
+                                aria-hidden="true"
                             >
-                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                                <polyline points="22,6 12,13 2,6"></polyline>
+                                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                <polyline points="3,7 12,13 21,7"></polyline>
                             </svg>
-                            mridang.iiitu.ac.in
+                            mridang@iiitu.ac.in
                         </a>
 
                         {/* YouTube */}
                         <a
-                            href="https://www.youtube.com/@MridangIIITU"
+                            href="https://youtube.com/@mridangiiitu?si=O-ijH4ndTtcID6if"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors"

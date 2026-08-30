@@ -43,6 +43,16 @@ import frontBottomImg from "../assets/front bottom.webp";
 import { Button } from "./ui/Button";
 import { useCountdown } from "../hooks/useCountdown";
 
+/* Shared by the mobile and desktop footer variants rendered inside the home
+   hero, so their navigation remains identical. */
+const FOOTER_NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Schedule", href: "/schedule" },
+  { label: "Events", href: "/events" },
+  { label: "Merch", href: "/merch" },
+  { label: "Accommodation", href: "/accommodation" },
+];
+
 /* ── Mobile detection hook ── */
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(
@@ -1125,13 +1135,7 @@ function HeroSectionMobile() {
             >
               Navigations
             </span>
-            {[
-              { label: "Schedule", href: "/schedule" },
-              { label: "Events", href: "/events" },
-              { label: "Sponsors", href: "#sponsors" },
-              { label: "Our Team", href: "#teams" },
-              { label: "About Us", href: "#hero" },
-            ].map((link) => (
+            {FOOTER_NAV_LINKS.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
@@ -1174,8 +1178,18 @@ function HeroSectionMobile() {
                 ),
               },
               {
+                label: "mridang@iiitu.ac.in",
+                href: "https://mail.google.com/mail/?view=cm&fs=1&to=mridang%40iiitu.ac.in",
+                icon: (
+                  <>
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <polyline points="3,7 12,13 21,7"></polyline>
+                  </>
+                ),
+              },
+              {
                 label: "Mridang IIITU",
-                href: "https://www.youtube.com/@MridangIIITU",
+                href: "https://youtube.com/@mridangiiitu?si=O-ijH4ndTtcID6if",
                 icon: (
                   <>
                     <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"></path>
@@ -1227,7 +1241,9 @@ function HeroSectionMobile() {
             {/* nowrap now that the column sizes to its content — break-all was
                 only needed when the grid pinned this to a third of the panel. */}
             <a
-              href="mailto:mridang@iiitu.ac.in"
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=mridang%40iiitu.ac.in"
+              target="_blank"
+              rel="noopener noreferrer"
               className="font-sans whitespace-nowrap font-light leading-[1.35] text-white/80 transition-colors active:text-white"
               style={{ fontSize: "clamp(7.5px, 2vw, 10px)" }}
             >
@@ -2459,7 +2475,7 @@ export default function HeroSection() {
                   </span>
                   <span className="font-bold mt-[1.5vh]">Contacts</span>
                   <div className="flex flex-col text-white/80 font-sans font-light gap-[0.2vh]" style={{ fontSize: "1.5vh" }}>
-                    <a href="mailto:mridang@iiitu.ac.in" className="hover:text-white transition-colors">mridang@iiitu.ac.in</a>
+                    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=mridang%40iiitu.ac.in" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">mridang@iiitu.ac.in</a>
                     <a href="https://www.iiitu.ac.in" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">www.iiitu.ac.in</a>
                   </div>
                 </div>
@@ -2468,13 +2484,7 @@ export default function HeroSection() {
               {/* Column B: Navigations */}
               <div className="flex flex-col gap-[0.8vh]">
                 <span className="font-serif font-bold text-white mb-[0.2vh]" style={{ fontSize: "1.9vh" }}>Navigations</span>
-                {[
-                  { label: "Schedule", href: "#schedule" },
-                  { label: "Sponsors", href: "#sponsors" },
-                  { label: "About Us", href: "#hero" },
-                  { label: "Our Team", href: "#teams" },
-                  { label: "Contact Us", href: "#contact" },
-                ].map((link) => (
+                {FOOTER_NAV_LINKS.map((link) => (
                   <a key={link.label} href={link.href} className="text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "1.5vh" }}>
                     {link.label}
                   </a>
@@ -2506,7 +2516,7 @@ export default function HeroSection() {
                 </a>
 
                 {/* YouTube */}
-                <a href="https://www.youtube.com/@MridangIIITU" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "1.5vh" }}>
+                <a href="https://youtube.com/@mridangiiitu?si=O-ijH4ndTtcID6if" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "1.5vh" }}>
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                     <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"></path>
                     <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
