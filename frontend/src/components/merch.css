@@ -755,52 +755,55 @@
   backdrop-filter: var(--glass-blur);
 
   transition:
-    transform 180ms ease,
-    color 250ms ease,
-    border-color 250ms ease,
-    box-shadow 250ms ease;
+    background-color 300ms ease-in-out,
+    color 300ms ease-in-out,
+    border-color 300ms ease-in-out,
+    box-shadow 300ms ease-in-out,
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* Same flood-fill ellipse as Navbar's SIGN UP button. It starts at scale 0
+   from the button's bottom-left corner and grows until its oversized rounded
+   shape covers the complete button. The 147x66 ellipse is the shared SIGN UP
+   geometry; only its origin is moved from y=48 to y=57 because SHOP NOW is
+   44px tall rather than 35px (44 + the 13px top overhang). */
 .mr-merch-shop::before {
   content: "";
-
   position: absolute;
-
-  inset: 0;
-
-  z-index: -1;
-
-  background: #f4b51c;
-
-  transform: translateX(-105%);
-
-  transition:
-    transform 430ms cubic-bezier(0.65, 0, 0.35, 1);
+  left: -9px;
+  top: -13px;
+  width: 147px;
+  height: 66px;
+  border-radius: 50%;
+  background: #FFC300;
+  transform: scale(0);
+  transform-origin: 9px 57px;
+  transition: transform 300ms ease-in-out;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .mr-merch-shop span {
   position: relative;
-
   z-index: 1;
 }
 
-.mr-merch-shop:hover {
-  transform: translateY(-2px);
-
-  color: #231300;
-
-  border-color: #f4b51c;
-
-  box-shadow:
-    0 12px 28px rgba(244, 181, 28, 0.17);
+.mr-merch-shop:hover,
+.mr-merch-shop:focus-visible {
+  color: #280001;
+  border-color: #FFC300;
+  box-shadow: 0 12px 28px rgba(255, 195, 0, 0.17);
 }
 
-.mr-merch-shop:hover::before {
-  transform: translateX(0);
+/* Keyboard focus receives the same affordance as mouse hover, matching the
+   shared register button rather than leaving keyboard users with a static CTA. */
+.mr-merch-shop:hover::before,
+.mr-merch-shop:focus-visible::before {
+  transform: scale(1);
 }
 
 .mr-merch-shop:active {
-  transform: translateY(0);
+  transform: scale(0.96);
 }
 
 /* =========================================================
@@ -886,14 +889,17 @@
     height: 104px;
   }
 
+  /* Direct neighbours of the featured product. Their orbit positions already
+     place them left/right; these smaller inward corrections leave a wider gap
+     around the center merch without changing the lower background pair. */
   .mr-merch-orbit-item[data-ring-slot="1"] {
-    --mr-slot-shift-x: -48px;
-    --mr-slot-shift-y: -4px;
+    --mr-slot-shift-x: -18px;
+    --mr-slot-shift-y: 8px;
   }
 
   .mr-merch-orbit-item[data-ring-slot="4"] {
-    --mr-slot-shift-x: 48px;
-    --mr-slot-shift-y: -4px;
+    --mr-slot-shift-x: 18px;
+    --mr-slot-shift-y: 8px;
   }
 
   .mr-merch-orbit-item[data-ring-slot="2"],
@@ -915,7 +921,9 @@
   .mr-merch-copy {
     top: auto;
 
-    bottom: 45px;
+    /* Raise the wordmark, Lorem Ipsum description and Shop Now button as one
+       group on mobile without changing their internal spacing. */
+    bottom: 75px;
 
     width: calc(100% - 34px);
   }
@@ -970,11 +978,13 @@
   }
 
   .mr-merch-orbit-item[data-ring-slot="1"] {
-    --mr-slot-shift-x: -34px;
+    --mr-slot-shift-x: -8px;
+    --mr-slot-shift-y: 8px;
   }
 
   .mr-merch-orbit-item[data-ring-slot="4"] {
-    --mr-slot-shift-x: 34px;
+    --mr-slot-shift-x: 8px;
+    --mr-slot-shift-y: 8px;
   }
 
   .mr-merch-orbit-item[data-ring-slot="2"] {
@@ -988,7 +998,7 @@
   }
 
   .mr-merch-copy {
-    bottom: 31px;
+    bottom: 85px;
   }
 
   .mr-merch-wordmark img {
@@ -1011,6 +1021,12 @@
     height: 42px;
 
     font-size: 16px;
+  }
+
+  /* Keep the flood pinned to this breakpoint's 42px bottom edge:
+     42px button height + the ellipse's 13px top overhang. */
+  .mr-merch-shop::before {
+    transform-origin: 9px 55px;
   }
 }
 
@@ -1146,6 +1162,24 @@
   line-height: 1;
 
   cursor: pointer;
+
+  transform: scaleX(1);
+  transform-origin: right center;
+  transition: transform 300ms ease-out;
+}
+
+/* Match the back control used by the Events modal: the arrow stretches
+   horizontally from its right-hand tip while its button box stays fixed.
+   Hover is gated to real mouse/trackpad pointers so taps cannot leave a
+   sticky expanded state on touchscreens. */
+@media (hover: hover) and (pointer: fine) {
+  .mr-shop-modal-back:hover {
+    transform: scaleX(1.6);
+  }
+}
+
+.mr-shop-modal-back:active {
+  transform: scaleX(1.15);
 }
 
 .mr-shop-modal-grid {
@@ -1623,6 +1657,7 @@
   .mr-merch-ambient-glow,
   .mr-merch-shop,
   .mr-merch-shop::before,
+  .mr-shop-modal-back,
   .mr-shop-modal-overlay,
   .mr-shop-modal-panel {
     transition: none;
@@ -2631,6 +2666,46 @@
   }
 }
 
+/* ── Mobile details-modal back control ──
+   The panel itself is the vertical scroller. The mobile copy of this button is
+   therefore rendered as a sibling of the panel and anchored to the fixed
+   overlay, so scrolling product details cannot move it. The original button
+   remains in the panel for desktop and is hidden here. */
+.mr-shop-modal-back--mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .mr-shop-modal-panel > .mr-shop-modal-back {
+    display: none;
+  }
+
+  .mr-shop-modal-back--mobile {
+    position: fixed;
+    display: grid;
+
+    /* The mobile panel is 90dvh tall and bottom-aligned, so its top is 10dvh.
+       This reproduces the user's raised placement without a negative sticky
+       boundary. Safe-area inset protects the control on notched devices. */
+    top: calc(10dvh + 8px + env(safe-area-inset-top, 0px));
+    left: 22px;
+
+    width: 30px;
+    height: 30px;
+    margin: 0;
+
+    /* Shorter arrow on phones only. Horizontal scaling changes its length
+       without making the stroke/text too small to recognise. */
+    font-size: 26px;
+    transform: scaleX(0.78);
+    transform-origin: right center;
+  }
+
+  .mr-shop-modal-back--mobile:active {
+    transform: scaleX(0.9);
+  }
+}
+
 
 /* =========================================================
    MERCH CAROUSEL — ARROW-ONLY NAVIGATION
@@ -2778,12 +2853,15 @@
     font-size: 32px;
   }
 
+  /* Move both controls 24px farther from the featured merch on phones,
+     symmetrically, without changing their vertical position or desktop/tablet
+     placement. */
   .mr-merch-carousel-arrow--prev {
-    left: calc(50% - clamp(125px, 34vw, 165px));
+    left: calc(50% - clamp(125px, 34vw, 165px) - 24px);
   }
 
   .mr-merch-carousel-arrow--next {
-    right: calc(50% - clamp(125px, 34vw, 165px));
+    right: calc(50% - clamp(125px, 34vw, 165px) - 24px);
   }
 }
 
@@ -2795,11 +2873,11 @@
   }
 
   .mr-merch-carousel-arrow--prev {
-    left: calc(50% - 118px);
+    left: calc(50% - 142px);
   }
 
   .mr-merch-carousel-arrow--next {
-    right: calc(50% - 118px);
+    right: calc(50% - 142px);
   }
 }
 
@@ -3456,8 +3534,11 @@
 
 
 /* =========================================================
-   ARROW CONTROLS — ICON ONLY
-   No circle / no pill / no background around Previous & Next.
+   MERCH ARROWS — HERO CAROUSEL CONTROL
+
+   The glyph, sizing and stretch interaction now match the shared
+   `.carousel-arrow` controls used in HeroSection. Only the absolute
+   turntable-relative position stays Merch-specific.
 ========================================================= */
 
 .mr-merch-carousel-arrow,
@@ -3471,90 +3552,75 @@
   box-shadow: none !important;
 }
 
-/* Keep a comfortable invisible click target without drawing a circle. */
 .mr-merch-carousel-arrow {
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 36px;
   padding: 0;
 
-  color: rgba(255, 255, 255, 0.96);
-
+  color: #fff;
   outline: none !important;
 
+  /* Restate the shared timing here because older Merch rules above this
+     final override use a shorter 180ms transition. */
   transition:
-    transform 180ms ease,
-    opacity 180ms ease,
-    color 180ms ease;
+    transform 300ms ease-out,
+    opacity 180ms ease;
 }
 
-/* React icon itself */
+/* HeroSection's arrows are thin, unfilled line drawings. The old React
+   icons were solid paths, so `fill: none` is essential even though the
+   replacement SVG markup already declares it. */
 .mr-merch-carousel-arrow svg {
-  width: 24px;
-  height: 24px;
-
   display: block;
-
-  fill: currentColor;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  filter: none;
 }
 
-/* Hover changes only the arrow itself, never its container. */
-.mr-merch-carousel-arrow:hover:not(:disabled) {
-  color: #fff;
-  transform: translateY(-50%) scale(1.10);
+.mr-merch-carousel-arrow--prev {
+  transform: translateY(-50%) scaleX(1);
+  transform-origin: right center;
 }
 
-.mr-merch-carousel-arrow:active:not(:disabled) {
-  transform: translateY(-50%) scale(0.94);
+.mr-merch-carousel-arrow--next {
+  transform: translateY(-50%) scaleX(1);
+  transform-origin: left center;
+}
+
+/* Match HeroSection: stretch horizontally only on devices with a real
+   hover pointer, avoiding the sticky-hover state seen after touchscreen taps. */
+@media (hover: hover) and (pointer: fine) {
+  .mr-merch-carousel-arrow--prev:hover:not(:disabled),
+  .mr-merch-carousel-arrow--next:hover:not(:disabled) {
+    transform: translateY(-50%) scaleX(1.6);
+  }
+}
+
+.mr-merch-carousel-arrow--prev:active:not(:disabled),
+.mr-merch-carousel-arrow--next:active:not(:disabled) {
+  transform: translateY(-50%) scaleX(1.15);
 }
 
 .mr-merch-carousel-arrow:disabled {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-
   opacity: 0.4;
 }
 
-/* Preserve keyboard accessibility without restoring the circle. */
+/* Keep a visible keyboard focus without changing the control silhouette. */
 .mr-merch-carousel-arrow:focus-visible svg {
   filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.7));
 }
 
-/* Tablet */
-@media (max-width: 1100px) {
+/* Same 44px touch target HeroSection gives its arrows on mobile. */
+@media (max-width: 767px) {
   .mr-merch-carousel-arrow {
-    width: 42px;
-    height: 42px;
-  }
-
-  .mr-merch-carousel-arrow svg {
-    width: 22px;
-    height: 22px;
-  }
-}
-
-/* Mobile */
-@media (max-width: 760px) {
-  .mr-merch-carousel-arrow {
-    width: 38px;
-    height: 38px;
-  }
-
-  .mr-merch-carousel-arrow svg {
-    width: 20px;
-    height: 20px;
-  }
-}
-
-@media (max-width: 480px) {
-  .mr-merch-carousel-arrow {
-    width: 36px;
-    height: 36px;
-  }
-
-  .mr-merch-carousel-arrow svg {
-    width: 19px;
-    height: 19px;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -3576,15 +3642,12 @@
   }
 
   .mr-shop-modal-panel {
-    /*
-      Figma reference:
-      modal ≈ 83% of a 1440px frame
-      modal ≈ 82% of a 980px frame
-    */
-    width: min(83vw, 1195px);
-    height: min(83dvh, 800px);
-    min-height: 680px;
-    max-height: 800px;
+    /* Reduced from the previous 83vw / 1195px so the desktop details sheet
+       leaves more of the page visible on both sides. */
+    width: min(76vw, 1095px);
+    height: min(72dvh, 690px);
+    min-height: 590px;
+    max-height: 690px;
 
     padding:
       48px
@@ -3704,8 +3767,12 @@
       7%
       13%
       4%
-      23%;
+      max-content;
 
+    /* The final row is content-sized rather than stretching through all
+       remaining height. Its 77% start nearly matches the specs column's 78%
+       start, so the preorder card finishes alongside the Collar row. */
+    align-content: start;
     align-items: stretch;
     justify-items: center;
 
@@ -3825,7 +3892,9 @@
 
     width: 96%;
     max-width: 500px;
-    height: 100%;
+    height: auto;
+    min-height: 0;
+    align-self: start;
 
     margin: 0;
 
@@ -4099,6 +4168,8 @@
       auto;
 
     padding: 0;
+    overflow: hidden;
+    isolation: isolate;
 
     border: 0;
     border-radius: 6px;
@@ -4112,11 +4183,54 @@
     line-height: 1;
 
     transform: none;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+
+    transition:
+      background-color 300ms ease-in-out,
+      box-shadow 300ms ease-in-out;
   }
 
-  .mr-shop-modal-cta:hover {
+  /* Same bottom-left expanding ellipse as Navbar's SIGN UP button. This CTA
+     is much wider than the 129px navbar control, so the ellipse is oversized
+     and clipped by the button instead of exposing its edge mid-animation. */
+  .mr-shop-modal-cta::before {
+    content: "";
+    position: absolute;
+    left: -60px;
+    top: -180px;
+    width: 1200px;
+    height: 520px;
+    border-radius: 50%;
+    background: #FFC300;
+    transform: scale(0);
+    transform-origin: 60px 244px;
+    transition: transform 500ms ease-in-out;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .mr-shop-modal-cta span {
+    position: relative;
+    z-index: 1;
+  }
+
+  .mr-shop-modal-cta:hover::before,
+  .mr-shop-modal-cta:focus-visible::before {
+    transform: scale(1);
+  }
+
+  .mr-shop-modal-cta:hover,
+  .mr-shop-modal-cta:focus-visible {
     transform: none;
-    background: #eeeeee;
+    background: #fff;
+    color: #280001;
+    box-shadow:
+      0 8px 22px rgba(0, 0, 0, 0.18),
+      0 0 16px rgba(255, 195, 0, 0.18);
+  }
+
+  .mr-shop-modal-cta:active {
+    transform: none;
   }
 }
 
@@ -4128,9 +4242,9 @@
 
 @media (min-width: 901px) and (max-height: 860px) {
   .mr-shop-modal-panel {
-    width: min(83vw, 1195px);
-    height: calc(100dvh - 82px);
-    min-height: 650px;
+    width: min(76vw, 1095px);
+    height: min(72dvh, calc(100dvh - 160px), 690px);
+    min-height: 560px;
 
     padding:
       40px
@@ -4358,38 +4472,38 @@
     color: rgba(255, 255, 255, 0.80);
   }
 
-  /*
-    The PNG itself has transparent breathing room.
-    Simply increasing width/height is not enough, so the final animation
-    settles at scale(1.14) instead of scale(1).
-  */
+  /* Keep the complete PNG visible inside the existing frame. The previous
+     animation ended at scale(1.14), which enlarged the image beyond its
+     `object-fit: contain` bounds and cropped the outer merch edges. */
   .mr-shop-product-main {
-    width: 94% !important;
-    height: 94% !important;
+    width: 90% !important;
+    height: 90% !important;
 
     object-fit: contain;
+    object-position: center;
 
     animation:
-      mrShopProductEnterFilled
+      mrShopProductEnterContained
       900ms
       280ms
       both
       cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
 
-  @keyframes mrShopProductEnterFilled {
+  @keyframes mrShopProductEnterContained {
     from {
       opacity: 0;
-      transform: translateY(28px) scale(1.04);
+      transform: translateY(20px) scale(0.96);
     }
 
     to {
       opacity: 1;
-      transform: translateY(0) scale(1.14);
+      transform: translateY(0) scale(1);
     }
   }
 
-  /* Slightly tighten the frame so the enlarged product feels intentional. */
+  /* The frame dimensions stay unchanged; clipping remains as a safety guard,
+     but the contained image no longer reaches its clipping boundary. */
   .mr-shop-product-frame {
     overflow: hidden;
   }
@@ -4404,8 +4518,8 @@
   }
 
   .mr-shop-product-main {
-    width: 95% !important;
-    height: 95% !important;
+    width: 90% !important;
+    height: 90% !important;
   }
 }
 
