@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { FaArrowLeft } from "react-icons/fa6";
-import { FaArrowRight } from "react-icons/fa6";
 import img1 from "../assets/merch/img1.png";
 import img2 from "../assets/merch/image.png";
 import shirt from "../assets/merch/shirt.png";
@@ -624,25 +622,47 @@ if (rotationTimerRef.current) {
               );
             })}
 
-            {/* Arrow-only navigation: merch images themselves are not clickable. */}
+            {/* Same thin stroked controls as the HeroSection carousel. Merch
+                keeps its own positioning classes because these are anchored to
+                the turntable's featured slot rather than an image frame. */}
             <button
               type="button"
-              className="mr-merch-carousel-arrow mr-merch-carousel-arrow--prev"
+              className="carousel-arrow carousel-arrow-prev mr-merch-carousel-arrow mr-merch-carousel-arrow--prev"
               onClick={handlePreviousMerch}
               disabled={isRotating || isExpanding}
               aria-label="Show previous merchandise"
             >
-              <FaArrowLeft />
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="0.7"
+                strokeLinecap="butt"
+                strokeLinejoin="miter"
+              >
+                <path d="M20 12H5" />
+                <path d="M10 7L5 12L10 17" />
+              </svg>
             </button>
 
             <button
               type="button"
-              className="mr-merch-carousel-arrow mr-merch-carousel-arrow--next"
+              className="carousel-arrow carousel-arrow-next mr-merch-carousel-arrow mr-merch-carousel-arrow--next"
               onClick={handleNextMerch}
               disabled={isRotating || isExpanding}
               aria-label="Show next merchandise"
             >
-              <FaArrowRight />
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="0.7"
+                strokeLinecap="butt"
+                strokeLinejoin="miter"
+              >
+                <path d="M4 12h15" />
+                <path d="M14 7l5 5-5 5" />
+              </svg>
             </button>
           </div>
 
