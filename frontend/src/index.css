@@ -2465,6 +2465,39 @@ button {
     padding-left: calc(clamp(20px, 6vw, 28px) + env(safe-area-inset-left, 0px));
     padding-right: calc(clamp(20px, 6vw, 28px) + env(safe-area-inset-right, 0px));
   }
+
+  /* Signup is the only auth view tall enough to crowd a phone viewport.
+     Give its overlay real top/bottom breathing room and let the card scroll
+     internally on short devices rather than touching or falling outside the
+     screen. Login, OTP, and forgot-password keep their existing dimensions. */
+  .auth-modal-overlay[data-auth-view="signup"] {
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .auth-modal-overlay[data-auth-view="signup"] .auth-modal-content {
+    max-width: 360px;
+    max-height: calc(100vh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    /* The shared py-8 is generous for the short login form but makes the
+       seven-field signup card unnecessarily tall. This is mobile/signup only. */
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+
+  /* Compact the signup's internal vertical rhythm without shrinking the
+     input text or tap targets. */
+  .auth-modal-overlay[data-auth-view="signup"] .auth-modal-content > div > div:first-child {
+    margin-top: 10px !important;
+    margin-bottom: 16px;
+  }
+
+  .auth-modal-overlay[data-auth-view="signup"] form {
+    gap: 12px;
+  }
 }
 
 @keyframes authModalFadeIn {

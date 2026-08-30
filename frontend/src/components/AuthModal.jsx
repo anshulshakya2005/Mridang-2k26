@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { EyeOff, Eye, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { Button } from './ui/Button';
 import {
   initiateSignup,
@@ -55,7 +54,6 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
   const [info, setInfo] = useState('');
   const [resendCooldown, setResendCooldown] = useState(0);
 
-  const navigate = useNavigate();
   const { login } = useAuth();
   const cooldownIntervalRef = useRef(null);
 
@@ -164,8 +162,13 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
 
     try {
       await login(loginForm.email, loginForm.password);
+
+      /* AuthModal is an overlay on top of the route where it was opened.
+         Closing it is all a successful login needs: navigating to `/` here
+         used to eject users from Events, Merch, Schedule, and any future
+         page using this shared modal. Not navigating also preserves the
+         current query string, hash, and scroll position automatically. */
       onClose();
-      navigate('/');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -365,6 +368,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
   return (
     <div
       className="fixed inset-0 z-[10000] flex items-center justify-center px-4 auth-modal-overlay"
+      data-auth-view={mode === 'signup' && step === 1 ? 'signup' : 'default'}
       onClick={onClose}
     >
       <div
