@@ -889,14 +889,17 @@
     height: 104px;
   }
 
+  /* Direct neighbours of the featured product. Their orbit positions already
+     place them left/right; these smaller inward corrections leave a wider gap
+     around the center merch without changing the lower background pair. */
   .mr-merch-orbit-item[data-ring-slot="1"] {
-    --mr-slot-shift-x: -48px;
-    --mr-slot-shift-y: -4px;
+    --mr-slot-shift-x: -18px;
+    --mr-slot-shift-y: 8px;
   }
 
   .mr-merch-orbit-item[data-ring-slot="4"] {
-    --mr-slot-shift-x: 48px;
-    --mr-slot-shift-y: -4px;
+    --mr-slot-shift-x: 18px;
+    --mr-slot-shift-y: 8px;
   }
 
   .mr-merch-orbit-item[data-ring-slot="2"],
@@ -918,7 +921,9 @@
   .mr-merch-copy {
     top: auto;
 
-    bottom: 45px;
+    /* Raise the wordmark, Lorem Ipsum description and Shop Now button as one
+       group on mobile without changing their internal spacing. */
+    bottom: 75px;
 
     width: calc(100% - 34px);
   }
@@ -973,11 +978,13 @@
   }
 
   .mr-merch-orbit-item[data-ring-slot="1"] {
-    --mr-slot-shift-x: -34px;
+    --mr-slot-shift-x: -8px;
+    --mr-slot-shift-y: 8px;
   }
 
   .mr-merch-orbit-item[data-ring-slot="4"] {
-    --mr-slot-shift-x: 34px;
+    --mr-slot-shift-x: 8px;
+    --mr-slot-shift-y: 8px;
   }
 
   .mr-merch-orbit-item[data-ring-slot="2"] {
@@ -991,7 +998,7 @@
   }
 
   .mr-merch-copy {
-    bottom: 31px;
+    bottom: 85px;
   }
 
   .mr-merch-wordmark img {
@@ -2846,12 +2853,15 @@
     font-size: 32px;
   }
 
+  /* Move both controls 24px farther from the featured merch on phones,
+     symmetrically, without changing their vertical position or desktop/tablet
+     placement. */
   .mr-merch-carousel-arrow--prev {
-    left: calc(50% - clamp(125px, 34vw, 165px));
+    left: calc(50% - clamp(125px, 34vw, 165px) - 24px);
   }
 
   .mr-merch-carousel-arrow--next {
-    right: calc(50% - clamp(125px, 34vw, 165px));
+    right: calc(50% - clamp(125px, 34vw, 165px) - 24px);
   }
 }
 
@@ -2863,11 +2873,11 @@
   }
 
   .mr-merch-carousel-arrow--prev {
-    left: calc(50% - 118px);
+    left: calc(50% - 142px);
   }
 
   .mr-merch-carousel-arrow--next {
-    right: calc(50% - 118px);
+    right: calc(50% - 142px);
   }
 }
 
