@@ -277,6 +277,23 @@ function HeroSectionMobile() {
     return () => clearInterval(id);
   }, [manualStep, nextSlide]);
 
+  /* Decode the next and previous frames before the user reaches the carousel or
+     taps an arrow. The active image still renders normally; these two lightweight
+     Image objects only warm the browser cache and avoid a decode hitch. */
+  useEffect(() => {
+    const count = STAR_NIGHT_SLIDES.length;
+    const neighbours = [
+      STAR_NIGHT_SLIDES[(carouselIndex + 1) % count].src,
+      STAR_NIGHT_SLIDES[(carouselIndex - 1 + count) % count].src,
+    ];
+
+    neighbours.forEach((src) => {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = src;
+    });
+  }, [carouselIndex]);
+
   const bodyText = { fontSize: "clamp(14px, 3.9vw, 17px)" };
   const smallText = { fontSize: "clamp(13px, 3.6vw, 16px)" };
 
@@ -515,21 +532,7 @@ function HeroSectionMobile() {
             {/* Inner box grows to fill whatever the outer ring leaves after the
                 label — flex-1 rather than a fixed height, so the two always add
                 up exactly and no dead strip can open below the text. */}
-            {/* Inner box grows to fill whatever the outer ring leaves after the
-                label — flex-1 rather than a fixed height, so the two always add
-                up exactly and no dead strip can open below the text. */}
             <div className="flex min-h-0 flex-1 items-center justify-center rounded-[10px] border border-white/20 bg-black/35 px-1.5 py-2.5 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)]">
-              {/* translateY moves the row down, rather than asymmetric padding
-                  on the box above: the row already fills that box, so
-                  items-center has no leftover space to redistribute and the
-                  padding had no visible effect. A transform doesn't depend on
-                  free space.
-
-                  It's also listed BEFORE any scale would be — transform
-                  functions apply right-to-left, so a translate written after a
-                  scale gets multiplied by it. Here the row itself isn't scaled
-                  (only the glyphs inside are), but keeping the order explicit
-                  avoids that trap if a scale is ever added. */}
               <div
                 className="flex items-baseline justify-center gap-[1px]"
                 style={{ transform: "translateY(8px)" }}
@@ -732,7 +735,8 @@ function HeroSectionMobile() {
                   alt=""
                   aria-hidden="true"
                   draggable="false"
-                  loading="lazy"
+                  loading="eager"
+                  decoding="async"
                   className="h-full w-full object-cover grayscale"
                 />
               </div>
@@ -829,6 +833,8 @@ function HeroSectionMobile() {
                       alt=""
                       aria-hidden="true"
                       draggable="false"
+                      loading="eager"
+                      decoding="async"
                       className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl"
                     />
                   )}
@@ -840,6 +846,9 @@ function HeroSectionMobile() {
                        backdrop above fill what's left. */
                     className="relative h-full w-full"
                     style={{ objectFit: STAR_NIGHT_SLIDES[carouselIndex].fit ?? "cover" }}
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
                     draggable="false"
                   />
                 </motion.div>
@@ -1327,7 +1336,7 @@ const COLLAGE_TILES = [
    renders slightly smaller with a little empty frame around it. */
 const STAR_NIGHT_SLIDES = [
   { src: starNightImg, title: "STAR NIGHT" },
-  { src: djNightImg, title: "DJ NIGHT" },
+  { src: kaviSammelanImg, title: "KAVI SAMMELAN" },
   { src: dancerDenImg, title: "DANCER'S DEN" },
   { src: fashionShowImg, title: "FASHION SHOW" },
   { src: battleOfBandsImg, title: "BATTLE OF BANDS" },
@@ -1335,7 +1344,7 @@ const STAR_NIGHT_SLIDES = [
   { src: rapShowcaseImg, title: "RAP SHOWCASE" },
   { src: flashMobImg, title: "FLASH MOB" },
   { src: skitImg, title: "SKIT" },
-  { src: kaviSammelanImg, title: "KAVI SAMMELAN" },
+  { src: djNightImg, title: "DJ NIGHT" },
   { src: artExhibitionImg, title: "ART EXHIBITION", fit: "contain" },
 ];
 
@@ -1543,13 +1552,11 @@ export default function HeroSection() {
        A wheel "gesture" is not one event. One trackpad flick emits dozens of
        wheel events as its inertia decays; a mouse wheel emits one per notch.
 
-       A gesture ends once the event stream has been QUIET for GESTURE_GAP. The
-       important detail is that only events which actually reach the decision
-       point refresh that clock — the swallowed inertia tail does not. Previously
-       every event refreshed it, so a long fling kept the gesture alive
-       indefinitely and the next genuine scroll was still treated as part of it,
-       which is why a step sometimes seemed to be ignored. */
-    const GESTURE_GAP = 140;
+       A gesture ends once the event stream has been QUIET for GESTURE_GAP. Each
+       swallowed inertia event refreshes that quiet-period clock, so a long fling
+       remains one gesture even after the visual tween has finished. A genuine
+       second scroll only starts after wheel input has actually stopped. */
+    const GESTURE_GAP = 320;
     let gestureEndsAt = 0;
 
     /* gestureEndsAt must only ever move FORWARD. It is now seeded from the
@@ -1603,12 +1610,10 @@ export default function HeroSection() {
 
       /* Mid-gesture inertia, or a step still animating — swallow it.
 
-         The window IS extended here, so a decaying fling keeps the gesture alive
-         and cannot trigger a second step once the clock runs out. GESTURE_GAP is
-         deliberately short (140ms) so that as soon as the inertia events stop
-         arriving, the very next deliberate scroll is treated as new. That's the
-         balance: long enough to absorb a fling's tail, short enough that a
-         genuine second scroll is never ignored. */
+         The window is extended for every inertia event, so the gesture remains
+         locked until wheel input has been quiet for 320ms. That prevents a long
+         trackpad fling or a row of mouse-wheel notches from becoming a second
+         section step as soon as the visual tween completes. */
       if (now < gestureEndsAt || animating) {
         holdUntil(now + GESTURE_GAP);
         return;
@@ -1964,7 +1969,9 @@ export default function HeroSection() {
                 className="flex items-center justify-center w-full h-[10.8vh] border border-white/20 rounded-[1.53vh] bg-black/30 shadow-[0_4px_5px_0_rgba(0,0,0,0.5)] select-none shrink-0"
                 initial={false}
                 animate={{
-                  y: isAbout ? "0vh" : "-4.5vh"
+                  /* Keep the counter frame inside the outer ring's 1.8vh top
+                     padding. -4.5vh pulled its border past that boundary. */
+                  y: isAbout ? "0vh" : "-4vh"
                 }}
                 transition={transitionConfig}
               >
@@ -2099,35 +2106,35 @@ export default function HeroSection() {
           >
             {/* ───────────── IMG 1 ───────────── */}
             <div className="absolute top-0 right-0 w-[24.3%] h-[12%] overflow-hidden">
-              <img src={COLLAGE_IMAGES_COL1[0]} alt="" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" />
+              <img src={COLLAGE_IMAGES_COL1[0]} alt="" decoding="async" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-[filter] duration-300" />
             </div>
             {/* ───────────── IMG 2 ───────────── */}
             <div className="absolute left-[14.9%] top-[20.6%] w-[39%] h-[15.7%] overflow-hidden">
-              <img src={COLLAGE_IMAGES_COL1[1]} alt="" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" />
+              <img src={COLLAGE_IMAGES_COL1[1]} alt="" decoding="async" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-[filter] duration-300" />
             </div>
             {/* ───────────── IMG 3 ───────────── */}
             <div className="absolute right-0 top-[13.8%] w-[42.5%] h-[22.5%] overflow-hidden">
-              <img src={COLLAGE_IMAGES_COL2[0]} alt="" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" />
+              <img src={COLLAGE_IMAGES_COL2[0]} alt="" decoding="async" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-[filter] duration-300" />
             </div>
             {/* ───────────── IMG 4 ───────────── */}
             <div className="absolute left-0 top-[38.4%] w-[42.3%] h-[25.9%] overflow-hidden">
-              <img src={COLLAGE_IMAGES_COL1[2]} alt="" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" />
+              <img src={COLLAGE_IMAGES_COL1[2]} alt="" decoding="async" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-[filter] duration-300" />
             </div>
             {/* ───────────── IMG 5 ───────────── */}
             <div className="absolute right-0 top-[38.4%] w-[53.7%] h-[25.9%] overflow-hidden">
-              <img src={COLLAGE_IMAGES_COL2[1]} alt="" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" />
+              <img src={COLLAGE_IMAGES_COL2[1]} alt="" decoding="async" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-[filter] duration-300" />
             </div>
             {/* ───────────── IMG 6 ───────────── */}
             <div className="absolute left-[11.2%] top-[66.3%] w-[49.2%] h-[17.5%] overflow-hidden">
-              <img src={COLLAGE_IMAGES_COL1[3]} alt="" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" />
+              <img src={COLLAGE_IMAGES_COL1[3]} alt="" decoding="async" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-[filter] duration-300" />
             </div>
             {/* ───────────── IMG 7 ───────────── */}
             <div className="absolute right-0 top-[66.3%] w-[37%] h-[33.7%] overflow-hidden">
-              <img src={COLLAGE_IMAGES_COL2[2]} alt="" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" />
+              <img src={COLLAGE_IMAGES_COL2[2]} alt="" decoding="async" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-[filter] duration-300" />
             </div>
             {/* ───────────── IMG 8 ───────────── */}
             <div className="absolute left-[35.1%] top-[86%] w-[25.3%] h-[14%] overflow-hidden">
-              <img src={COLLAGE_IMAGES_COL2[3]} alt="" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" />
+              <img src={COLLAGE_IMAGES_COL2[3]} alt="" decoding="async" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-[filter] duration-300" />
             </div>
           </div>
         </motion.div>
@@ -2181,6 +2188,10 @@ export default function HeroSection() {
                 const offset = slideOffset(i);
                 const isCentre = offset === 0;
                 const isAdjacent = Math.abs(offset) === 1;
+                /* Keep every motion wrapper mounted so the coverflow path stays
+                   continuous, but only decode the visible slides plus one
+                   hidden preload on either side. */
+                const shouldRenderImage = Math.abs(offset) <= 2;
                 /* Clamp to ±1 so distant slides stack at the edges rather than
                    animating across the whole viewport. */
                 const clamped = Math.max(-1, Math.min(1, offset));
@@ -2227,26 +2238,34 @@ export default function HeroSection() {
                     }}
                   >
                     <div className={`relative h-full w-full overflow-hidden bg-black/20 ${isCentre ? "rounded-[12px]" : "rounded-[10px]"}`}>
-                      {/* Blurred backdrop for "contain" slides — fills the
-                          letterbox strips with the artwork's own colours so the
-                          frame reads full without cropping the painting. */}
-                      {(slide.fit ?? "cover") === "contain" && (
-                        <img
-                          src={slide.src}
-                          alt=""
-                          aria-hidden="true"
-                          draggable="false"
-                          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
-                        />
+                      {shouldRenderImage && (
+                        <>
+                          {/* Blurred backdrop for "contain" slides — fills the
+                              letterbox strips with the artwork's own colours so the
+                              frame reads full without cropping the painting. */}
+                          {(slide.fit ?? "cover") === "contain" && (
+                            <img
+                              src={slide.src}
+                              alt=""
+                              aria-hidden="true"
+                              draggable="false"
+                              loading="lazy"
+                              decoding="async"
+                              className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
+                            />
+                          )}
+                          <img
+                            src={slide.src}
+                            alt={isCentre ? slide.title : ""}
+                            aria-hidden={isCentre ? undefined : true}
+                            draggable="false"
+                            loading={isCentre || isAdjacent ? "eager" : "lazy"}
+                            decoding="async"
+                            className="relative h-full w-full transition-[filter] duration-500 group-hover:grayscale"
+                            style={{ objectFit: slide.fit ?? "cover" }}
+                          />
+                        </>
                       )}
-                      <img
-                        src={slide.src}
-                        alt={isCentre ? slide.title : ""}
-                        aria-hidden={isCentre ? undefined : true}
-                        draggable="false"
-                        className="relative h-full w-full transition-all duration-500 group-hover:grayscale"
-                        style={{ objectFit: slide.fit ?? "cover" }}
-                      />
                       {isCentre && (
                         <div className="absolute inset-0 z-10 flex items-center justify-center opacity-0 transition-opacity duration-400 group-hover:opacity-100">
                           <button className="view-event-btn">
