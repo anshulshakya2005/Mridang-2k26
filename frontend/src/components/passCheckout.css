@@ -1,0 +1,561 @@
+/* =========================================================
+   PASS CHECKOUT DIALOG
+
+   Namespaced `ps-pay-*`. Deliberately NOT a reuse of the merch
+   `mr-pay-*` classes: this form carries a variable-length member list
+   (up to ten name + gender rows), which is a different shape from a
+   fixed item/size/quantity summary, and bending one set of rules around
+   both would leave neither clean.
+
+   Single column throughout, so the mobile layout is the same layout at a
+   smaller size rather than a separate one.
+========================================================= */
+
+.ps-pay-overlay {
+  position: fixed;
+  inset: 0;
+
+  /* Matches the merch payment dialog's 10001, and for the same reason:
+     it has to sit above AuthModal's 10000. That is safe because the two
+     are mutually exclusive - the auth modal only opens when nobody is
+     signed in, and in that case checkout never opens. It also clears the
+     passes page footer, which sits far below this. */
+  z-index: 10001;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(10, 0, 0, 0.72);
+
+  /* Two rules, both load-bearing, both learned the hard way on this
+     project:
+       1. the value goes through a custom property, and
+       2. -webkit- is declared FIRST with the standard property LAST.
+     The production minifier collapses a prefix pair and keeps the LAST
+     declaration, so writing the standard one first gets it dropped -
+     leaving only -webkit-backdrop-filter, which Chrome does not
+     support. */
+  --ps-pay-blur: blur(6px);
+  -webkit-backdrop-filter: var(--ps-pay-blur);
+  backdrop-filter: var(--ps-pay-blur);
+
+  /* Not display:none, so the fade can animate. visibility keeps it out
+     of the tab order and the a11y tree while closed. */
+  opacity: 0;
+  visibility: hidden;
+
+  transition: opacity 240ms ease, visibility 240ms ease;
+}
+
+.ps-pay-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.ps-pay-dialog {
+  width: 100%;
+  max-width: 400px;
+
+  /* Caps the height and lets the body scroll instead of the dialog
+     running off the viewport. Ten member rows makes this taller than the
+     merch dialog ever gets, so it matters more here. */
+  max-height: calc(100svh - 40px);
+  display: flex;
+  flex-direction: column;
+
+  background: #1a0a10;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.7);
+
+  transform: translateY(12px) scale(0.98);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ps-pay-overlay.show .ps-pay-dialog {
+  transform: translateY(0) scale(1);
+}
+
+/* ── Header ── */
+
+.ps-pay-head {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 18px 52px 14px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ps-pay-head h2 {
+  margin: 0;
+
+  color: #ffffff;
+  font-family: var(--font-sans, sans-serif);
+  font-size: clamp(17px, 4.6vw, 21px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.ps-pay-close {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+
+  /* 34px keeps the tap target usable on a phone without visually
+     competing with the title. */
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 22px;
+  line-height: 1;
+
+  cursor: pointer;
+
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+.ps-pay-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* ── Body ── */
+
+.ps-pay-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  padding: 18px 20px 22px;
+}
+
+/* ── QR + head count ── */
+
+.ps-pay-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.ps-pay-qr {
+  flex: 0 0 auto;
+
+  width: 124px;
+  padding: 8px;
+
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.ps-pay-qr img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ps-pay-count {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-pay-label {
+  color: rgba(255, 255, 255, 0.62);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/*
+ * The head count is a set of buttons rather than a stepper or a number
+ * input.
+ *
+ * For a composite pass only the counts inside the band the buyer already
+ * chose are offered - 5, 6, 7 for "5-7" - so the per-person price on the
+ * card is always the price charged. A free stepper would let someone drop
+ * to 3 and silently change their rate. Buttons also make the whole choice
+ * visible at a glance, which a spinner does not.
+ */
+.ps-pay-count-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ps-pay-count-btn {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 8px;
+
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9px;
+
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: background-color 180ms ease, border-color 180ms ease,
+    color 180ms ease;
+}
+
+.ps-pay-count-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.ps-pay-count-btn.is-active {
+  background: #ffe5e5;
+  border-color: #ffe5e5;
+  color: #280001;
+}
+
+.ps-pay-count-cap {
+  color: rgba(255, 255, 255, 0.45);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ── Amount ── */
+
+.ps-pay-amount {
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.8);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 14px;
+  text-align: center;
+}
+
+.ps-pay-amount strong {
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* ── Summary list ── */
+
+.ps-pay-summary {
+  margin: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-pay-summary > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ps-pay-summary dt {
+  color: rgba(255, 255, 255, 0.5);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 12px;
+}
+
+.ps-pay-summary dd {
+  margin: 0;
+
+  color: #ffffff;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+
+  /* A pass label like "Day-1 PRARAMBH - Full Day with Stay" is long
+     enough to need breaking rather than widening the dialog. */
+  overflow-wrap: anywhere;
+}
+
+/* ── Fields ── */
+
+.ps-pay-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-pay-members {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/*
+ * One row per member: number, name, gender.
+ *
+ * Grid rather than flex so the number column and the gender select stay
+ * the same width down the list - with flex, a long name in row 3 would
+ * shove that row's select narrower than its neighbours.
+ */
+.ps-pay-member {
+  display: grid;
+  grid-template-columns: 20px 1fr 96px;
+  align-items: center;
+  gap: 8px;
+}
+
+.ps-pay-member-no {
+  color: rgba(255, 255, 255, 0.4);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+  text-align: right;
+}
+
+.ps-pay-member input,
+.ps-pay-member select {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9px;
+
+  color: #ffffff;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 13px;
+}
+
+.ps-pay-member input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.ps-pay-member input:focus,
+.ps-pay-member select:focus,
+.ps-pay-file:focus {
+  outline: 2px solid #ffe5e5;
+  outline-offset: 1px;
+  border-color: #ffe5e5;
+}
+
+/* Native option lists inherit the page background on some platforms and
+   end up white-on-white, so pin both explicitly. */
+.ps-pay-member select option {
+  background: #1a0a10;
+  color: #ffffff;
+}
+
+/*
+ * Monospaced and letter-spaced so twelve digits can be checked against a
+ * physical card without losing your place. Same reason the value is
+ * grouped in fours as it is typed.
+ */
+.ps-pay-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9px;
+
+  color: #ffffff;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+
+.ps-pay-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+  letter-spacing: 0.08em;
+}
+
+.ps-pay-input:focus {
+  outline: 2px solid #ffe5e5;
+  outline-offset: 1px;
+  border-color: #ffe5e5;
+}
+
+.ps-pay-file {
+  width: 100%;
+  padding: 9px 10px;
+
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9px;
+
+  color: rgba(255, 255, 255, 0.8);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 12px;
+}
+
+.ps-pay-file::file-selector-button {
+  margin-right: 10px;
+  padding: 6px 10px;
+
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 7px;
+
+  color: #ffffff;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+/* ── Notes and errors ── */
+
+.ps-pay-hint {
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.45);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ps-pay-note {
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.ps-pay-note strong {
+  color: #ffffff;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+}
+
+.ps-pay-error {
+  margin: 0;
+  padding: 9px 11px;
+
+  background: rgba(226, 86, 77, 0.14);
+  border: 1px solid rgba(226, 86, 77, 0.44);
+  border-radius: 9px;
+
+  color: #ffb4ae;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ── Booked confirmation ── */
+
+.ps-pay-booked-members {
+  margin: 0;
+  padding-left: 20px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  color: rgba(255, 255, 255, 0.8);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 13px;
+}
+
+/* ── Submit ── */
+
+.ps-pay-submit {
+  width: 100%;
+  padding: 13px;
+
+  background: #ffe5e5;
+  border: none;
+  border-radius: 10px;
+
+  color: #280001;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+
+  cursor: pointer;
+
+  transition: background-color 200ms ease, opacity 200ms ease;
+}
+
+.ps-pay-submit:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.ps-pay-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Narrow phones ── */
+
+@media (max-width: 420px) {
+  .ps-pay-overlay {
+    padding: 12px;
+  }
+
+  .ps-pay-dialog {
+    max-height: calc(100svh - 24px);
+    border-radius: 16px;
+  }
+
+  .ps-pay-body {
+    padding: 16px 14px 20px;
+  }
+
+  /* QR above the count picker: side by side, a 124px QR plus four count
+     buttons does not fit in 320px without the buttons wrapping one per
+     line. */
+  .ps-pay-row {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ps-pay-count {
+    width: 100%;
+  }
+
+  /* Gender select narrows before the name field does - "Female" still
+     fits at 84px, whereas a name field under ~120px is unusable. */
+  .ps-pay-member {
+    grid-template-columns: 16px 1fr 84px;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-pay-overlay,
+  .ps-pay-dialog {
+    transition: none;
+  }
+}

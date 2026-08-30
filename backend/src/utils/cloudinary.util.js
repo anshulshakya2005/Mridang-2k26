@@ -22,7 +22,19 @@ import { v2 as cloudinary } from "cloudinary";
  * numbers, so they must not be publicly fetchable.
  */
 
+/*
+ * One root folder per thing being paid for.
+ *
+ * Kept separate rather than dumping everything under one "proofs" tree
+ * so that browsing the Cloudinary console, or deleting a season's worth
+ * of screenshots afterwards, does not require reading the database to
+ * work out what each asset was for.
+ *
+ * PROOF_ROOT_FOLDER stays the default everywhere it was already the
+ * implicit value, so existing merch assets keep resolving.
+ */
 const PROOF_ROOT_FOLDER = "mridang/merch-proofs";
+const PASS_PROOF_ROOT_FOLDER = "mridang/pass-proofs";
 
 // Cloudinary's free plan rejects anything larger than 10MB.
 const MAX_PROOF_BYTES = 10 * 1024 * 1024;
@@ -95,8 +107,8 @@ const isCloudinaryConfigured = () => {
  * the order controller prove an uploaded asset belongs to the caller
  * instead of taking the client's word for it.
  */
-const buildProofFolder = (userId) => {
-    return `${PROOF_ROOT_FOLDER}/${userId}`;
+const buildProofFolder = (userId, root = PROOF_ROOT_FOLDER) => {
+    return `${root}/${userId}`;
 };
 
 /**
@@ -112,13 +124,14 @@ const buildProofFolder = (userId) => {
  * caller cannot aim the upload at another user's folder - any tampering
  * changes the signed string and Cloudinary rejects the upload.
  */
-const signProofUpload = (userId) => {
+const signProofUpload = (userId, root = PROOF_ROOT_FOLDER) => {
     const client = getClient();
 
     const timestamp = Math.floor(Date.now() / 1000);
-    const publicId = `${buildProofFolder(userId)}/${timestamp}-${crypto
-        .randomBytes(8)
-        .toString("hex")}`;
+    const publicId = `${buildProofFolder(
+        userId,
+        root
+    )}/${timestamp}-${crypto.randomBytes(8).toString("hex")}`;
 
     const paramsToSign = {
         public_id: publicId,
@@ -231,6 +244,7 @@ const deleteProofAsset = async (publicId) => {
 
 export {
     PROOF_ROOT_FOLDER,
+    PASS_PROOF_ROOT_FOLDER,
     MAX_PROOF_BYTES,
     ALLOWED_PROOF_FORMATS,
     isCloudinaryConfigured,

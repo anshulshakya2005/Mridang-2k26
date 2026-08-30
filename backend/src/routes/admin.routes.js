@@ -16,6 +16,12 @@ import {
     reviewMerchOrder,
     exportMerchOrders,
     exportVendorSummary,
+    listPasses,
+    getPassOrder,
+    getPassProofUrl,
+    reviewPass,
+    exportPasses,
+    exportStaySummary,
 } from "../controllers/admin.controller.js";
 
 import { requireAdmin } from "../middlewares/adminAuth.middleware.js";
@@ -58,5 +64,15 @@ router.get(
     getMerchProofUrl
 );
 router.patch("/merch-orders/:id", requireAdmin, reviewMerchOrder);
+
+/* ── Passes ──
+   Same ordering rule again: both export paths come before /:id, or
+   "export" gets captured as an :id and the download 404s. */
+router.get("/passes/export/stay", requireAdmin, exportStaySummary);
+router.get("/passes/export", requireAdmin, exportPasses);
+router.get("/passes", requireAdmin, listPasses);
+router.get("/passes/:id", requireAdmin, getPassOrder);
+router.get("/passes/:id/proof-url", requireAdmin, getPassProofUrl);
+router.patch("/passes/:id", requireAdmin, reviewPass);
 
 export default router;
