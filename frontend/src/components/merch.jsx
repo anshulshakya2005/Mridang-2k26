@@ -820,7 +820,7 @@ if (rotationTimerRef.current) {
               className="mr-shop-modal-cta"
               onClick={handleProceedToPayment}
             >
-              SHOP NOW
+              <span>SHOP NOW</span>
             </button>
           </section>
         </div>
