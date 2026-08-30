@@ -704,6 +704,17 @@ if (rotationTimerRef.current) {
           onClick={closeShopModal}
           aria-hidden={!isShopModalOpen}
         >
+          {/* Mobile-only copy lives outside the scrolling panel, so the product
+              details can scroll without carrying the close control away. */}
+          <button
+            type="button"
+            className="mr-shop-modal-back mr-shop-modal-back--mobile"
+            onClick={closeShopModal}
+            aria-label="Close merchandise details"
+          >
+            ←
+          </button>
+
           <section
             className="mr-shop-modal-panel"
             role="dialog"

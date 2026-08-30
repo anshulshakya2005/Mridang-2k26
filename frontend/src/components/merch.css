@@ -1155,6 +1155,24 @@
   line-height: 1;
 
   cursor: pointer;
+
+  transform: scaleX(1);
+  transform-origin: right center;
+  transition: transform 300ms ease-out;
+}
+
+/* Match the back control used by the Events modal: the arrow stretches
+   horizontally from its right-hand tip while its button box stays fixed.
+   Hover is gated to real mouse/trackpad pointers so taps cannot leave a
+   sticky expanded state on touchscreens. */
+@media (hover: hover) and (pointer: fine) {
+  .mr-shop-modal-back:hover {
+    transform: scaleX(1.6);
+  }
+}
+
+.mr-shop-modal-back:active {
+  transform: scaleX(1.15);
 }
 
 .mr-shop-modal-grid {
@@ -1632,6 +1650,7 @@
   .mr-merch-ambient-glow,
   .mr-merch-shop,
   .mr-merch-shop::before,
+  .mr-shop-modal-back,
   .mr-shop-modal-overlay,
   .mr-shop-modal-panel {
     transition: none;
@@ -2637,6 +2656,46 @@
 
     box-shadow:
       0 -12px 28px rgba(18, 0, 0, 0.42);
+  }
+}
+
+/* ── Mobile details-modal back control ──
+   The panel itself is the vertical scroller. The mobile copy of this button is
+   therefore rendered as a sibling of the panel and anchored to the fixed
+   overlay, so scrolling product details cannot move it. The original button
+   remains in the panel for desktop and is hidden here. */
+.mr-shop-modal-back--mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .mr-shop-modal-panel > .mr-shop-modal-back {
+    display: none;
+  }
+
+  .mr-shop-modal-back--mobile {
+    position: fixed;
+    display: grid;
+
+    /* The mobile panel is 90dvh tall and bottom-aligned, so its top is 10dvh.
+       This reproduces the user's raised placement without a negative sticky
+       boundary. Safe-area inset protects the control on notched devices. */
+    top: calc(10dvh + 8px + env(safe-area-inset-top, 0px));
+    left: 22px;
+
+    width: 30px;
+    height: 30px;
+    margin: 0;
+
+    /* Shorter arrow on phones only. Horizontal scaling changes its length
+       without making the stroke/text too small to recognise. */
+    font-size: 26px;
+    transform: scaleX(0.78);
+    transform-origin: right center;
+  }
+
+  .mr-shop-modal-back--mobile:active {
+    transform: scaleX(0.9);
   }
 }
 
