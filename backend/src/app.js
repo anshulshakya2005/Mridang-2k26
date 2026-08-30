@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import authRoutes from "./routes/auth.routes.js";
 import registrationRoutes from "./routes/registration.routes.js";
 import merchRoutes from "./routes/merch.routes.js";
+import passRoutes from "./routes/pass.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 
 const app =
@@ -76,6 +77,11 @@ app.use(
 app.use(
     "/api/merch",
     merchRoutes
+);
+
+app.use(
+    "/api/passes",
+    passRoutes
 );
 
 app.use(

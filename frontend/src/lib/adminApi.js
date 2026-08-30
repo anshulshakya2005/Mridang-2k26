@@ -125,6 +125,40 @@ export function reviewMerchOrder(id, body) {
     });
 }
 
+/* ── passes ── */
+
+export function getPasses(filters) {
+    return adminRequest(`/passes${toQuery(filters)}`, {
+        method: "GET",
+    });
+}
+
+/**
+ * Full record for one pass, including the booker's Aadhaar.
+ *
+ * Fetched only when a row is opened. The list endpoint deliberately leaves
+ * Aadhaar out, so twenty-five government ID numbers are not shipped to the
+ * browser every time the table is filtered.
+ */
+export function getPassDetail(id) {
+    return adminRequest(`/passes/${id}`, {
+        method: "GET",
+    });
+}
+
+export function getPassProofUrl(id) {
+    return adminRequest(`/passes/${id}/proof-url`, {
+        method: "GET",
+    });
+}
+
+export function reviewPass(id, body) {
+    return adminRequest(`/passes/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+    });
+}
+
 /* ── CSV downloads ── */
 
 /**
@@ -186,4 +220,17 @@ export function exportVendorSummaryCsv() {
         "/merch-orders/export/vendor",
         "vendor-summary.csv"
     );
+}
+
+export function exportPassesCsv(filters) {
+    return downloadCsv(`/passes/export${toQuery(filters)}`, "passes.csv");
+}
+
+/**
+ * Head count by gender for every pass that includes stay - the sheet used
+ * to decide how many mattresses go in which hall. Verified payments only,
+ * so it is never filtered by the table's current view.
+ */
+export function exportStaySummaryCsv() {
+    return downloadCsv("/passes/export/stay", "stay-summary.csv");
 }

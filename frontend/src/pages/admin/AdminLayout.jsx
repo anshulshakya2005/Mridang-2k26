@@ -8,11 +8,13 @@ import {
 
 import AdminRegistrations from "./AdminRegistrations";
 import AdminMerchOrders from "./AdminMerchOrders";
+import AdminPasses from "./AdminPasses";
 import { formatMoney } from "./adminShared";
 
 const SECTIONS = [
     { id: "registrations", label: "Event Registrations" },
     { id: "merch", label: "Merchandise" },
+    { id: "passes", label: "Passes" },
 ];
 
 /**
@@ -136,7 +138,29 @@ export default function AdminLayout({ admin, onSignedOut }) {
 
                         <div className="adm-stat">
                             <span className="adm-stat-value">
-                                {summary.merch.unverified}
+                                {summary.passes.total}
+                            </span>
+                            <span className="adm-stat-label">
+                                Pass bookings
+                            </span>
+                        </div>
+
+                        {/* Head count, not booking count: one booking can
+                            cover ten people, and this is the number that
+                            decides wristbands and mattresses. */}
+                        <div className="adm-stat">
+                            <span className="adm-stat-value">
+                                {summary.passes.verifiedMembers}
+                            </span>
+                            <span className="adm-stat-label">
+                                People confirmed
+                            </span>
+                        </div>
+
+                        <div className="adm-stat">
+                            <span className="adm-stat-value">
+                                {summary.merch.unverified +
+                                    summary.passes.unverified}
                             </span>
                             <span className="adm-stat-label">
                                 Awaiting review
@@ -145,7 +169,10 @@ export default function AdminLayout({ admin, onSignedOut }) {
 
                         <div className="adm-stat">
                             <span className="adm-stat-value">
-                                {formatMoney(summary.merch.verifiedRevenue)}
+                                {formatMoney(
+                                    summary.merch.verifiedRevenue +
+                                        summary.passes.verifiedRevenue
+                                )}
                             </span>
                             <span className="adm-stat-label">
                                 Verified revenue
@@ -178,6 +205,13 @@ export default function AdminLayout({ admin, onSignedOut }) {
 
                 {section === "merch" && (
                     <AdminMerchOrders
+                        filters={filters}
+                        onAuthError={handleAuthError}
+                    />
+                )}
+
+                {section === "passes" && (
+                    <AdminPasses
                         filters={filters}
                         onAuthError={handleAuthError}
                     />

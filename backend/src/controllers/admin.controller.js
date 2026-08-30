@@ -30,16 +30,39 @@ import {
 } from "../repository/merchOrder.repository.js";
 
 import {
+    findPassOrders,
+    findPassOrderById,
+    findPassOrdersForExport,
+    setPassOrderVerification,
+    setPassOrderStatus,
+    summarisePassOrders,
+    summarisePassStay,
+    countPassOrdersByPass,
+} from "../repository/passOrder.repository.js";
+
+import {
     getPublicCatalogue,
     MERCH_SIZES,
 } from "../config/merchCatalogue.js";
+
+import {
+    GENDERS,
+    PASS_FAMILIES,
+    getPass,
+    getPassIdsInOrder,
+} from "../config/passCatalogue.js";
+
+import { formatAadhaar } from "../utils/aadhaar.util.js";
 
 import {
     isCloudinaryConfigured,
     buildSignedProofUrl,
 } from "../utils/cloudinary.util.js";
 
-import { sendMerchOrderVerifiedEmail } from "../utils/mailer.util.js";
+import {
+    sendMerchOrderVerifiedEmail,
+    sendPassVerifiedEmail,
+} from "../utils/mailer.util.js";
 
 /*
  * The dashboard talks in "verified / unverified / rejected" while the
@@ -139,9 +162,11 @@ const getAdminSession = asyncHandler(async (req, res) => {
    ============================================================ */
 
 const getAdminSummary = asyncHandler(async (req, res) => {
-    const [merch, byEvent] = await Promise.all([
+    const [merch, byEvent, passes, byPass] = await Promise.all([
         summariseMerchOrders(),
         countRegistrationsByEvent(),
+        summarisePassOrders(),
+        countPassOrdersByPass(),
     ]);
 
     const registrationTotals = byEvent.reduce(
@@ -175,6 +200,28 @@ const getAdminSummary = asyncHandler(async (req, res) => {
                         verified: row.verified,
                     })),
                 },
+                passes: {
+                    total: passes.total,
+                    verified: passes.verified,
+                    unverified: passes.unverified,
+                    rejected: passes.rejected,
+
+                    /* Head count, not purchase count. One purchase can
+                       cover ten people, so this is the number that
+                       decides how many wristbands to print and how many
+                       mattresses to lay out. */
+                    totalMembers: passes.totalMembers,
+                    verifiedMembers: passes.verifiedMembers,
+                    verifiedRevenue: passes.verifiedRevenue,
+                    byPass: byPass.map((row) => ({
+                        passId: row._id.passId,
+                        label: row._id.label,
+                        total: row.total,
+                        verified: row.verified,
+                        members: row.members,
+                        verifiedMembers: row.verifiedMembers,
+                    })),
+                },
             },
             "Dashboard summary"
         )
@@ -199,6 +246,18 @@ const getAdminFilters = asyncHandler(async (req, res) => {
                     label: item.label,
                 })),
                 sizes: MERCH_SIZES,
+
+                /* In catalogue order (day 1, 2, 3, then composite), NOT
+                   alphabetical - sorting on the id string would list
+                   jashan before junoon before prarambh, i.e. day 3
+                   first. */
+                passes: getPassIdsInOrder().map((passId) => ({
+                    passId,
+                    label: getPass(passId).label,
+                    family: getPass(passId).family,
+                })),
+                passFamilies: Object.values(PASS_FAMILIES),
+                genders: GENDERS,
                 reviewStates: Object.keys(REVIEW_TO_PAYMENT_STATUS),
             },
             "Filter options"
@@ -522,6 +581,316 @@ const exportVendorSummary = asyncHandler(async (req, res) => {
     );
 });
 
+/* ============================================================
+   PASSES
+   ============================================================ */
+
+const PASS_COLUMNS = [
+    {
+        key: "createdAt",
+        header: "Booked At",
+        map: (p) => p.createdAt?.toISOString(),
+    },
+    { key: "passCode", header: "Pass Code" },
+    { key: "pass", header: "Pass", map: (p) => p.pass?.label },
+    { key: "family", header: "Type", map: (p) => p.pass?.family },
+    {
+        key: "stay",
+        header: "Stay",
+        map: (p) =>
+            p.includesStay ? `Yes (${p.nights} night(s))` : "No",
+    },
+    { key: "memberCount", header: "Members" },
+    { key: "memberBand", header: "Group Band" },
+    {
+        key: "memberNames",
+        header: "Member Names",
+        map: (p) => p.members?.map((m) => m.name).join("; "),
+    },
+    {
+        key: "memberGenders",
+        header: "Member Genders",
+        map: (p) =>
+            p.members?.map((m) => `${m.name}: ${m.gender}`).join("; "),
+    },
+    {
+        key: "male",
+        header: "Male",
+        map: (p) =>
+            p.members?.filter((m) => m.gender === "MALE").length ?? 0,
+    },
+    {
+        key: "female",
+        header: "Female",
+        map: (p) =>
+            p.members?.filter((m) => m.gender === "FEMALE").length ?? 0,
+    },
+    {
+        key: "other",
+        header: "Other",
+        map: (p) =>
+            p.members?.filter((m) => m.gender === "OTHER").length ?? 0,
+    },
+    { key: "fullName", header: "Booked By" },
+    { key: "email", header: "Email" },
+    { key: "phone", header: "Phone" },
+    { key: "college", header: "College" },
+    { key: "rollNo", header: "Roll No" },
+    {
+        /* Grouped in fours so it can be read off a screen and compared
+           against a physical card. This column is the reason the export is
+           sensitive - the file should not be forwarded around. */
+        key: "aadhaar",
+        header: "Aadhaar",
+        map: (p) => formatAadhaar(p.aadhaar),
+    },
+    { key: "pricePerPerson", header: "Price Per Person" },
+    { key: "totalAmount", header: "Total" },
+    {
+        key: "reference",
+        header: "UPI Reference",
+        map: (p) => p.payment?.reference || "",
+    },
+    { key: "paymentStatus", header: "Payment" },
+    { key: "status", header: "Status" },
+    {
+        key: "verifiedAt",
+        header: "Verified At",
+        map: (p) => p.verification?.verifiedAt?.toISOString() || "",
+    },
+    {
+        key: "note",
+        header: "Note",
+        map: (p) => p.verification?.note || "",
+    },
+];
+
+const STAY_COLUMNS = [
+    { key: "label", header: "Pass", map: (r) => r._id.label },
+    { key: "nights", header: "Nights", map: (r) => r._id.nights },
+    { key: "gender", header: "Gender", map: (r) => r._id.gender },
+    { key: "people", header: "People" },
+];
+
+const readPassFilters = (req) => {
+    const paymentStatus = resolvePaymentStatus(req.query.paymentStatus);
+
+    if (paymentStatus === null) {
+        throw new ApiError(400, "Unknown payment status filter");
+    }
+
+    const passId = req.query.passId?.trim() || undefined;
+
+    if (passId && !getPass(passId)) {
+        throw new ApiError(400, "Unknown pass filter");
+    }
+
+    const family = req.query.family?.trim().toUpperCase() || undefined;
+
+    if (family && !Object.values(PASS_FAMILIES).includes(family)) {
+        throw new ApiError(400, "Unknown pass type filter");
+    }
+
+    const gender = req.query.gender?.trim().toUpperCase() || undefined;
+
+    if (gender && !GENDERS.includes(gender)) {
+        throw new ApiError(400, "Unknown gender filter");
+    }
+
+    return {
+        ...readListParams(req),
+        passId,
+        family,
+        gender,
+        paymentStatus,
+    };
+};
+
+const listPasses = asyncHandler(async (req, res) => {
+    const result = await findPassOrders(readPassFilters(req));
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            { ...result, items: result.orders },
+            "Passes"
+        )
+    );
+});
+
+const getPassOrder = asyncHandler(async (req, res) => {
+    /* Aadhaar included here and only here on the read path: this is the
+       detail view an organiser has open while comparing the number to a
+       physical card at the gate. The list endpoint deliberately does not
+       ship it for twenty-five rows at a time. */
+    const order = await findPassOrderById(req.params.id, true);
+
+    if (!order) {
+        throw new ApiError(404, "Pass not found");
+    }
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            {
+                ...order.toObject(),
+                aadhaarFormatted: formatAadhaar(order.aadhaar),
+            },
+            "Pass"
+        )
+    );
+});
+
+/**
+ * GET /api/admin/passes/:id/proof-url
+ *
+ * Minted per request rather than included in the list response: the URL
+ * is short-lived, so generating one for every row would mean most of them
+ * expire unused while still handing out live links to every proof on the
+ * page.
+ */
+const getPassProofUrl = asyncHandler(async (req, res) => {
+    const order = await findPassOrderById(req.params.id);
+
+    if (!order) {
+        throw new ApiError(404, "Pass not found");
+    }
+
+    if (!isCloudinaryConfigured()) {
+        throw new ApiError(
+            503,
+            "Cloudinary is not configured on the server"
+        );
+    }
+
+    const publicId = order.payment?.proof?.publicId;
+
+    if (!publicId) {
+        throw new ApiError(404, "This pass has no payment proof");
+    }
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            {
+                url: buildSignedProofUrl(publicId),
+                format: order.payment.proof.format,
+                bytes: order.payment.proof.bytes,
+            },
+            "Signed proof URL"
+        )
+    );
+});
+
+const reviewPass = asyncHandler(async (req, res) => {
+    const paymentStatus = resolvePaymentStatus(req.body?.paymentStatus);
+
+    if (paymentStatus === null) {
+        throw new ApiError(400, "Unknown payment status");
+    }
+
+    const status = req.body?.status?.trim().toUpperCase();
+
+    if (
+        status &&
+        !["PLACED", "CANCELLED", "ISSUED"].includes(status)
+    ) {
+        throw new ApiError(
+            400,
+            "Status must be PLACED, CANCELLED or ISSUED"
+        );
+    }
+
+    if (!paymentStatus && !status) {
+        throw new ApiError(400, "Nothing to update");
+    }
+
+    const order = await findPassOrderById(req.params.id);
+
+    if (!order) {
+        throw new ApiError(404, "Pass not found");
+    }
+
+    const wasVerified = order.paymentStatus === "PAID";
+
+    let updated = order;
+
+    /* Payment and status are written by separate calls on purpose: they
+       answer different questions ("did they pay" and "did they turn up"),
+       and folding them together would let a gate action overwrite the
+       payment decision's note and timestamp. */
+    if (paymentStatus) {
+        updated = await setPassOrderVerification(req.params.id, {
+            paymentStatus,
+            verifiedBy: null,
+            note: req.body?.note?.trim() || "",
+        });
+    }
+
+    if (status) {
+        updated = await setPassOrderStatus(req.params.id, status);
+    }
+
+    /* The booking email promises the buyer they will be told once the
+       payment is verified, so this is where that promise is kept. Only on
+       the PENDING/FAILED -> PAID transition, so re-saving a note does not
+       re-notify. Not awaited, matching the rest of the codebase: the
+       decision is already persisted. */
+    if (paymentStatus === "PAID" && !wasVerified) {
+        sendPassVerifiedEmail(updated.email, {
+            fullName: updated.fullName,
+            passCode: updated.passCode,
+            passLabel: updated.pass.label,
+            memberCount: updated.memberCount,
+            members: updated.members,
+            totalAmount: updated.totalAmount,
+            includesStay: updated.includesStay,
+            nights: updated.nights,
+        })
+            .then(() => {
+                console.log(
+                    `Pass verification email sent to ${updated.email} for ${updated.passCode}`
+                );
+            })
+            .catch((error) => {
+                console.error(
+                    "Failed to send pass verification email:",
+                    error.message
+                );
+            });
+    }
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, updated, "Pass updated"));
+});
+
+const exportPasses = asyncHandler(async (req, res) => {
+    const rows = await findPassOrdersForExport(readPassFilters(req));
+
+    return sendCsv(
+        res,
+        timestampedName("passes"),
+        toCsv(PASS_COLUMNS, rows)
+    );
+});
+
+/**
+ * GET /api/admin/passes/export/stay
+ *
+ * Head count by gender for every pass that includes stay - the sheet used
+ * to decide how many mattresses go in which hall. Verified payments only.
+ */
+const exportStaySummary = asyncHandler(async (req, res) => {
+    const rows = await summarisePassStay();
+
+    return sendCsv(
+        res,
+        timestampedName("stay-summary"),
+        toCsv(STAY_COLUMNS, rows)
+    );
+});
+
 export {
     adminLogin,
     adminLogout,
@@ -538,4 +907,10 @@ export {
     reviewMerchOrder,
     exportMerchOrders,
     exportVendorSummary,
+    listPasses,
+    getPassOrder,
+    getPassProofUrl,
+    reviewPass,
+    exportPasses,
+    exportStaySummary,
 };
