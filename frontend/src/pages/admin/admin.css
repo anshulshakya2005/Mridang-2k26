@@ -595,6 +595,51 @@
     line-height: 1.5;
 }
 
+/* ── member list on a pass ── */
+
+.adm-members {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+}
+
+/*
+ * Numbered, matching the buyer's confirmation email, so gate staff
+ * reading "member 4 of 6" off a phone are looking at the same list in the
+ * same order.
+ */
+.adm-member-list {
+    margin: 0;
+    padding-left: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+}
+
+.adm-member-list li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid rgba(42, 47, 61, 0.6);
+}
+
+.adm-member-list li:last-child {
+    border-bottom: none;
+}
+
+/* A long name should wrap rather than push the gender off the edge. */
+.adm-member-list li > span:first-child {
+    overflow-wrap: anywhere;
+}
+
+.adm-member-list li > span:last-child {
+    flex: 0 0 auto;
+}
+
 /* ── payment proof ── */
 
 .adm-proof {

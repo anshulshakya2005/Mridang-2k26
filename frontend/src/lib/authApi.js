@@ -259,3 +259,91 @@ export async function uploadPaymentProof(signature, file) {
 
   return data;
 }
+
+/* ============================================================
+   FEST PASSES
+   ============================================================ */
+
+const PASSES_BASE_URL =
+  import.meta.env.VITE_PASSES_API_URL ||
+  "http://localhost:5000/api/passes";
+
+async function passRequest(path, options = {}) {
+  const response = await fetch(`${PASSES_BASE_URL}${path}`, {
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+
+  let data = null;
+
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const message =
+      data?.message || "Something went wrong. Please try again.";
+    throw new Error(message);
+  }
+
+  return data;
+}
+
+/**
+ * Prices AND the allowed group sizes come from the server, so the cards
+ * can never advertise a rate the checkout would not charge. Composite
+ * passes come back with their bands already expanded into the exact head
+ * counts each one permits.
+ */
+export function getPassCatalogue() {
+  return passRequest("/catalogue", {
+    method: "GET",
+  });
+}
+
+export function createPassProofUploadSignature() {
+  return passRequest("/orders/upload-signature", {
+    method: "POST",
+  });
+}
+
+/**
+ * Books a pass.
+ *
+ * Sends the head count and the member list, and deliberately sends NO
+ * price and NO group-size band: the server derives both from the count.
+ * Anything sent here about money would be ignored, so including it would
+ * only suggest otherwise to whoever reads this next.
+ */
+export function placePassOrder({
+  passId,
+  memberCount,
+  members,
+  aadhaar,
+  paymentReference,
+  proofPublicId,
+}) {
+  return passRequest("/orders", {
+    method: "POST",
+    body: JSON.stringify({
+      passId,
+      memberCount,
+      members,
+      aadhaar,
+      paymentReference,
+      proofPublicId,
+    }),
+  });
+}
+
+export function getMyPasses() {
+  return passRequest("/orders/mine", {
+    method: "GET",
+  });
+}

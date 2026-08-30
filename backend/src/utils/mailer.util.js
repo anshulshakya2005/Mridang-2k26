@@ -638,10 +638,473 @@ const sendMerchOrderVerifiedEmail = async (
     });
 };
 
+/*
+ * ============================================================
+ * FEST PASSES
+ * ============================================================
+ */
+
+/** MALE -> Male, so the email does not shout at the reader. */
+const humaniseGender = (gender) =>
+    typeof gender === "string" && gender.length > 0
+        ? gender.charAt(0) + gender.slice(1).toLowerCase()
+        : "";
+
+/**
+ * The member list, as table rows.
+ *
+ * This is the part gate staff read off the phone before handing over
+ * wristbands, so it is numbered - "member 4 of 6" is easier to call out
+ * than hunting for a name in a block of text.
+ */
+const buildMemberRowsHtml = (members = []) =>
+    members
+        .map((member, index) => {
+            // First row carries no top border, so it sits flush under
+            // the heading instead of doubling up on the divider.
+            const border =
+                index === 0
+                    ? ""
+                    : "border-top: 1px solid #3a1a20;";
+
+            return `
+                                <tr>
+                                    <td width="26" valign="top" style="font-family: 'Courier New', Courier, monospace; font-size: 12px; color: #9a8288; padding: 7px 0; ${border}">${
+                                        index + 1
+                                    }.</td>
+                                    <td valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #ffffff; padding: 7px 0; ${border}">${
+                                        member.name
+                                    }</td>
+                                    <td align="right" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #c9b3b8; padding: 7px 0; ${border}">${humaniseGender(
+                                        member.gender
+                                    )}</td>
+                                </tr>`;
+        })
+        .join("");
+
+const buildMemberLinesText = (members = []) =>
+    members
+        .map(
+            (member, index) =>
+                `  ${index + 1}. ${member.name} (${humaniseGender(
+                    member.gender
+                )})`
+        )
+        .join("\n");
+
+/**
+ * Sent as soon as a pass is bought.
+ *
+ * Deliberately states that payment is still being verified: the buyer
+ * has uploaded a proof but an organiser has not checked it yet, so
+ * promising a confirmed pass here would be wrong.
+ */
+const sendPassOrderConfirmationEmail = async (
+    to,
+    {
+        fullName,
+        passCode,
+        passLabel,
+        memberCount,
+        members,
+        pricePerPerson,
+        totalAmount,
+        includesStay,
+        nights,
+        passesUrl,
+    }
+) => {
+    const amount = `Rs. ${totalAmount}`;
+    const rate = `Rs. ${pricePerPerson} x ${memberCount}`;
+
+    /*
+     * Accommodation is a common hall with mattresses, not allocated
+     * rooms, so the copy says exactly that. Promising a room would
+     * create a complaint at check-in.
+     */
+    const stayLine = includesStay
+        ? `Includes stay for ${nights} ${
+              nights === 1 ? "night" : "nights"
+          } - a mattress in the common hall.`
+        : "This pass does not include stay.";
+
+    const passesButtonHtml = passesUrl
+        ? `
+                        <tr>
+                            <td align="center" style="padding: 26px 28px 6px;">
+                                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                    <tr>
+                                        <td align="center" bgcolor="#FFE5E5" style="border-radius: 8px;">
+                                            <a href="${passesUrl}" style="display: inline-block; padding: 13px 30px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; letter-spacing: 1.5px; color: #280001; text-decoration: none; border-radius: 8px;">VIEW ALL PASSES</a>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>`
+        : "";
+
+    await deliver({
+        to,
+        subject: `Pass booked - ${passCode} | Mridang 2k26`,
+        text:
+            `Hi ${fullName},\n\n` +
+            `PASS BOOKED SUCCESSFULLY\n\n` +
+            `Pass code: ${passCode}\n` +
+            `Pass: ${passLabel}\n` +
+            `Members: ${memberCount}\n` +
+            `Price: ${rate}\n` +
+            `Total amount: ${amount}\n\n` +
+            `Members covered by this pass:\n` +
+            `${buildMemberLinesText(members)}\n\n` +
+            `${stayLine}\n\n` +
+            `Our team will verify your payment and you will be notified once ` +
+            `it gets verified.\n\n` +
+            `At the gate, show this pass code. The names above will be ` +
+            `checked before wristbands are handed out, so everyone listed ` +
+            `should arrive together.\n\n` +
+            (passesUrl
+                ? `Thank you! See all passes at ${passesUrl}\n`
+                : "Thank you!\n"),
+        html: `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pass Booked Successfully</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4eef0;">
+
+    <!-- Preheader: the grey preview line next to the subject in most
+         inboxes. Hidden in the body itself, otherwise the client would
+         pull the first visible words instead. -->
+    <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all;">
+        ${passLabel} &middot; ${memberCount} ${
+            memberCount === 1 ? "member" : "members"
+        } &middot; ${amount} &middot; pass ${passCode}
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4eef0;">
+        <tr>
+            <td align="center" style="padding: 24px 12px;">
+
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #1a0a10; border-radius: 14px; overflow: hidden;">
+
+                    <!-- Brand band. Solid colour first so Outlook, which
+                         ignores gradients, still gets the maroon. -->
+                    <tr>
+                        <td align="center" bgcolor="#5E0000" style="background-color: #5E0000; background-image: linear-gradient(105deg, #5E0000 0%, #36070A 100%); padding: 26px 28px 22px;">
+                            <div style="font-family: Georgia, 'Times New Roman', serif; font-size: 25px; font-weight: bold; letter-spacing: 5px; color: #ffffff;">
+                                MRIDANG 2K26
+                            </div>
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; letter-spacing: 3px; color: #FF9797; padding-top: 7px;">
+                                FEST PASS
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 30px 28px 0;">
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 21px; font-weight: bold; color: #ffffff;">
+                                Pass Booked Successfully
+                            </div>
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.6; color: #c9b3b8; padding-top: 10px;">
+                                Hi ${fullName}, we&rsquo;ve received your pass booking.
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Pass code: the thing shown at the gate, so it is
+                         the largest element in the mail. -->
+                    <tr>
+                        <td style="padding: 20px 28px 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#2a1016" style="background-color: #2a1016; border-radius: 10px;">
+                                <tr>
+                                    <td align="center" style="padding: 14px 16px;">
+                                        <div style="font-family: Arial, Helvetica, sans-serif; font-size: 10px; letter-spacing: 2px; color: #9a8288;">
+                                            PASS CODE
+                                        </div>
+                                        <div style="font-family: 'Courier New', Courier, monospace; font-size: 21px; font-weight: bold; letter-spacing: 3px; color: #ffffff; padding-top: 6px;">
+                                            ${passCode}
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Pass summary -->
+                    <tr>
+                        <td style="padding: 22px 28px 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #9a8288; padding: 0 0 7px;">Pass</td>
+                                    <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #ffffff; padding: 0 0 7px;">${passLabel}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #9a8288; padding: 7px 0; border-top: 1px solid #3a1a20;">Members</td>
+                                    <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #ffffff; padding: 7px 0; border-top: 1px solid #3a1a20;">${memberCount}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #9a8288; padding: 7px 0; border-top: 1px solid #3a1a20;">Price</td>
+                                    <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #ffffff; padding: 7px 0; border-top: 1px solid #3a1a20;">${rate}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #FF9797; padding: 9px 0 0; border-top: 2px solid #5E0000;">Total paid</td>
+                                    <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 19px; font-weight: bold; color: #ffffff; padding: 9px 0 0; border-top: 2px solid #5E0000;">${amount}</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Members covered -->
+                    <tr>
+                        <td style="padding: 24px 28px 0;">
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 10px; letter-spacing: 2px; color: #9a8288; padding-bottom: 4px;">
+                                MEMBERS COVERED
+                            </div>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${buildMemberRowsHtml(
+                                members
+                            )}
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Stay -->
+                    <tr>
+                        <td style="padding: 20px 28px 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.7; color: #c9b3b8;">
+                            ${stayLine}
+                        </td>
+                    </tr>
+
+                    <!-- Verification status -->
+                    <tr>
+                        <td style="padding: 20px 28px 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#2a1016" style="background-color: #2a1016; border-left: 3px solid #FF9797; border-radius: 6px;">
+                                <tr>
+                                    <td style="padding: 14px 16px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.6; color: #e2d2d6;">
+                                        <strong style="color: #ffffff;">Payment under verification.</strong><br />
+                                        Our team will verify your payment and you will be
+                                        notified once it gets verified.
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Entry -->
+                    <tr>
+                        <td style="padding: 18px 28px 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.7; color: #c9b3b8;">
+                            At the gate, show this <strong style="color: #ffffff;">pass code</strong>.
+                            The names above will be checked before wristbands are
+                            handed out, so everyone listed should arrive together.
+                        </td>
+                    </tr>
+                    ${passesButtonHtml}
+
+                    <tr>
+                        <td align="center" style="padding: 22px 28px 28px; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; color: #ffffff;">
+                            Thank you!
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td bgcolor="#140508" style="background-color: #140508; padding: 18px 28px;">
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 1.6; color: #7d666c;">
+                                Indian Institute of Information Technology Una, Himachal Pradesh
+                            </div>
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 1.6; color: #7d666c; padding-top: 6px;">
+                                If our emails land in your spam folder, mark this one as
+                                &ldquo;Not spam&rdquo; so you receive future Mridang updates.
+                            </div>
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>
+        `,
+    });
+};
+
+/**
+ * Sent when an organiser marks a pass payment verified.
+ *
+ * This exists because the booking email tells the buyer "you will be
+ * notified once it gets verified" - without this, that promise was never
+ * kept. Green band rather than maroon so the two are distinguishable at
+ * a glance in a crowded inbox.
+ */
+const sendPassVerifiedEmail = async (
+    to,
+    {
+        fullName,
+        passCode,
+        passLabel,
+        memberCount,
+        members,
+        totalAmount,
+        includesStay,
+        nights,
+    }
+) => {
+    const amount = `Rs. ${totalAmount}`;
+
+    const stayLine = includesStay
+        ? `Your stay for ${nights} ${
+              nights === 1 ? "night" : "nights"
+          } is included - a mattress in the common hall.`
+        : "This pass does not include stay.";
+
+    await deliver({
+        to,
+        subject: `Pass confirmed - ${passCode} | Mridang 2k26`,
+        text:
+            `Hi ${fullName},\n\n` +
+            `PAYMENT VERIFIED\n\n` +
+            `Your pass is now confirmed.\n\n` +
+            `Pass code: ${passCode}\n` +
+            `Pass: ${passLabel}\n` +
+            `Members: ${memberCount}\n` +
+            `Amount paid: ${amount}\n\n` +
+            `Members covered by this pass:\n` +
+            `${buildMemberLinesText(members)}\n\n` +
+            `${stayLine}\n\n` +
+            `Show this pass code at the gate. The names above will be ` +
+            `checked before wristbands are handed out, so everyone listed ` +
+            `should arrive together.\n\n` +
+            `See you at Mridang 2k26!\n`,
+        html: `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /></head>
+<body style="margin: 0; padding: 0; background-color: #f4eef0;">
+    <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all;">
+        ${passLabel} &middot; ${memberCount} ${
+            memberCount === 1 ? "member" : "members"
+        } &middot; pass ${passCode} is confirmed
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4eef0;">
+        <tr>
+            <td align="center" style="padding: 24px 12px;">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #1a0a10; border-radius: 14px; overflow: hidden;">
+
+                    <tr>
+                        <td align="center" bgcolor="#125136" style="background-color: #125136; padding: 26px 28px 22px;">
+                            <div style="font-family: Georgia, 'Times New Roman', serif; font-size: 25px; font-weight: bold; letter-spacing: 5px; color: #ffffff;">
+                                MRIDANG 2K26
+                            </div>
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; letter-spacing: 3px; color: #a7e8c8; padding-top: 7px;">
+                                PASS CONFIRMED
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 30px 28px 0;">
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 21px; font-weight: bold; color: #ffffff;">
+                                Your pass is confirmed
+                            </div>
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.6; color: #c9b3b8; padding-top: 10px;">
+                                Hi ${fullName}, we&rsquo;ve verified your payment.
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 20px 28px 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#2a1016" style="background-color: #2a1016; border-radius: 10px;">
+                                <tr>
+                                    <td align="center" style="padding: 14px 16px;">
+                                        <div style="font-family: Arial, Helvetica, sans-serif; font-size: 10px; letter-spacing: 2px; color: #9a8288;">PASS CODE</div>
+                                        <div style="font-family: 'Courier New', Courier, monospace; font-size: 21px; font-weight: bold; letter-spacing: 3px; color: #ffffff; padding-top: 6px;">${passCode}</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 22px 28px 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #9a8288; padding: 0 0 7px;">Pass</td>
+                                    <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #ffffff; padding: 0 0 7px;">${passLabel}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #9a8288; padding: 7px 0; border-top: 1px solid #3a1a20;">Members</td>
+                                    <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #ffffff; padding: 7px 0; border-top: 1px solid #3a1a20;">${memberCount}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #a7e8c8; padding: 9px 0 0; border-top: 2px solid #125136;">Amount paid</td>
+                                    <td align="right" style="font-family: Arial, Helvetica, sans-serif; font-size: 19px; font-weight: bold; color: #ffffff; padding: 9px 0 0; border-top: 2px solid #125136;">${amount}</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 24px 28px 0;">
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 10px; letter-spacing: 2px; color: #9a8288; padding-bottom: 4px;">
+                                MEMBERS COVERED
+                            </div>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${buildMemberRowsHtml(
+                                members
+                            )}
+                            </table>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 20px 28px 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.7; color: #c9b3b8;">
+                            ${stayLine}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 18px 28px 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.7; color: #c9b3b8;">
+                            Show this <strong style="color: #ffffff;">pass code</strong> at the
+                            gate. The names above will be checked before wristbands are
+                            handed out, so everyone listed should arrive together.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td align="center" style="padding: 24px 28px 28px; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; color: #ffffff;">
+                            See you at Mridang 2k26!
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td bgcolor="#140508" style="background-color: #140508; padding: 18px 28px;">
+                            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 1.6; color: #7d666c;">
+                                Indian Institute of Information Technology Una, Himachal Pradesh
+                            </div>
+                        </td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
+        `,
+    });
+};
+
 export {
     sendOtpEmail,
     sendPasswordResetOtpEmail,
     sendMerchOrderConfirmationEmail,
     sendMerchOrderVerifiedEmail,
     sendEventRegistrationConfirmationEmail,
+    sendPassOrderConfirmationEmail,
+    sendPassVerifiedEmail,
 };
