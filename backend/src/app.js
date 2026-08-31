@@ -7,6 +7,7 @@ import registrationRoutes from "./routes/registration.routes.js";
 import merchRoutes from "./routes/merch.routes.js";
 import passRoutes from "./routes/pass.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import campusAmbassadorRoutes from "./routes/campusAmbassador.routes.js";
 
 const app =
     express();
@@ -87,6 +88,11 @@ app.use(
 app.use(
     "/api/admin",
     adminRoutes
+);
+
+app.use(
+    "/api/campus-ambassador",
+    campusAmbassadorRoutes
 );
 
 app.use(

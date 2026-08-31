@@ -1,6 +1,17 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LogOut, Menu, User as UserIcon, X } from "lucide-react";
+import {
+  Award,
+  CheckCircle2,
+  ChevronRight,
+  Clock3,
+  ExternalLink,
+  LogOut,
+  Menu,
+  RotateCcw,
+  User as UserIcon,
+  X,
+} from "lucide-react";
 import logoImg from "../assets/mr.webp";
 import titleImg from "../assets/titles.svg";
 import { Button } from "./ui/Button";
@@ -27,6 +38,8 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const ambassadorStatus = user?.ambassadorStatus || "NONE";
+  const ambassadorPortalActive = Boolean(user?.ambassadorPortalActive);
   const profileMenuRef = useRef(null);
 
   /* Lock body scroll while the drawer is open, so a swipe over the overlay
@@ -148,6 +161,57 @@ export default function Navbar() {
     } finally {
       navigate("/");
     }
+  };
+
+  const openAmbassadorRoute = (path, mobile = false) => {
+    setIsProfileMenuOpen(false);
+    if (mobile) setIsDrawerOpen(false);
+    navigate(path);
+  };
+
+  const AmbassadorMenu = ({ mobile = false }) => {
+    const actionClass = `nav-profile-action${mobile ? " nav-profile-action-mobile" : ""}`;
+    const action = (Icon, label, path, tone = "gold") => (
+      <button
+        type="button"
+        className={actionClass}
+        onClick={() => openAmbassadorRoute(path, mobile)}
+      >
+        <span className={`nav-profile-action-icon is-${tone}`}>
+          <Icon size={16} />
+        </span>
+        <span className="nav-profile-action-copy">
+          <strong>{label}</strong>
+          <small>{path === "/campus-ambassador" ? "Dashboard, tasks and leaderboard" : "View and manage your application"}</small>
+        </span>
+        <span className="nav-profile-action-arrow" aria-hidden="true">
+          <ChevronRight size={19} strokeWidth={2.8} />
+        </span>
+      </button>
+    );
+
+    return <div className={`nav-profile-section${mobile ? " is-mobile" : ""}`}>
+      <p className="nav-profile-section-label">Campus Ambassador</p>
+
+      {ambassadorStatus === "APPROVED" && <>
+        <div className="nav-profile-ambassador">
+          <span className="nav-profile-ambassador-icon"><Award size={18} /></span>
+          <span className="nav-profile-ambassador-copy">
+            <strong>@{user.ambassadorUsername || "ambassador"}</strong>
+            <small>{user.ambassadorGroup || "Approved ambassador"}</small>
+          </span>
+          <span className={`nav-profile-status ${ambassadorPortalActive ? "is-active" : "is-setup"}`}>
+            {ambassadorPortalActive ? "Active" : "Setup"}
+          </span>
+        </div>
+        {!ambassadorPortalActive && action(CheckCircle2, "Set portal credentials", "/campus-ambassador/apply", "rose")}
+        {action(ExternalLink, ambassadorPortalActive ? "Open ambassador portal" : "Portal login", "/campus-ambassador")}
+      </>}
+
+      {ambassadorStatus === "PENDING" && action(Clock3, "Application pending", "/campus-ambassador/apply", "rose")}
+      {ambassadorStatus === "REJECTED" && action(RotateCcw, "View application status", "/campus-ambassador/apply", "rose")}
+      {ambassadorStatus === "NONE" && action(Award, "Apply for Campus Ambassador", "/campus-ambassador/apply")}
+    </div>;
   };
 
   return (
@@ -274,30 +338,41 @@ export default function Navbar() {
             so the collage underneath keeps its hover. */}
         <div className="nav-side-group hidden lg:flex flex-1 min-w-0 justify-end">
           {user ? (
-            <div className="relative" ref={profileMenuRef}>
+            <div className="nav-profile-wrap" ref={profileMenuRef}>
               <button
                 type="button"
                 onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2 h-9 pl-2 pr-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/30 text-white transition-colors"
+                className={`nav-profile-trigger${isProfileMenuOpen ? " is-open" : ""}`}
+                aria-expanded={isProfileMenuOpen}
+                aria-haspopup="menu"
               >
-                <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/90 text-[#1a0a10] text-[13px] font-bold uppercase">
+                <span className="nav-profile-avatar">
                   {user.name?.charAt(0) || <UserIcon size={14} />}
                 </span>
-                <span className="text-[13px] font-[650] max-w-[120px] truncate">
-                  {user.name}
-                </span>
+                <span className="nav-profile-trigger-name">{user.name}</span>
+                {ambassadorStatus === "APPROVED" && <Award size={14} className="nav-profile-trigger-award" />}
+                <span className="nav-profile-chevron" aria-hidden="true">⌄</span>
               </button>
 
               {isProfileMenuOpen && (
-                <div className="absolute right-0 mt-2 w-44 rounded-xl bg-[#1a0a10]/95 backdrop-blur-xl border border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.5)] overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-2 px-4 py-2.5 text-left text-[14px] font-[600] text-white/85 hover:bg-white/10 hover:text-white transition-colors"
-                  >
-                    <LogOut size={16} />
-                    Logout
-                  </button>
+                <div className="nav-profile-menu" role="menu">
+                  <div className="nav-profile-head">
+                    <span className="nav-profile-head-avatar">
+                      {user.name?.charAt(0) || <UserIcon size={20} />}
+                    </span>
+                    <span className="nav-profile-head-copy">
+                      <small>My profile</small>
+                      <strong>{user.name}</strong>
+                      <span>{user.email}</span>
+                    </span>
+                  </div>
+                  <AmbassadorMenu />
+                  <div className="nav-profile-logout-wrap">
+                    <button type="button" onClick={handleLogout} className="nav-profile-logout" role="menuitem">
+                      <span className="nav-profile-logout-icon"><LogOut size={16} /></span>
+                      <span><strong>Log out</strong><small>Sign out of your Mridang account</small></span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -405,22 +480,27 @@ export default function Navbar() {
             profile badge are both hidden below lg. */}
         <div className="nav-drawer-foot">
           {user ? (
-            <>
+            <div className="nav-drawer-profile">
               <div className="nav-drawer-user">
                 <span className="nav-drawer-avatar">
                   {user.name?.charAt(0) || <UserIcon size={15} />}
                 </span>
-                <span className="truncate">{user.name}</span>
+                <span className="nav-drawer-user-copy">
+                  <small>Signed in as</small>
+                  <strong>{user.name}</strong>
+                  <span>{user.email}</span>
+                </span>
               </div>
+              <AmbassadorMenu mobile />
               <button
                 type="button"
                 onClick={handleDrawerLogout}
                 className="nav-drawer-logout"
               >
-                <LogOut size={17} />
-                Logout
+                <span className="nav-profile-logout-icon"><LogOut size={17} /></span>
+                <span><strong>Log out</strong><small>Sign out of your account</small></span>
               </button>
-            </>
+            </div>
           ) : (
             <button
               type="button"

@@ -159,6 +159,32 @@ export function reviewPass(id, body) {
     });
 }
 
+/* ── campus ambassadors ── */
+
+export function getCampusAmbassadorApplications(status = "") {
+    return adminRequest(`/campus-ambassador/applications${toQuery({ status })}`, {
+        method: "GET",
+    });
+}
+
+export function reviewCampusAmbassadorApplication(id, body) {
+    return adminRequest(`/campus-ambassador/applications/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+    });
+}
+
+export function createCampusAmbassadorCoordinator(body) {
+    return adminRequest("/campus-ambassador/coordinators", {
+        method: "POST",
+        body: JSON.stringify(body),
+    });
+}
+
+export function getCampusAmbassadorCoordinators() {
+    return adminRequest("/campus-ambassador/coordinators", { method: "GET" });
+}
+
 /* ── CSV downloads ── */
 
 /**

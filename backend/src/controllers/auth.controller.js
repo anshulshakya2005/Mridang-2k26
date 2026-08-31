@@ -14,16 +14,30 @@ import {
     findUserByIdWithSecrets,
     setRefreshToken,
 } from "../repository/user.repository.js";
+import { PortalAccount } from "../models/portalAccount.model.js";
 
-const toPublicUser = (user) => ({
-    id: user._id,
-    name: user.name,
-    email: user.email,
-    rollNo: user.rollNo,
-    college: user.college,
-    phone: user.phone,
-    role: user.role,
-});
+const toPublicUser = async (user) => {
+    const portalAccount = user.ambassadorStatus === "APPROVED"
+        ? await PortalAccount.findOne({ user: user._id, role: "AMBASSADOR" })
+            .select("active")
+            .lean()
+        : null;
+
+    return {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        rollNo: user.rollNo,
+        college: user.college,
+        phone: user.phone,
+        role: user.role,
+        ambassadorStatus: user.ambassadorStatus,
+        ambassadorApplication: user.ambassadorApplication,
+        ambassadorUsername: user.ambassadorUsername || null,
+        ambassadorGroup: user.ambassadorGroup || null,
+        ambassadorPortalActive: Boolean(portalAccount?.active),
+    };
+};
 
 /**
  * POST /api/auth/login
@@ -60,10 +74,12 @@ const login = asyncHandler(async (req, res) => {
 
     setAuthCookies(res, accessToken, refreshToken);
 
+    const publicUser = await toPublicUser(user);
+
     return res.status(200).json(
         new ApiResponse(
             200,
-            { user: toPublicUser(user), accessToken },
+            { user: publicUser, accessToken },
             "Login successful"
         )
     );
@@ -141,10 +157,12 @@ const logout = asyncHandler(async (req, res) => {
  * Returns the currently authenticated user (via `protect`).
  */
 const getMe = asyncHandler(async (req, res) => {
+    const publicUser = await toPublicUser(req.user);
+
     return res.status(200).json(
         new ApiResponse(
             200,
-            { user: toPublicUser(req.user) },
+            { user: publicUser },
             "Current user"
         )
     );
