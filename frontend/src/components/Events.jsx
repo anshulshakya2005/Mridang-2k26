@@ -99,6 +99,7 @@ const [formData, setFormData] = useState({
   rollNumber: "",
   numberOfMembers: "",
   performanceLink: "",
+  referralCode: "",
   message: "",
 });
 
@@ -146,6 +147,7 @@ const resetRegistrationForm = () => {
     rollNumber: user?.rollNo || "",
     numberOfMembers: "",
     performanceLink: "",
+    referralCode: "",
     message: "",
   });
 };
@@ -167,6 +169,7 @@ const handleSubmit = async (e) => {
       ? Number(formData.numberOfMembers)
       : 0,
     performanceLink: formData.performanceLink,
+    referralCode: formData.referralCode,
     message: formData.message,
   };
 
@@ -1008,6 +1011,23 @@ const closeModal = () => {
             placeholder="https://drive.google.com/file/"
             value={formData.performanceLink}
             onChange={handleFormChange}
+          />
+        </div>
+
+
+        {/* REFERRAL CODE — optional, so no `required` and the label says so. */}
+        <div className="registration-field registration-full-row">
+          <label>
+            Referral Code (optional)
+          </label>
+
+          <input
+            type="text"
+            name="referralCode"
+            placeholder="Campus ambassador code, if you have one"
+            value={formData.referralCode}
+            onChange={handleFormChange}
+            maxLength={40}
           />
         </div>
 

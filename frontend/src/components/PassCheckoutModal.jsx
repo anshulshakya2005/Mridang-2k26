@@ -20,6 +20,10 @@ const ACCEPTED_PROOF_TYPES = [
 
 const MAX_PROOF_MB = 10;
 
+/* Must match EVENTS_PARTICIPATED_OPTIONS in backend
+   config/passCatalogue.js — the server rejects anything outside this list. */
+const EVENTS_PARTICIPATED_OPTIONS = ["1", "2", "3+"];
+
 const AADHAAR_DIGITS = 12;
 
 const GENDER_OPTIONS = [
@@ -65,6 +69,12 @@ export default function PassCheckoutModal({
     const [members, setMembers] = useState([{ name: "", gender: "" }]);
     const [aadhaar, setAadhaar] = useState("");
     const [proofFile, setProofFile] = useState(null);
+    /* Optional, so it starts blank. Mandatory `eventsParticipated` also
+       starts blank rather than defaulting to "0" — a pre-selected answer
+       would be recorded as a real response from someone who never looked
+       at the field. */
+    const [referralCode, setReferralCode] = useState("");
+    const [eventsParticipated, setEventsParticipated] = useState("");
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [bookedPass, setBookedPass] = useState(null);
@@ -127,6 +137,8 @@ export default function PassCheckoutModal({
         );
         setAadhaar("");
         setProofFile(null);
+        setReferralCode("");
+        setEventsParticipated("");
         setError("");
         setIsSubmitting(false);
         setBookedPass(null);
@@ -253,6 +265,16 @@ export default function PassCheckoutModal({
             return;
         }
 
+        /* Checked before the upload starts, so a missing answer does not
+           cost the buyer a wasted Cloudinary upload before the server
+           rejects the order. */
+        if (!eventsParticipated) {
+            setError(
+                "Select how many events you have participated in."
+            );
+            return;
+        }
+
         setIsSubmitting(true);
 
         try {
@@ -275,6 +297,8 @@ export default function PassCheckoutModal({
                 })),
                 aadhaar: aadhaarDigits,
                 proofPublicId: signature.publicId,
+                referralCode,
+                eventsParticipated,
             });
 
             setBookedPass(response.data);
@@ -557,6 +581,48 @@ export default function PassCheckoutModal({
                                     Attached: {proofFile.name}
                                 </p>
                             )}
+                        </div>
+
+                        {/* Mandatory. `required` on a select whose first option
+                            has an empty value is what makes the browser block
+                            submission until something is chosen. */}
+                        <div className="ps-pay-field">
+                            <span className="ps-pay-label">
+                                Events participated in
+                            </span>
+
+                            <select
+                                className="ps-pay-select"
+                                value={eventsParticipated}
+                                onChange={(e) =>
+                                    setEventsParticipated(e.target.value)
+                                }
+                                required
+                            >
+                                <option value="">Select an option</option>
+                                {EVENTS_PARTICIPATED_OPTIONS.map((option) => (
+                                    <option key={option} value={option}>
+                                        {option === "3+" ? "3 or more" : option}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="ps-pay-field">
+                            <span className="ps-pay-label">
+                                Referral code <em>(optional)</em>
+                            </span>
+
+                            <input
+                                type="text"
+                                className="ps-pay-input"
+                                placeholder="Campus ambassador code, if you have one"
+                                value={referralCode}
+                                onChange={(e) =>
+                                    setReferralCode(e.target.value)
+                                }
+                                maxLength={40}
+                            />
                         </div>
 
                         {error && <p className="ps-pay-error">{error}</p>}

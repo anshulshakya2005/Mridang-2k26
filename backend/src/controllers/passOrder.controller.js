@@ -324,6 +324,9 @@ const placePassOrder = asyncHandler(async (req, res) => {
             pricePerPerson,
             totalAmount,
 
+            referralCode: req.body.referralCode?.trim() || "",
+            eventsParticipated: req.body.eventsParticipated?.trim(),
+
             payment: {
                 provider: "UPI",
 

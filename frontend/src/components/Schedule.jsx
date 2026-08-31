@@ -43,10 +43,10 @@ const scheduleData = [
         time: "10:00 AM",
         name: "ART EXHIBITION",
       },
-      {
-        time: "10:00 AM",
-        name: "EDM SOUND CHECK",
-      },
+      // {
+      //   time: "10:00 AM",
+      //   name: "EDM SOUND CHECK",
+      // },
       {
         time: "5:00 PM",
         name: "RAP SHOWCASE",
@@ -101,7 +101,7 @@ const scheduleData = [
     events: [
       {
         time: "10:00 AM",
-        name: "MEMEFEST, SOUND CHECK*",
+        name: "MEMEFEST",
       },
       {
         time: "2:00 PM",

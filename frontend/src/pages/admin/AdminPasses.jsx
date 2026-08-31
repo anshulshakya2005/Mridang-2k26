@@ -420,6 +420,14 @@ export default function AdminPasses({ filters, onAuthError }) {
                         <DetailRow label="College" value={selected.college} />
                         <DetailRow label="Roll No" value={selected.rollNo} />
                         <DetailRow
+                            label="Events Participated"
+                            value={selected.eventsParticipated || "—"}
+                        />
+                        <DetailRow
+                            label="Referral Code"
+                            value={selected.referralCode || "—"}
+                        />
+                        <DetailRow
                             label="Aadhaar"
                             value={
                                 selected.aadhaarFormatted ? (

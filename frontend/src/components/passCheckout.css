@@ -431,6 +431,55 @@
   cursor: pointer;
 }
 
+/* ── Events-participated select and referral input ──
+   Deliberately matched to .ps-pay-file so the three controls at the bottom of
+   the form read as one group. */
+.ps-pay-select,
+.ps-pay-input {
+  width: 100%;
+  padding: 9px 10px;
+
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9px;
+
+  color: #ffffff;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 13px;
+
+  transition: border-color 200ms ease;
+}
+
+.ps-pay-select:hover,
+.ps-pay-input:hover {
+  border-color: rgba(255, 229, 229, 0.45);
+}
+
+.ps-pay-select:focus,
+.ps-pay-input:focus {
+  outline: 2px solid #ffe5e5;
+  outline-offset: 1px;
+  border-color: #ffe5e5;
+}
+
+.ps-pay-input::placeholder {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+/* The dropdown list renders with the OS palette, so the options need an
+   explicit dark background or they can come out white-on-white. */
+.ps-pay-select option {
+  background: #2a0509;
+  color: #ffffff;
+}
+
+/* "(optional)" inside a label — same size, just de-emphasised. */
+.ps-pay-label em {
+  font-style: normal;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
 /* ── Notes and errors ── */
 
 .ps-pay-hint {

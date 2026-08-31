@@ -24,14 +24,17 @@ const NAV_LINKS = [
   { label: "Events", target: "events", isRoute: true },
   { label: "Sponsors", target: "sponsors" },
   { label: "Merch", target: "merch", isRoute: true },
-  { label: "Our Team", target: "teams" },
   { label: "Accommodation", target: "accommodation", isRoute: true },
+  { label: "Our Team", target: "teams" },
 ];
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [authMode, setAuthMode] = useState('signup');
+  /* 'login' is the default because both navbar entry points open the modal there;
+     the modal's own reset falls back to this value, so a stale 'signup' here would
+     resurface on reopen. */
+  const [authMode, setAuthMode] = useState('login');
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -399,9 +402,12 @@ export default function Navbar() {
               )}
             </div>
           ) : (
-            <button onClick={() => openAuthModal('signup')}>
+            /* Opens the modal on LOGIN rather than signup. Returning users are the
+               common case, and the login view already offers a "Sign Up" switch, so
+               new users lose nothing. */
+            <button onClick={() => openAuthModal('login')}>
               <Button variant="register">
-                SIGN UP
+                LOGIN
               </Button>
             </button>
           )}
@@ -528,12 +534,12 @@ export default function Navbar() {
               type="button"
               onClick={() => {
                 setIsDrawerOpen(false);
-                openAuthModal("signup");
+                openAuthModal("login");
               }}
               className="w-full"
             >
               <Button variant="register" className="register-full-width w-full">
-                SIGN UP
+                LOGIN
               </Button>
             </button>
           )}

@@ -82,6 +82,23 @@ const eventRegistrationSchema = new Schema(
             maxlength: 600,
         },
 
+        /*
+         * Optional referral code, typically a campus ambassador's.
+         * Uppercased so "abc123" and "ABC123" are the same code when an
+         * organiser counts attributions.
+         *
+         * Deliberately NOT validated against the ambassador list: codes
+         * are handed out informally and a typo should not block a
+         * registration. It is a recorded claim, not a verified link.
+         */
+        referralCode: {
+            type: String,
+            default: "",
+            trim: true,
+            uppercase: true,
+            maxlength: 40,
+        },
+
         // Payments are handled manually over WhatsApp - this
         // is just a record for the organisers to update.
         paymentStatus: {

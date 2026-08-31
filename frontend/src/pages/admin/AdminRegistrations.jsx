@@ -248,6 +248,10 @@ export default function AdminRegistrations({ filters, onAuthError }) {
                             value={selected.message || "—"}
                         />
                         <DetailRow
+                            label="Referral Code"
+                            value={selected.referralCode || "—"}
+                        />
+                        <DetailRow
                             label="Payment"
                             value={
                                 <ReviewBadge value={selected.paymentStatus} />
