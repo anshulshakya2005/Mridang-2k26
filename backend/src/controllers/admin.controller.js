@@ -2,6 +2,7 @@ import { asyncHandler } from "../middlewares/asyncHandler.middleware.js";
 import { ApiError } from "../utils/apiError.util.js";
 import { ApiResponse } from "../utils/apiResponse.util.js";
 import { toCsv, sendCsv, timestampedName } from "../utils/csv.util.js";
+import { text } from "../utils/text.util.js";
 
 import {
     isAdminConfigured,
@@ -103,8 +104,8 @@ const resolvePaymentStatus = (value) => {
 const readListParams = (req) => ({
     page: req.query.page,
     limit: req.query.limit,
-    search: req.query.search?.trim() || undefined,
-    status: req.query.status?.trim().toUpperCase() || undefined,
+    search: text(req.query.search) || undefined,
+    status: text(req.query.status).toUpperCase() || undefined,
 });
 
 /* ============================================================
@@ -123,7 +124,7 @@ const adminLogin = asyncHandler(async (req, res) => {
         );
     }
 
-    const username = req.body?.username?.trim();
+    const username = text(req.body?.username);
     const password = req.body?.password;
 
     if (!username || !password) {
@@ -300,7 +301,7 @@ const listRegistrations = asyncHandler(async (req, res) => {
 
     const result = await findRegistrations({
         ...readListParams(req),
-        eventTitle: req.query.event?.trim() || undefined,
+        eventTitle: text(req.query.event) || undefined,
         paymentStatus,
     });
 
@@ -328,7 +329,7 @@ const reviewRegistration = asyncHandler(async (req, res) => {
         throw new ApiError(400, "Unknown payment status");
     }
 
-    const status = req.body?.status?.trim().toUpperCase();
+    const status = text(req.body?.status).toUpperCase() || undefined;
 
     if (status && !["REGISTERED", "CANCELLED"].includes(status)) {
         throw new ApiError(400, "Status must be REGISTERED or CANCELLED");
@@ -361,7 +362,7 @@ const exportRegistrations = asyncHandler(async (req, res) => {
 
     const rows = await findRegistrationsForExport({
         ...readListParams(req),
-        eventTitle: req.query.event?.trim() || undefined,
+        eventTitle: text(req.query.event) || undefined,
         paymentStatus,
     });
 
@@ -424,7 +425,7 @@ const readMerchFilters = (req) => {
         throw new ApiError(400, "Unknown payment status filter");
     }
 
-    const size = req.query.size?.trim().toUpperCase() || undefined;
+    const size = text(req.query.size).toUpperCase() || undefined;
 
     if (size && !MERCH_SIZES.includes(size)) {
         throw new ApiError(400, "Unknown size filter");
@@ -432,7 +433,7 @@ const readMerchFilters = (req) => {
 
     return {
         ...readListParams(req),
-        itemId: req.query.itemId?.trim() || undefined,
+        itemId: text(req.query.itemId) || undefined,
         size,
         paymentStatus,
     };
@@ -522,7 +523,7 @@ const reviewMerchOrder = asyncHandler(async (req, res) => {
     const updated = await setMerchOrderVerification(req.params.id, {
         paymentStatus,
         verifiedBy: null,
-        note: req.body?.note?.trim() || "",
+        note: text(req.body?.note),
     });
 
     /* The order confirmation email promises the buyer they will be told
@@ -679,19 +680,19 @@ const readPassFilters = (req) => {
         throw new ApiError(400, "Unknown payment status filter");
     }
 
-    const passId = req.query.passId?.trim() || undefined;
+    const passId = text(req.query.passId) || undefined;
 
     if (passId && !getPass(passId)) {
         throw new ApiError(400, "Unknown pass filter");
     }
 
-    const family = req.query.family?.trim().toUpperCase() || undefined;
+    const family = text(req.query.family).toUpperCase() || undefined;
 
     if (family && !Object.values(PASS_FAMILIES).includes(family)) {
         throw new ApiError(400, "Unknown pass type filter");
     }
 
-    const gender = req.query.gender?.trim().toUpperCase() || undefined;
+    const gender = text(req.query.gender).toUpperCase() || undefined;
 
     if (gender && !GENDERS.includes(gender)) {
         throw new ApiError(400, "Unknown gender filter");
@@ -789,7 +790,7 @@ const reviewPass = asyncHandler(async (req, res) => {
         throw new ApiError(400, "Unknown payment status");
     }
 
-    const status = req.body?.status?.trim().toUpperCase();
+    const status = text(req.body?.status).toUpperCase() || undefined;
 
     if (
         status &&
@@ -823,7 +824,7 @@ const reviewPass = asyncHandler(async (req, res) => {
         updated = await setPassOrderVerification(req.params.id, {
             paymentStatus,
             verifiedBy: null,
-            note: req.body?.note?.trim() || "",
+            note: text(req.body?.note),
         });
     }
 

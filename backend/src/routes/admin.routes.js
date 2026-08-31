@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { Router } from "express";
 
 import {
@@ -34,8 +35,26 @@ import {
 } from "../controllers/campusAmbassadorAdmin.controller.js";
 
 import { requireAdmin } from "../middlewares/adminAuth.middleware.js";
+import { ApiError } from "../utils/apiError.util.js";
 
 const router = Router();
+
+/* Every ":id" on this router is a Mongo ObjectId. Handed anything else,
+   Mongoose throws a CastError from inside findById, which is an
+   unexpected error rather than a caller-facing one - so it became a 500
+   where a 400 belongs (and, before the error handler was tightened, it
+   also echoed back the internal model name).
+
+   router.param runs once per matched ":id" for the whole router, so this
+   is enforced in one place instead of being re-added to each of the
+   eight handlers that take one. */
+router.param("id", (req, res, next, id) => {
+    if (!mongoose.isValidObjectId(id)) {
+        return next(new ApiError(400, "Invalid id"));
+    }
+
+    return next();
+});
 
 /* Login is the ONLY route without requireAdmin - everything below it is
    gated. Logout is gated too, so it can only clear a session that

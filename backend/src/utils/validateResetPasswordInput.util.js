@@ -1,4 +1,7 @@
+import { rawString } from "./text.util.js";
+
 const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 128;
 
 /**
  * Validates the new-password payload of the reset flow.
@@ -10,14 +13,21 @@ const MIN_PASSWORD_LENGTH = 8;
 const validateResetPasswordInput = (body = {}) => {
     const errors = [];
 
-    const password = body.password;
-    const confirmPassword = body.confirmPassword;
+    /* Type-checked, not trimmed: see validateSignupInput. A non-string
+       password has an undefined `.length`, which made the minimum-length
+       rule below silently pass. */
+    const password = rawString(body.password);
+    const confirmPassword = rawString(body.confirmPassword);
 
     if (!password) {
         errors.push("Password is required");
     } else if (password.length < MIN_PASSWORD_LENGTH) {
         errors.push(
             `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
+        );
+    } else if (password.length > MAX_PASSWORD_LENGTH) {
+        errors.push(
+            `Password must be at most ${MAX_PASSWORD_LENGTH} characters`
         );
     }
 

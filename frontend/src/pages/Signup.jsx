@@ -322,10 +322,11 @@ export default function Signup() {
                 <label className="text-white/90 text-[15px] font-[650]">OTP</label>
                 <input
                   type="text"
-                  maxLength="4"
+                  maxLength="6"
+                  inputMode="numeric"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
-                  placeholder="0 0 0 0"
+                  placeholder="0 0 0 0 0 0"
                   required
                   className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[16px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors text-center tracking-[0.5em]"
                 />

@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import rateLimit from "express-rate-limit";
 
 import authRoutes from "./routes/auth.routes.js";
 import registrationRoutes from "./routes/registration.routes.js";
@@ -12,6 +13,22 @@ import { ApiError } from "./utils/apiError.util.js";
 
 const app =
     express();
+
+/*
+ * Render (and every comparable PaaS) terminates TLS at a proxy, so
+ * req.ip is the proxy's address unless Express is told how many hops to
+ * trust. Without this the rate limiters below see one client for the
+ * whole internet and throttle everybody at once.
+ *
+ * The number of proxies, deliberately NOT `true`. Trusting every hop
+ * means trusting a client-supplied X-Forwarded-For, which lets an
+ * attacker present a fresh IP on every request and skip the limiter
+ * entirely - it would look configured while enforcing nothing.
+ */
+app.set(
+    "trust proxy",
+    Number(process.env.TRUST_PROXY_HOPS) || 1
+);
 
 // CLIENT_URL supports one or more comma-separated origins,
 // e.g. "http://localhost:5173,https://mridang.example.com"
@@ -34,9 +51,15 @@ app.use(
                 return callback(null, true);
             }
 
+            /* An ApiError, not a plain Error: the global handler only
+               passes through messages it knows are caller-facing, so a
+               plain Error here surfaced as a 500. A rejected origin is
+               the caller's problem and a 403 says so. The offending
+               origin is deliberately not echoed back. */
             return callback(
-                new Error(
-                    `Origin ${origin} is not allowed by CORS`
+                new ApiError(
+                    403,
+                    "Origin is not allowed"
                 )
             );
         },
@@ -55,6 +78,105 @@ app.use(
     cookieParser()
 );
 
+/*
+ * Rate limiting.
+ *
+ * This is a severity reducer, not a fix for any single bug: it does not
+ * make an OTP unguessable or a validator type-safe. What it does is turn
+ * "exploitable in one burst" into "sustained, slow and noisy in the
+ * logs", which is the difference between an incident and a log entry.
+ *
+ * It matters most for the endpoints that (a) guess credentials, (b) send
+ * mail on our quota, or (c) run bcrypt at cost 12 - roughly 250ms of
+ * pinned CPU - on an UNAUTHENTICATED request. That last one is an
+ * application-layer DoS on a single-core instance: the defence is slow
+ * by design, which makes it a weapon when anyone can trigger it for
+ * free.
+ */
+const rateLimitResponse = (message) => ({
+    success: false,
+    code: "RATE_LIMITED",
+    message,
+});
+
+/*
+ * Ceilings are per IP, and the audience for this site is a college fest:
+ * most of it arrives from campus wifi behind a single NAT, so one "IP"
+ * is potentially the entire student body. A limit tuned as though an IP
+ * were a person would take the whole campus offline the first time the
+ * hall filled up, which is a worse outcome than the abuse being guarded
+ * against.
+ *
+ * They are therefore sized to stop automated abuse - thousands of
+ * requests a minute, mass mail-quota burning - rather than to police
+ * individual behaviour. The per-account controls do that job and are
+ * unaffected by NAT: OTPs allow 5 attempts per record (atomically, see
+ * passwordReset.controller.js), and resends are on a per-email cooldown.
+ *
+ * Every ceiling is env-tunable so it can be raised mid-event without a
+ * redeploy.
+ */
+const limitFromEnv = (name, fallback) =>
+    Number(process.env[name]) || fallback;
+
+/*
+ * SEPARATE rateLimit() instances, not one instance mounted three times.
+ * Each call builds its own store, so mounting a single shared instance
+ * on /api/auth, /api/admin/login and the portal login would put all
+ * three on ONE counter - failed student logins would consume the
+ * organisers' admin budget and vice versa.
+ */
+const buildLimiter = ({ max, message }) =>
+    rateLimit({
+        windowMs: 15 * 60 * 1000,
+        max,
+        skipSuccessfulRequests: true,
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: rateLimitResponse(message),
+    });
+
+const globalLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: limitFromEnv("RATE_LIMIT_GLOBAL_MAX", 3000),
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: rateLimitResponse(
+        "Too many requests. Please slow down and try again shortly."
+    ),
+});
+
+/*
+ * skipSuccessfulRequests on the three below: a legitimate user who signs
+ * in repeatedly is never throttled, while one generating failures is.
+ *
+ * It is a weaker filter than it reads, though - a 400 from a validation
+ * error also counts as a failure, so a buggy client retrying a bad body
+ * spends the budget for everyone sharing its egress. That is the other
+ * reason these ceilings are not tight.
+ */
+const authLimiter = buildLimiter({
+    max: limitFromEnv("RATE_LIMIT_AUTH_MAX", 150),
+    message: "Too many attempts. Please try again in a few minutes.",
+});
+
+/* Tighter: the organiser audience is a handful of people, so a low
+   ceiling here costs nobody anything and this is the most valuable
+   credential on the system. */
+const adminLoginLimiter = buildLimiter({
+    max: limitFromEnv("RATE_LIMIT_ADMIN_LOGIN_MAX", 30),
+    message: "Too many attempts. Please try again in a few minutes.",
+});
+
+/* In between: more accounts than admin, far fewer than the public site,
+   and they may share campus egress too. */
+const portalLoginLimiter = buildLimiter({
+    max: limitFromEnv("RATE_LIMIT_PORTAL_LOGIN_MAX", 80),
+    message: "Too many attempts. Please try again in a few minutes.",
+});
+
+app.use(globalLimiter);
+
 app.get(
     "/health",
     (req, res) => {
@@ -68,6 +190,7 @@ app.get(
 
 app.use(
     "/api/auth",
+    authLimiter,
     authRoutes
 );
 
@@ -86,6 +209,15 @@ app.use(
     passRoutes
 );
 
+/* The limiter is scoped to the login route rather than the whole admin
+   router: organisers legitimately page through lists and pull exports in
+   bursts, and throttling that would break the dashboard. Only the
+   unauthenticated credential check needs the guard. */
+app.use(
+    "/api/admin/login",
+    adminLoginLimiter
+);
+
 app.use(
     "/api/admin",
     adminRoutes
@@ -94,6 +226,13 @@ app.use(
 /* Portal responses carry per-account data, so they must never be reused from a
    cache. Without this, a back-navigation or a shared proxy could serve one
    ambassador the dashboard payload of whoever loaded it previously. */
+/* Same reasoning as the admin router: gate the credential check, not
+   every portal request. */
+app.use(
+    "/api/campus-ambassador/portal/login",
+    portalLoginLimiter
+);
+
 app.use(
     "/api/campus-ambassador",
     (req, res, next) => {

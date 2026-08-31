@@ -4,6 +4,7 @@ import { asyncHandler } from "../middlewares/asyncHandler.middleware.js";
 import { ApiError } from "../utils/apiError.util.js";
 import { ApiResponse } from "../utils/apiResponse.util.js";
 import { normalizeEmail } from "../utils/normalizeEmail.util.js";
+import { text } from "../utils/text.util.js";
 import { validateSignupInput } from "../utils/validateSignupInput.util.js";
 import { generateOtp, hashOtp, compareOtp } from "../utils/otp.util.js";
 import { sendOtpEmail } from "../utils/mailer.util.js";
@@ -22,8 +23,10 @@ import {
     findUserByCollegeAndRollNo,
 } from "../repository/user.repository.js";
 
+const DUPLICATE_KEY_ERROR_CODE = 11000;
+
 const OTP_LENGTH =
-    Number(process.env.OTP_LENGTH) || 4;
+    Number(process.env.OTP_LENGTH) || 6;
 
 const OTP_EXPIRY_MINUTES =
     Number(process.env.OTP_EXPIRY_MINUTES) || 5;
@@ -73,11 +76,11 @@ const initiateSignup = asyncHandler(async (req, res) => {
         throw new ApiError(400, errors[0], errors);
     }
 
-    const fullName = req.body.fullName.trim();
-    const rollNo = req.body.rollNo.trim();
-    const college = req.body.college.trim();
+    const fullName = text(req.body.fullName);
+    const rollNo = text(req.body.rollNo);
+    const college = text(req.body.college);
     const email = normalizeEmail(req.body.email);
-    const phone = req.body.phone.trim();
+    const phone = text(req.body.phone);
     const password = req.body.password;
 
     const existingUser = await findUserByEmail(email);
@@ -122,7 +125,29 @@ const initiateSignup = asyncHandler(async (req, res) => {
         otpExpiresAt: getOtpExpiry(),
     });
 
-    await sendOtpEmail(email, otp);
+    /*
+     * Caught so a mail outage is reported as a mail outage, not as an
+     * opaque 500 from an unhandled throw.
+     *
+     * Unlike forgot-password/initiate there is no uniformity to protect
+     * here - signup already tells the caller outright when an email or
+     * roll number is taken (the 409s above), so the honest answer is
+     * also the safe one. A silent 200 would just leave someone waiting
+     * for a code that is never coming.
+     */
+    try {
+        await sendOtpEmail(email, otp);
+    } catch (error) {
+        console.error(
+            "Failed to send signup OTP email:",
+            error.message
+        );
+
+        throw new ApiError(
+            503,
+            "Could not send the email just now. Please try again in a few minutes, or contact the organisers if it keeps happening."
+        );
+    }
 
     return res.status(200).json(
         new ApiResponse(
@@ -167,7 +192,28 @@ const resendSignupOtp = asyncHandler(async (req, res) => {
         otpExpiresAt: getOtpExpiry(),
     });
 
-    await sendOtpEmail(email, otp);
+    /*
+     * Caught so a mail outage is reported as a mail outage, not as an
+     * opaque 500 from an unhandled throw.
+     *
+     * This endpoint already discloses whether the record exists (it 404s
+     * above), so unlike initiate there is nothing to keep uniform here -
+     * which means the honest answer is the better one. A silent 200
+     * would leave the user waiting for a message that is never coming.
+     */
+    try {
+        await sendOtpEmail(email, otp);
+    } catch (error) {
+        console.error(
+            "Failed to resend signup OTP email:",
+            error.message
+        );
+
+        throw new ApiError(
+            503,
+            "Could not send the email just now. Please try again in a few minutes, or contact the organisers if it keeps happening."
+        );
+    }
 
     return res.status(200).json(
         new ApiResponse(
@@ -188,7 +234,7 @@ const verifySignupOtp = asyncHandler(async (req, res) => {
         ? normalizeEmail(req.body.email)
         : null;
 
-    const otp = req.body.otp?.trim();
+    const otp = text(req.body.otp);
 
     if (!email || !otp) {
         throw new ApiError(400, "Email and OTP are required");
@@ -212,7 +258,24 @@ const verifySignupOtp = asyncHandler(async (req, res) => {
         );
     }
 
-    if (pendingSignup.otpAttempts >= OTP_MAX_ATTEMPTS) {
+    /*
+     * Claim an attempt slot BEFORE comparing anything - same fix, and
+     * same reasoning, as assertOtpValid in passwordReset.controller.js.
+     *
+     * Gating on the caller's document snapshot let every concurrent
+     * request see otpAttempts as 0 and take a free guess, so the limit
+     * bound sequential attempts only. Incrementing first and reading the
+     * returned value means each concurrent caller gets its own distinct
+     * count from its own atomic increment.
+     */
+    const claimedPending = await incrementOtpAttempts(
+        pendingSignup._id
+    );
+
+    if (
+        !claimedPending ||
+        claimedPending.otpAttempts > OTP_MAX_ATTEMPTS
+    ) {
         await deletePendingSignup(pendingSignup._id);
 
         throw new ApiError(
@@ -224,11 +287,7 @@ const verifySignupOtp = asyncHandler(async (req, res) => {
     const isOtpValid = await compareOtp(otp, pendingSignup.otpHash);
 
     if (!isOtpValid) {
-        const updatedPending = await incrementOtpAttempts(
-            pendingSignup._id
-        );
-
-        if (updatedPending.otpAttempts >= OTP_MAX_ATTEMPTS) {
+        if (claimedPending.otpAttempts >= OTP_MAX_ATTEMPTS) {
             await deletePendingSignup(pendingSignup._id);
 
             throw new ApiError(
@@ -240,7 +299,7 @@ const verifySignupOtp = asyncHandler(async (req, res) => {
         throw new ApiError(
             400,
             `Invalid OTP. ${
-                OTP_MAX_ATTEMPTS - updatedPending.otpAttempts
+                OTP_MAX_ATTEMPTS - claimedPending.otpAttempts
             } attempt(s) remaining.`
         );
     }
@@ -258,14 +317,49 @@ const verifySignupOtp = asyncHandler(async (req, res) => {
         );
     }
 
-    const user = await createUser({
-        fullName: pendingSignup.fullName,
-        rollNo: pendingSignup.rollNo,
-        college: pendingSignup.college,
-        email: pendingSignup.email,
-        phone: pendingSignup.phone,
-        passwordHash: pendingSignup.passwordHash,
-    });
+    let user;
+
+    try {
+        user = await createUser({
+            fullName: pendingSignup.fullName,
+            rollNo: pendingSignup.rollNo,
+            college: pendingSignup.college,
+            email: pendingSignup.email,
+            phone: pendingSignup.phone,
+            passwordHash: pendingSignup.passwordHash,
+        });
+    } catch (error) {
+        /* The check above narrows this window but cannot close it: two
+           concurrent verifies both see no user and both insert. The
+           unique indexes are the real guarantee - this branch just turns
+           the losing request's duplicate-key error into the honest 409
+           instead of letting it surface as a generic 500. Same pattern
+           as eventRegistration and the order controllers.
+
+           TWO unique indexes can fire here and they need different
+           messages: email (user.model.js) and the case-insensitive
+           { college, rollNo } pair. keyPattern says which one actually
+           collided - reporting "email already exists" for a duplicated
+           roll number would send the user off to change the wrong
+           field. Same keyPattern branching the order controllers use. */
+        if (error?.code === DUPLICATE_KEY_ERROR_CODE) {
+            await deletePendingSignup(pendingSignup._id);
+
+            const collidedOnRollNo = Boolean(
+                error?.keyPattern?.rollNo ||
+                    error?.keyPattern?.college
+            );
+
+            throw new ApiError(
+                409,
+                collidedOnRollNo
+                    ? "An account with this roll no. already exists for this college"
+                    : "An account with this email already exists"
+            );
+        }
+
+        throw error;
+    }
 
     await deletePendingSignup(pendingSignup._id);
 

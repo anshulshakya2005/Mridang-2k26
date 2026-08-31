@@ -1,22 +1,36 @@
+import { text, rawString } from "./text.util.js";
+
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
 const PHONE_PATTERN = /^\d{10}$/;
 const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 128;
 
 /**
  * Validates the raw signup form body.
  * Returns an array of human-readable error messages - empty
  * array means the input is valid.
+ *
+ * Every field goes through `text`/`rawString` rather than `?.trim()`:
+ * optional chaining does not guard against a wrong TYPE, so a body like
+ * {"email": 123} used to throw a TypeError out of this function and
+ * surface as a 500 instead of a 400.
  */
 const validateSignupInput = (body = {}) => {
     const errors = [];
 
-    const fullName = body.fullName?.trim();
-    const rollNo = body.rollNo?.trim();
-    const college = body.college?.trim();
-    const email = body.email?.trim();
-    const phone = body.phone?.trim();
-    const password = body.password;
-    const confirmPassword = body.confirmPassword;
+    const fullName = text(body.fullName);
+    const rollNo = text(body.rollNo);
+    const college = text(body.college);
+    const email = text(body.email);
+    const phone = text(body.phone);
+
+    /* rawString, not text: a password may legitimately begin or end
+       with a space, so it must not be trimmed. The type check still
+       matters - a numeric password has an undefined `.length`, and
+       `undefined < 8` is false, so the minimum-length rule below used
+       to silently not apply. */
+    const password = rawString(body.password);
+    const confirmPassword = rawString(body.confirmPassword);
 
     if (!fullName) {
         errors.push("Full name is required");
@@ -47,6 +61,14 @@ const validateSignupInput = (body = {}) => {
     } else if (password.length < MIN_PASSWORD_LENGTH) {
         errors.push(
             `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
+        );
+    } else if (password.length > MAX_PASSWORD_LENGTH) {
+        /* Upper bound as well as lower: bcrypt.hash runs on an
+           unauthenticated request, so an unbounded password is free CPU
+           for an attacker. bcrypt also only reads the first 72 bytes,
+           making anything beyond this cap meaningless anyway. */
+        errors.push(
+            `Password must be at most ${MAX_PASSWORD_LENGTH} characters`
         );
     }
 
