@@ -54,7 +54,10 @@ export default function CampusPortal() {
 
     if (!checked) return <div className="ca-page ca-portal-page"><div className="ca-loading ca-centered">Checking portal session…</div></div>;
     if (!account) return <div className="ca-page ca-portal-page ca-login-wrap"><form className="ca-login-card ca-form" onSubmit={signIn}>
-        <div className="ca-login-icon"><Award size={30} /></div><p className="ca-eyebrow">MRIDANG 2K26</p><h1>Ambassador Portal</h1><p className="ca-muted">Sign in with your portal credentials.</p>
+        {/* Titled for BOTH roles. This screen is the only way a student coordinator
+            signs in — they have no site account — so "Ambassador Portal" read as if
+            they were in the wrong place. */}
+        <div className="ca-login-icon"><Award size={30} /></div><p className="ca-eyebrow">MRIDANG 2K26</p><h1>Campus Portal</h1><p className="ca-muted">Sign in with the portal credentials issued to you as an ambassador or student coordinator.</p>
         {error && <p className="ca-notice ca-error" role="alert">{error}</p>}
         <label className="ca-field"><span>Username</span><input autoComplete="username" maxLength={40} required value={login.username} onChange={(e) => setLogin({ ...login, username: e.target.value })} /></label>
         <label className="ca-field"><span>Password</span><input type="password" autoComplete="current-password" maxLength={128} required value={login.password} onChange={(e) => setLogin({ ...login, password: e.target.value })} /></label>

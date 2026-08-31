@@ -74,6 +74,20 @@ export default function CampusAmbassadorPopup({ mobile = false }) {
             </div>
             <div className="ca-popup-role"><CheckCircle2 size={17} /><span>Promote verified updates, encourage participation and submit task proof through your dashboard.</span></div>
             <button type="button" className="ca-popup-apply" onClick={apply}>Apply now <ArrowRight size={18} /></button>
+
+            {/* Portal sign-in, reachable WITHOUT applying.
+                Student coordinators are created directly by an organiser and have no
+                site account, no application and no ambassadorStatus — so every other
+                route into the portal (the profile menu, the application page button)
+                is invisible to them. Without this they could only reach the portal by
+                typing the URL. Approved ambassadors can use it too.
+
+                A plain anchor with target="_blank" because the portal is a separate
+                per-tab session; rel stops the new tab getting a window.opener. */}
+            <p className="ca-popup-signin">
+                Already an ambassador or a student coordinator?{" "}
+                <a href="/campus-ambassador" target="_blank" rel="noopener noreferrer">Sign in to the portal</a>
+            </p>
           </section>
         </div>,
         document.body

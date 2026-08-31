@@ -742,6 +742,8 @@
 .adm-ca-list article { display:flex; flex-direction:column; gap:.2rem; padding:.7rem; border:1px solid var(--adm-line); border-radius:8px; background:var(--adm-panel-2); }
 .adm-ca-list article span,.adm-ca-list article small { color:var(--adm-dim); font-size:.8rem; }
 .adm-ca-delete { align-self:flex-start; margin-top:.45rem; }
+.adm-ca-note { margin:-.35rem 0 0; font-size:.8rem; line-height:1.5; }
+.adm-ca-note a { color:var(--adm-accent,#c9a84c); font-weight:600; }
 
 /* Destructive-action confirmation. Deliberately a blocking modal rather than an
    inline button: deleting a portal account cascades into assignments and task

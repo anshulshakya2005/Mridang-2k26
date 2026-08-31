@@ -184,7 +184,10 @@ export default function Navbar() {
 
   const AmbassadorMenu = ({ mobile = false }) => {
     const actionClass = `nav-profile-action${mobile ? " nav-profile-action-mobile" : ""}`;
-    const action = (Icon, label, path, tone = "gold") => (
+    /* `hint` is an explicit override because the fallback text is derived from the
+       path, and two different actions now point at /campus-ambassador — the
+       ambassador's own dashboard and the coordinator sign-in. */
+    const action = (Icon, label, path, tone = "gold", hint) => (
       <button
         type="button"
         className={actionClass}
@@ -195,7 +198,7 @@ export default function Navbar() {
         </span>
         <span className="nav-profile-action-copy">
           <strong>{label}</strong>
-          <small>{path === "/campus-ambassador" ? "Dashboard, tasks and leaderboard" : "View and manage your application"}</small>
+          <small>{hint || (path === "/campus-ambassador" ? "Dashboard, tasks and leaderboard" : "View and manage your application")}</small>
         </span>
         <span className="nav-profile-action-arrow" aria-hidden="true">
           <ChevronRight size={19} strokeWidth={2.8} />
@@ -224,6 +227,12 @@ export default function Navbar() {
       {ambassadorStatus === "PENDING" && action(Clock3, "Application pending", "/campus-ambassador/apply", "rose")}
       {ambassadorStatus === "REJECTED" && action(RotateCcw, "View application status", "/campus-ambassador/apply", "rose")}
       {ambassadorStatus === "NONE" && action(Award, "Apply for Campus Ambassador", "/campus-ambassador/apply")}
+
+      {/* Coordinators are created directly by an organiser: they have no application
+          and no ambassadorStatus, so none of the entries above ever appear for them.
+          This is shown regardless of status — a coordinator may also hold an ordinary
+          site account that has never applied. */}
+      {ambassadorStatus !== "APPROVED" && action(ExternalLink, "Already a coordinator?", "/campus-ambassador", "gold", "Sign in to the campus portal")}
     </div>;
   };
 

@@ -14,6 +14,11 @@
 .ca-popup-perks { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px; }.ca-popup-perks article { display:flex;flex-direction:column;gap:12px;padding:15px;border:1px solid rgba(255,255,255,.11);border-radius:13px;background:rgba(255,255,255,.04); }.ca-popup-perks article>span { display:grid;place-items:center;width:33px;height:33px;border-radius:9px;background:rgba(239,198,109,.1);color:#efc66d; }.ca-popup-perks h3 { margin:0;font-size:.79rem;color:#fff; }.ca-popup-perks p { margin:5px 0 0;color:rgba(255,255,255,.52);font-size:.68rem;line-height:1.45; }
 .ca-popup-role { display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:12px 14px;border:1px solid rgba(239,198,109,.17);border-radius:11px;background:rgba(239,198,109,.06);color:rgba(255,255,255,.7);font-size:.75rem;line-height:1.5; }.ca-popup-role svg { flex:0 0 auto;color:#efc66d; }
 .ca-popup-apply { display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:47px;margin-top:17px;border:1px solid #efc66d;border-radius:10px;background:#efc66d;color:#2c1a03;font-weight:850;transition:background .18s ease,transform .18s ease; }.ca-popup-apply:hover { background:#f7d889;transform:translateY(-1px); }
+/* Secondary route for people who already hold portal credentials — notably student
+   coordinators, who never apply. */
+.ca-popup-signin { margin:12px 0 0;color:rgba(255,255,255,.55);font-size:.76rem;text-align:center; }
+.ca-popup-signin a { color:#f1c971;font-weight:700;text-decoration:underline;text-decoration-color:rgba(239,198,109,.4);text-underline-offset:3px; }
+.ca-popup-signin a:hover { text-decoration-color:#efc66d; }
 @keyframes ca-popup-fade { from{opacity:0}to{opacity:1} } @keyframes ca-popup-rise { from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:none} }
 @media(max-width:600px){.ca-popup-backdrop{padding:12px}.ca-popup-dialog{max-height:calc(100dvh - 24px);padding:28px 16px 18px;border-radius:18px}.ca-popup-perks{grid-template-columns:1fr}.ca-popup-perks article{flex-direction:row;align-items:flex-start}.ca-popup-lead{font-size:.82rem}.ca-popup-dialog h2{font-size:clamp(2rem,11vw,3rem)}}
 @media(max-width:1100px) and (min-width:768px){.ca-float-trigger{left:0;width:278px;min-height:68px}}
