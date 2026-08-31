@@ -53,6 +53,26 @@ const userSchema = new Schema(
             default: "USER",
         },
 
+        ambassadorStatus: {
+            type: String,
+            enum: ["NONE", "PENDING", "APPROVED", "REJECTED"],
+            default: "NONE",
+            index: true,
+        },
+
+        ambassadorApplication: {
+            type: Schema.Types.ObjectId,
+            ref: "CampusAmbassadorApplication",
+            default: null,
+        },
+
+        ambassadorUsername: {
+            type: String,
+            lowercase: true,
+            trim: true,
+            default: "",
+        },
+
         profileImage: {
             type: String,
             default: null,

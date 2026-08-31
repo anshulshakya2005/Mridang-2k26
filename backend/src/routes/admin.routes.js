@@ -24,6 +24,15 @@ import {
     exportStaySummary,
 } from "../controllers/admin.controller.js";
 
+import {
+    listApplications,
+    reviewApplication,
+    createCoordinator,
+    listCoordinators,
+    listAmbassadorAccounts,
+    deletePortalAccount,
+} from "../controllers/campusAmbassadorAdmin.controller.js";
+
 import { requireAdmin } from "../middlewares/adminAuth.middleware.js";
 
 const router = Router();
@@ -74,5 +83,14 @@ router.get("/passes", requireAdmin, listPasses);
 router.get("/passes/:id", requireAdmin, getPassOrder);
 router.get("/passes/:id/proof-url", requireAdmin, getPassProofUrl);
 router.patch("/passes/:id", requireAdmin, reviewPass);
+
+/* ── Campus ambassador administration ── */
+router.get("/campus-ambassador/applications", requireAdmin, listApplications);
+router.patch("/campus-ambassador/applications/:id", requireAdmin, reviewApplication);
+router.post("/campus-ambassador/coordinators", requireAdmin, createCoordinator);
+router.get("/campus-ambassador/coordinators", requireAdmin, listCoordinators);
+router.get("/campus-ambassador/ambassadors", requireAdmin, listAmbassadorAccounts);
+/* Irreversible: removes the portal account and its dependent records. */
+router.delete("/campus-ambassador/accounts/:id", requireAdmin, deletePortalAccount);
 
 export default router;

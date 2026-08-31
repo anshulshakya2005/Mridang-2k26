@@ -33,6 +33,34 @@ import { useEffect } from "react";
 let lockCount = 0;
 let restore = null;
 
+/** True while at least one overlay owns the shared page scroll lock. */
+export function isScrollLocked() {
+  return lockCount > 0;
+}
+
+/* ── Why overflow alone is not enough on this site ──────────
+   `overflow: hidden` on html/body stops the USER from scrolling a normal
+   document, but it does not stop a programmatic scroll, and on the home page it
+   does not reliably stop the wheel at all: the desktop hero is a 450vh section
+   driven by a `position: sticky` child, and index.css deliberately leaves body's
+   overflow propagating to the viewport (see the comment there). The result was
+   an overlay that visually locked nothing — the page kept moving behind it.
+
+   So the lock also PINS the scroll position: the offset at lock time is recorded
+   and any scroll that happens while locked is immediately undone. That covers
+   wheel, touch, keyboard, scrollbar drag and window.scrollTo alike, without
+   switching the page to `position: fixed` (which would collapse the sticky hero
+   and jump the layout). */
+let pinnedY = 0;
+
+function onScrollWhileLocked() {
+  if (lockCount === 0) return;
+  if (window.scrollY === pinnedY) return;
+  /* "instant" defeats index.css's `scroll-behavior: smooth`, which would
+     otherwise animate the correction and read as a slow drift. */
+  window.scrollTo({ top: pinnedY, behavior: "instant" });
+}
+
 function lock() {
   lockCount += 1;
   if (lockCount > 1) return;
@@ -47,6 +75,9 @@ function lock() {
 
   body.style.overflow = "hidden";
   html.style.overflow = "hidden";
+
+  pinnedY = window.scrollY;
+  window.addEventListener("scroll", onScrollWhileLocked, { passive: true });
 }
 
 function release() {
@@ -56,6 +87,8 @@ function release() {
 
   const body = document.body;
   const html = document.documentElement;
+
+  window.removeEventListener("scroll", onScrollWhileLocked);
 
   body.style.overflow = restore?.bodyOverflow ?? "";
   html.style.overflow = restore?.htmlOverflow ?? "";

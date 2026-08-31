@@ -1,3 +1,4 @@
+import dns from "node:dns";
 import mongoose from "mongoose";
 
 import { MerchOrder } from "../models/merchOrder.model.js";
@@ -32,12 +33,25 @@ const syncMerchOrderIndexes = async () => {
     }
 };
 
+const configureDnsServers = () => {
+    const servers = process.env.DNS_SERVERS
+        ?.split(",")
+        .map((server) => server.trim())
+        .filter(Boolean);
+
+    if (servers?.length) {
+        dns.setServers(servers);
+    }
+};
+
 export const connectDB = async () => {
     const mongoUri = process.env.MONGODB_URI;
 
     if (!mongoUri) {
         throw new Error("MONGODB_URI is not set in the environment");
     }
+
+    configureDnsServers();
 
     try {
         const connection = await mongoose.connect(mongoUri);

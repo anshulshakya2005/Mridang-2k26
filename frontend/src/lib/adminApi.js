@@ -7,12 +7,14 @@
  * route (or vice versa) by accident.
  */
 
+import { safeFetch } from "./networkError";
+
 const ADMIN_BASE_URL =
     import.meta.env.VITE_ADMIN_API_URL ||
     "http://localhost:5000/api/admin";
 
 async function adminRequest(path, options = {}) {
-    const response = await fetch(`${ADMIN_BASE_URL}${path}`, {
+    const response = await safeFetch(`${ADMIN_BASE_URL}${path}`, {
         credentials: "include",
         headers: {
             "Content-Type": "application/json",
@@ -159,6 +161,45 @@ export function reviewPass(id, body) {
     });
 }
 
+/* ── campus ambassadors ── */
+
+export function getCampusAmbassadorApplications(status = "") {
+    return adminRequest(`/campus-ambassador/applications${toQuery({ status })}`, {
+        method: "GET",
+    });
+}
+
+export function reviewCampusAmbassadorApplication(id, body) {
+    return adminRequest(`/campus-ambassador/applications/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+    });
+}
+
+export function createCampusAmbassadorCoordinator(body) {
+    return adminRequest("/campus-ambassador/coordinators", {
+        method: "POST",
+        body: JSON.stringify(body),
+    });
+}
+
+export function getCampusAmbassadorCoordinators() {
+    return adminRequest("/campus-ambassador/coordinators", { method: "GET" });
+}
+
+export function getCampusAmbassadorAccounts() {
+    return adminRequest("/campus-ambassador/ambassadors", { method: "GET" });
+}
+
+/* Irreversible. `cascade` is required to remove a coordinator that still owns
+   tasks, so the caller has to acknowledge the task tree going with them. */
+export function deleteCampusAmbassadorAccount(id, { cascade = false } = {}) {
+    return adminRequest(
+        `/campus-ambassador/accounts/${id}${cascade ? "?cascade=true" : ""}`,
+        { method: "DELETE" }
+    );
+}
+
 /* ── CSV downloads ── */
 
 /**
@@ -170,7 +211,7 @@ export function reviewPass(id, body) {
  * reliable way to send it. Fetching with credentials always is.
  */
 async function downloadCsv(path, fallbackName) {
-    const response = await fetch(`${ADMIN_BASE_URL}${path}`, {
+    const response = await safeFetch(`${ADMIN_BASE_URL}${path}`, {
         credentials: "include",
     });
 

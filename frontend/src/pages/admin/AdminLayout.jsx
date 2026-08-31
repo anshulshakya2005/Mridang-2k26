@@ -9,12 +9,14 @@ import {
 import AdminRegistrations from "./AdminRegistrations";
 import AdminMerchOrders from "./AdminMerchOrders";
 import AdminPasses from "./AdminPasses";
+import AdminCampusAmbassadors from "./AdminCampusAmbassadors";
 import { formatMoney } from "./adminShared";
 
 const SECTIONS = [
     { id: "registrations", label: "Event Registrations" },
     { id: "merch", label: "Merchandise" },
     { id: "passes", label: "Passes" },
+    { id: "ambassadors", label: "Campus Ambassadors" },
 ];
 
 /**
@@ -215,6 +217,10 @@ export default function AdminLayout({ admin, onSignedOut }) {
                         filters={filters}
                         onAuthError={handleAuthError}
                     />
+                )}
+
+                {section === "ambassadors" && (
+                    <AdminCampusAmbassadors onAuthError={handleAuthError} />
                 )}
             </main>
         </div>

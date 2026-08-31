@@ -36,6 +36,15 @@ import { v2 as cloudinary } from "cloudinary";
 const PROOF_ROOT_FOLDER = "mridang/merch-proofs";
 const PASS_PROOF_ROOT_FOLDER = "mridang/pass-proofs";
 
+/* Ambassador task submissions. Kept in their own tree for the same reason as the
+   two above: a season's worth of assets can be found or removed without reading
+   the database to work out what each one was.
+
+   Folders are keyed by PORTAL ACCOUNT id, not site user id — portal accounts are
+   a separate identity, and the id in the path is what proves an asset belongs to
+   the ambassador attaching it. */
+const SUBMISSION_ROOT_FOLDER = "mridang/ambassador-submissions";
+
 // Cloudinary's free plan rejects anything larger than 10MB.
 const MAX_PROOF_BYTES = 10 * 1024 * 1024;
 
@@ -245,6 +254,7 @@ const deleteProofAsset = async (publicId) => {
 export {
     PROOF_ROOT_FOLDER,
     PASS_PROOF_ROOT_FOLDER,
+    SUBMISSION_ROOT_FOLDER,
     MAX_PROOF_BYTES,
     ALLOWED_PROOF_FORMATS,
     isCloudinaryConfigured,

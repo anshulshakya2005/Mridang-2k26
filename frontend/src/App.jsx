@@ -1,4 +1,3 @@
-import React from "react";
 import { Routes, Route } from "react-router-dom";
 import HomePage from "./pages/HomePage";
 import Events from "./components/Events";
@@ -9,6 +8,8 @@ import ScrollToTop from "./components/ScrollToTop";
 import Passes from "./components/pass";
 import Merch from "./components/merch";
 import AdminApp from "./pages/admin/AdminApp";
+import CampusAmbassadorApplication from "./pages/CampusAmbassadorApplication";
+import CampusPortal from "./pages/CampusPortal";
 export default function App() {
   return (
     <>
@@ -21,6 +22,8 @@ export default function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
         <Route path="/merch" element={<Merch />} />
+        <Route path="/campus-ambassador/apply" element={<CampusAmbassadorApplication />} />
+        <Route path="/campus-ambassador" element={<CampusPortal />} />
 
         {/* The dashboard renders its own shell - no site navbar or
             footer - so it sits alongside the public routes rather than

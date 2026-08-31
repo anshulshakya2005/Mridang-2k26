@@ -38,6 +38,13 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    const res = await getMe();
+    const nextUser = res?.data?.user || null;
+    setUser(nextUser);
+    return nextUser;
+  }, []);
+
   const login = useCallback(async (email, password) => {
     const res = await loginRequest(email, password);
     setUser(res?.data?.user || null);
@@ -53,7 +60,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, isLoading, login, logout, refreshUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

@@ -4,6 +4,7 @@ import app from "./app.js";
 import {
     connectDB,
 } from "./configs/db.config.js";
+import { validatePortalAuthConfig } from "./utils/portalAuth.util.js";
 
 const PORT =
     Number(
@@ -13,6 +14,7 @@ const PORT =
 const startServer =
     async () => {
         try {
+            validatePortalAuthConfig();
             await connectDB();
 
             app.listen(
