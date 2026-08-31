@@ -42,6 +42,8 @@ import frontThirdImg from "../assets/front third.webp";
 import frontBottomImg from "../assets/front bottom.webp";
 import { Button } from "./ui/Button";
 import { useCountdown } from "../hooks/useCountdown";
+import { isScrollLocked } from "../hooks/useScrollLock";
+import CampusAmbassadorPopup from "./CampusAmbassadorPopup";
 
 /* Shared by the mobile and desktop footer variants rendered inside the home
    hero, so their navigation remains identical. */
@@ -313,6 +315,7 @@ function HeroSectionMobile() {
           the clock and any extra title height extends upward. No vh margins,
           which cancel against flex-1 siblings. */}
       <div className="hero-m-panel hero-m-hero-bottom hero-m-screen relative flex w-full flex-col overflow-hidden pt-[104px]">
+        <CampusAmbassadorPopup mobile />
         {/* Mandala — anchored bottom-centre, half of it below the fold */}
         <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[42%] select-none">
           <img
@@ -1510,6 +1513,11 @@ export default function HeroSection() {
       const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
       const tick = (now) => {
+        if (isScrollLocked()) {
+          animating = false;
+          return;
+        }
+
         const t = Math.min(1, (now - startTime) / STEP_MS);
         window.scrollTo({ top: start + distance * ease(t), behavior: "instant" });
 
@@ -1568,6 +1576,11 @@ export default function HeroSection() {
     };
 
     const onWheel = (event) => {
+      if (isScrollLocked()) {
+        event.preventDefault();
+        return;
+      }
+
       const { top, height } = node.getBoundingClientRect();
       const scrollable = height - window.innerHeight;
       if (scrollable <= 0) return;
@@ -1645,7 +1658,7 @@ export default function HeroSection() {
        the tween and the browser can both be scrolling at once, which lands the
        page somewhere between two stops. */
     const onWheelCapture = (event) => {
-      if (animating) event.preventDefault();
+      if (animating || isScrollLocked()) event.preventDefault();
     };
 
     window.addEventListener("wheel", onWheelCapture, { passive: false, capture: true });
@@ -1783,6 +1796,8 @@ export default function HeroSection() {
 
       {/* ── STICKY CONTAINER (Reverted to normal) ── */}
       <div className="sticky top-0 w-full h-screen overflow-hidden">
+
+        {!isAbout && <CampusAmbassadorPopup />}
 
         {/* ── MRIDANG Back Layer (Gradient Fill) ── */}
         <motion.div
@@ -2017,6 +2032,8 @@ export default function HeroSection() {
             opacity: aboutOnly ? 1 : 0,
             scale: isStarNight ? 0.6 : 1,
             x: aboutOnly ? "0px" : (isStarNight ? "0px" : "-50px"),
+            rotate: 0,
+            skewX: 0,
           }}
           transition={transitionConfig}
           style={{

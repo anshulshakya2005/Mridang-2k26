@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Award, ClipboardList, LogOut, PlusCircle, Send, Trophy } from "lucide-react";
+import { Award, CheckCircle2, ChevronDown, ClipboardList, FileText, Hand, LogOut, Paperclip, PlusCircle, Send, Trophy, Users, X } from "lucide-react";
 import {
-    acceptTask, createTask, getAmbassadorTasks, leaderboard, listAmbassadors,
-    listCoordinatorTasks, listSubmissions, portalLogin, portalLogout, portalMe,
-    reviewSubmission, submitTask,
+    ALLOWED_SUBMISSION_TYPES, claimOpenTask, clearPortalToken, createTask,
+    getAmbassadorTasks, hasPortalToken, leaderboard, listAmbassadorProgress,
+    listAmbassadors, listCoordinatorOpenTasks, listCoordinatorTasks, listOpenTasks,
+    listSubmissions, MAX_SUBMISSION_FILES, portalLogin, portalLogout, portalMe,
+    reviewSubmission, submitTask, uploadSubmissionFile,
 } from "../lib/campusAmbassadorApi";
 import "./campusAmbassador.css";
 
@@ -18,19 +20,37 @@ export default function CampusPortal() {
     const [busy, setBusy] = useState(false);
 
     const checkSession = useCallback(async () => {
+        /* Skip the round trip when this tab holds no session of its own. Each tab
+           keeps its own portal token, so a new tab starts signed out instead of
+           inheriting another tab's account. */
+        if (!hasPortalToken()) { setAccount(null); setChecked(true); return; }
         try { setAccount((await portalMe()).data.account); }
-        catch { setAccount(null); }
+        catch (err) {
+            /* A dropped connection is not a rejected session. Clearing the token
+               here would sign the user out for being briefly offline and force a
+               fresh login once the network returned. */
+            if (!err.isNetworkError) clearPortalToken();
+            setAccount(null);
+            if (err.isNetworkError) setError(err.message);
+        }
         finally { setChecked(true); }
     }, []);
     useEffect(() => { checkSession(); }, [checkSession]);
 
     const signIn = async (event) => {
         event.preventDefault(); setBusy(true); setError("");
+        /* Cleared before the attempt so a failed login can never leave the
+           previous account's dashboard on screen. */
+        setAccount(null);
         try { setAccount((await portalLogin(login.username, login.password)).data.account); }
-        catch (err) { setError(err.message); }
+        catch (err) { clearPortalToken(); setAccount(null); setError(err.message); }
         finally { setBusy(false); }
     };
-    const signOut = async () => { try { await portalLogout(); } finally { setAccount(null); } };
+    const signOut = async () => {
+        setAccount(null);
+        setLogin({ username: "", password: "" });
+        try { await portalLogout(); } finally { clearPortalToken(); setAccount(null); }
+    };
 
     if (!checked) return <div className="ca-page ca-portal-page"><div className="ca-loading ca-centered">Checking portal session…</div></div>;
     if (!account) return <div className="ca-page ca-portal-page ca-login-wrap"><form className="ca-login-card ca-form" onSubmit={signIn}>
@@ -54,36 +74,239 @@ function Tabs({ tabs, active, onChange }) {
     return <div className="ca-tabs" role="tablist">{tabs.map(({ id, label, icon: Icon }) => <button key={id} role="tab" aria-selected={active === id} className={active === id ? "is-active" : ""} onClick={() => onChange(id)}><Icon size={17} />{label}</button>)}</div>;
 }
 
+/* ── Collapsible task card ───────────────────────────────────────
+   Long descriptions, deadlines, feedback and submission forms made every list a
+   wall of text, so a card now shows only its heading row until opened. Shared by
+   the ambassador and coordinator lists so both behave identically.
+
+   Built on <details>/<summary> rather than a useState toggle: the browser handles
+   open/close state, keyboard activation (Enter and Space) and the expanded/
+   collapsed announcement natively, so the control is accessible without any
+   aria-expanded wiring of our own. `title` stays outside the collapsed region so
+   the heading is always readable. */
+function TaskAccordion({ badge, title, aside, subtitle, children, defaultOpen = false }) {
+    return <details className="ca-panel ca-task-card ca-accordion" open={defaultOpen}>
+        <summary className="ca-accordion-head">
+            <span className="ca-accordion-main">
+                {badge}
+                <span className="ca-accordion-title">{title}</span>
+                {subtitle && <small className="ca-accordion-sub">{subtitle}</small>}
+            </span>
+            <span className="ca-accordion-aside">
+                {aside}
+                <ChevronDown className="ca-accordion-chevron" size={18} aria-hidden="true" />
+            </span>
+        </summary>
+        <div className="ca-accordion-body">{children}</div>
+    </details>;
+}
+
 function AmbassadorDashboard({ refreshAccount }) {
     const [tab, setTab] = useState("tasks");
     const [tasks, setTasks] = useState([]);
+    const [openTasks, setOpenTasks] = useState([]);
     const [leaders, setLeaders] = useState([]);
     const [error, setError] = useState("");
+    const [message, setMessage] = useState("");
     const load = useCallback(async () => {
         setError("");
         try {
-            const [taskRes, leaderRes] = await Promise.all([getAmbassadorTasks(), leaderboard()]);
-            setTasks(taskRes.data.assignments); setLeaders(leaderRes.data.leaderboard);
+            const [taskRes, openRes, leaderRes] = await Promise.all([getAmbassadorTasks(), listOpenTasks(), leaderboard()]);
+            setTasks(taskRes.data.assignments); setOpenTasks(openRes.data.tasks); setLeaders(leaderRes.data.leaderboard);
         } catch (err) { setError(err.message); }
     }, []);
     useEffect(() => { load(); }, [load]);
-    const act = async (action) => { setError(""); try { await action(); await Promise.all([load(), refreshAccount()]); } catch (err) { setError(err.message); } };
-    return <main className="ca-dashboard"><Tabs active={tab} onChange={setTab} tabs={[{ id: "tasks", label: "Tasks", icon: ClipboardList }, { id: "leaderboard", label: "Leaderboard", icon: Trophy }]} />
-        {error && <p className="ca-notice ca-error">{error}</p>}
-        {tab === "tasks" ? <div className="ca-card-list">{tasks.length ? tasks.map((assignment) => <TaskCard key={assignment._id} assignment={assignment} act={act} />) : <Empty text="No tasks assigned yet." />}</div> : <Leaderboard entries={leaders} />}
+    const act = async (action) => { setError(""); setMessage(""); try { await action(); await Promise.all([load(), refreshAccount()]); } catch (err) { setError(err.message); } };
+    /* Claiming moves the task out of the open pool and into "My tasks", so the
+       user is sent there rather than left looking at a list it just left. */
+    const claim = async (taskId) => {
+        setError(""); setMessage("");
+        try {
+            await claimOpenTask(taskId);
+            setMessage("Task claimed. Find it under My tasks.");
+            await Promise.all([load(), refreshAccount()]);
+            setTab("tasks");
+        } catch (err) { setError(err.message); }
+    };
+    /* Finished work is kept out of the working list so "My Tasks" only holds
+       things that still need action. APPROVED and REJECTED are both terminal —
+       nothing can be submitted against either — so they move to Completed.
+       Split here rather than server-side: the existing endpoint already returns
+       every assignment with its status, so no extra request is needed. */
+    const pendingTasks = tasks.filter((assignment) => !["APPROVED", "REJECTED"].includes(assignment.status));
+    const finishedTasks = tasks.filter((assignment) => ["APPROVED", "REJECTED"].includes(assignment.status));
+    const needsAction = pendingTasks.filter((assignment) => ["ASSIGNED", "ACCEPTED", "REVISION_REQUESTED"].includes(assignment.status)).length;
+
+    return <main className="ca-dashboard"><Tabs active={tab} onChange={setTab} tabs={[{ id: "tasks", label: `My Tasks${needsAction ? ` (${needsAction})` : ""}`, icon: ClipboardList }, { id: "completed", label: `Completed${finishedTasks.length ? ` (${finishedTasks.length})` : ""}`, icon: CheckCircle2 }, { id: "open", label: `Open Tasks${openTasks.length ? ` (${openTasks.length})` : ""}`, icon: Hand }, { id: "leaderboard", label: "Leaderboard", icon: Trophy }]} />
+        {error && <p className="ca-notice ca-error">{error}</p>}{message && <p className="ca-notice ca-success">{message}</p>}
+        {tab === "tasks" && <div className="ca-card-list">{pendingTasks.length ? pendingTasks.map((assignment) => <TaskCard key={assignment._id} assignment={assignment} act={act} />) : <Empty text="Nothing pending. Check Open Tasks for work you can claim." />}</div>}
+        {tab === "completed" && <CompletedTasks assignments={finishedTasks} />}
+        {tab === "open" && <div className="ca-card-list">{openTasks.length ? openTasks.map((task) => <OpenTaskCard key={task._id} task={task} claim={claim} />) : <Empty text="No open tasks available right now." />}</div>}
+        {tab === "leaderboard" && <Leaderboard entries={leaders} />}
     </main>;
+}
+
+/* Finished work, read-only. Approved tasks are listed before rejected ones and
+   the total earned is summarised, since that is what the ambassador is usually
+   looking for here. Rejected tasks are kept visible so feedback stays available
+   rather than disappearing from the portal entirely. */
+function CompletedTasks({ assignments }) {
+    const approved = assignments.filter((assignment) => assignment.status === "APPROVED");
+    const rejected = assignments.filter((assignment) => assignment.status === "REJECTED");
+    const earned = approved.reduce((total, assignment) => total + (assignment.pointsAwarded || 0), 0);
+
+    if (!assignments.length) return <Empty text="No completed tasks yet. Approved work will appear here." />;
+
+    return <section>
+        <div className="ca-progress-stats ca-completed-summary">
+            <span><b>{approved.length}</b> approved</span>
+            {rejected.length > 0 && <span className="is-overdue"><b>{rejected.length}</b> rejected</span>}
+            <span><b>{earned}</b> points earned</span>
+        </div>
+        <div className="ca-card-list">
+            {approved.map((assignment) => <CompletedTaskCard key={assignment._id} assignment={assignment} />)}
+            {rejected.map((assignment) => <CompletedTaskCard key={assignment._id} assignment={assignment} />)}
+        </div>
+    </section>;
+}
+
+function CompletedTaskCard({ assignment }) {
+    const approved = assignment.status === "APPROVED";
+    return <TaskAccordion
+        badge={<span className={`ca-badge ca-status-${assignment.status.toLowerCase()}`}>{assignment.status}</span>}
+        title={assignment.task?.title}
+        aside={<strong className="ca-points">{approved ? `+${assignment.pointsAwarded || assignment.task?.points || 0} pts` : "0 pts"}</strong>}
+    >
+        <p>{assignment.task?.description}</p>
+        <div className="ca-meta">
+            <span>Submitted: {fmt(assignment.submittedAt)}</span>
+            <span>Reviewed: {fmt(assignment.reviewedAt)}</span>
+            {assignment.reviewedBy?.name && <span>By {assignment.reviewedBy.name}</span>}
+        </div>
+        {assignment.reviewFeedback && <p className="ca-feedback"><strong>Feedback:</strong> {assignment.reviewFeedback}</p>}
+        <SubmissionFiles files={assignment.submissionFiles} />
+        {assignment.submissionUrl && <a className="ca-text-link" href={assignment.submissionUrl} target="_blank" rel="noreferrer">View submission</a>}
+    </TaskAccordion>;
+}
+
+/* A task in the open pool: not assigned to anyone yet, claimable by any active
+   ambassador. Claiming creates the assignment, so it then behaves exactly like a
+   task that was pushed to them directly. */
+function OpenTaskCard({ task, claim }) {
+    const [busy, setBusy] = useState(false);
+    const take = async () => { setBusy(true); try { await claim(task._id); } finally { setBusy(false); } };
+    return <TaskAccordion
+        badge={<span className="ca-badge ca-status-open">OPEN</span>}
+        title={task.title}
+        aside={<strong className="ca-points">+{task.points} pts</strong>}
+    >
+        <p>{task.description}</p>
+        <div className="ca-meta"><span>Deadline: {fmt(task.deadline)}</span>{task.createdBy?.name && <span>By {task.createdBy.name}</span>}<span>{task.claimCount} already claimed</span></div>
+        <button className="ca-button ca-button-primary" disabled={busy} onClick={take}>{busy ? "Claiming…" : <><Hand size={16} /> Claim task</>}</button>
+    </TaskAccordion>;
 }
 
 function TaskCard({ assignment, act }) {
     const [submission, setSubmission] = useState({ submissionUrl: assignment.submissionUrl || "", submissionNote: assignment.submissionNote || "" });
-    const canSubmit = ["ACCEPTED", "REVISION_REQUESTED"].includes(assignment.status);
-    return <article className="ca-panel ca-task-card"><div className="ca-card-head"><div><span className={`ca-badge ca-status-${assignment.status.toLowerCase()}`}>{assignment.status.replaceAll("_", " ")}</span><h2>{assignment.task?.title}</h2></div><strong className="ca-points">+{assignment.task?.points} pts</strong></div>
+    /* Files already attached to a previous attempt are kept, so an ambassador
+       asked for improvements does not have to re-upload everything. */
+    const [files, setFiles] = useState(assignment.submissionFiles || []);
+    const [uploading, setUploading] = useState(false);
+    const [fileError, setFileError] = useState("");
+    /* ASSIGNED is included for tasks created before assignments started landing in
+       ACCEPTED. There is no accept step any more, so those must stay submittable
+       rather than becoming stuck. */
+    const canSubmit = ["ASSIGNED", "ACCEPTED", "REVISION_REQUESTED"].includes(assignment.status);
+
+    const pickFiles = async (event) => {
+        const chosen = [...event.target.files];
+        /* The input is cleared immediately so picking the same file again still
+           fires a change event after a failed attempt. */
+        event.target.value = "";
+        if (!chosen.length) return;
+
+        setFileError("");
+        if (files.length + chosen.length > MAX_SUBMISSION_FILES) {
+            setFileError(`You can attach up to ${MAX_SUBMISSION_FILES} files.`);
+            return;
+        }
+
+        setUploading(true);
+        try {
+            /* Sequential rather than parallel: each upload needs its own signature,
+               and one failure should not leave a half-finished batch. */
+            for (const file of chosen) {
+                const uploaded = await uploadSubmissionFile(file);
+                setFiles((current) => [...current, uploaded]);
+            }
+        } catch (err) {
+            setFileError(err.message);
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const removeFile = (publicId) => setFiles((current) => current.filter((file) => file.publicId !== publicId));
+    /* ASSIGNED and ACCEPTED are the same thing to the ambassador now that work is
+       assigned outright, so both read as "TO DO" rather than exposing a
+       distinction they cannot act on. */
+    const statusLabel = ["ASSIGNED", "ACCEPTED"].includes(assignment.status)
+        ? "TO DO"
+        : assignment.status.replaceAll("_", " ");
+
+    return <TaskAccordion
+        badge={<span className={`ca-badge ca-status-${assignment.status.toLowerCase()}`}>{statusLabel}</span>}
+        title={assignment.task?.title}
+        subtitle={`Due ${fmt(assignment.task?.deadline)}`}
+        aside={<strong className="ca-points">+{assignment.task?.points} pts</strong>}
+    >
         <p>{assignment.task?.description}</p><div className="ca-meta"><span>Deadline: {fmt(assignment.task?.deadline)}</span>{assignment.task?.createdBy?.name && <span>By {assignment.task.createdBy.name}</span>}</div>
         {assignment.reviewFeedback && <p className="ca-feedback"><strong>Feedback:</strong> {assignment.reviewFeedback}</p>}
-        {assignment.status === "ASSIGNED" && <button className="ca-button ca-button-primary" onClick={() => act(() => acceptTask(assignment._id))}>Accept task</button>}
-        {canSubmit && <form className="ca-form ca-inline-form" onSubmit={(e) => { e.preventDefault(); act(() => submitTask(assignment._id, submission)); }}><label className="ca-field"><span>Submission URL</span><input type="url" value={submission.submissionUrl} onChange={(e) => setSubmission({ ...submission, submissionUrl: e.target.value })} placeholder="https://…" /></label><label className="ca-field"><span>Note</span><textarea maxLength={2000} value={submission.submissionNote} onChange={(e) => setSubmission({ ...submission, submissionNote: e.target.value })} placeholder="Describe your work" /></label><button className="ca-button ca-button-primary"><Send size={16} /> Submit work</button></form>}
+        {canSubmit && <form className="ca-form ca-inline-form" onSubmit={(e) => { e.preventDefault(); act(() => submitTask(assignment._id, { ...submission, submissionFiles: files })); }}>
+            <label className="ca-field"><span>Submission URL <small className="ca-optional">optional</small></span><input type="url" value={submission.submissionUrl} onChange={(e) => setSubmission({ ...submission, submissionUrl: e.target.value })} placeholder="https://…" /></label>
+
+            <div className="ca-field">
+                <span>Attach files <small className="ca-optional">images or PDF, up to 10MB each</small></span>
+                <label className="ca-upload">
+                    <input type="file" multiple accept={ALLOWED_SUBMISSION_TYPES.join(",")} onChange={pickFiles} disabled={uploading || files.length >= MAX_SUBMISSION_FILES} />
+                    <span className="ca-upload-face"><Paperclip size={16} /> {uploading ? "Uploading…" : files.length >= MAX_SUBMISSION_FILES ? "Maximum files attached" : "Choose files"}</span>
+                </label>
+                {fileError && <small className="ca-upload-error">{fileError}</small>}
+                {files.length > 0 && <ul className="ca-file-list">{files.map((file) => <li key={file.publicId}>
+                    <FileText size={15} aria-hidden="true" />
+                    <span className="ca-file-name">{file.originalName || file.publicId.split("/").pop()}</span>
+                    <small>{(file.bytes / 1024 / 1024).toFixed(2)} MB</small>
+                    <button type="button" className="ca-file-remove" onClick={() => removeFile(file.publicId)} aria-label={`Remove ${file.originalName || "file"}`}><X size={14} /></button>
+                </li>)}</ul>}
+            </div>
+
+            <label className="ca-field"><span>Note</span><textarea maxLength={2000} value={submission.submissionNote} onChange={(e) => setSubmission({ ...submission, submissionNote: e.target.value })} placeholder="Describe your work" /></label>
+            <button className="ca-button ca-button-primary" disabled={uploading}><Send size={16} /> Submit work</button>
+        </form>}
+        {!canSubmit && <SubmissionFiles files={assignment.submissionFiles} />}
         {assignment.submissionUrl && !canSubmit && <a className="ca-text-link" href={assignment.submissionUrl} target="_blank" rel="noreferrer">View submission</a>}
-    </article>;
+    </TaskAccordion>;
+}
+
+/* Read-only view of the files attached to a submission. The `url` is a
+   short-lived signed link minted per response, because the assets are stored as
+   authenticated and cannot be fetched without one. A missing url means signing
+   failed, so the entry is shown without a link rather than as a dead one. */
+function SubmissionFiles({ files, label = "Attached files" }) {
+    if (!files?.length) return null;
+    return <div className="ca-attachments">
+        <span className="ca-attachments-label">{label}</span>
+        <ul className="ca-file-list">{files.map((file) => {
+            const name = file.originalName || file.publicId.split("/").pop();
+            return <li key={file.publicId}>
+                <FileText size={15} aria-hidden="true" />
+                {file.url
+                    ? <a className="ca-file-name ca-text-link" href={file.url} target="_blank" rel="noreferrer">{name}</a>
+                    : <span className="ca-file-name">{name}</span>}
+                <small>{(file.bytes / 1024 / 1024).toFixed(2)} MB</small>
+            </li>;
+        })}</ul>
+    </div>;
 }
 
 function Leaderboard({ entries }) {
@@ -96,6 +319,8 @@ function CoordinatorDashboard() {
     const [tab, setTab] = useState("create");
     const [ambassadors, setAmbassadors] = useState([]);
     const [tasks, setTasks] = useState([]);
+    const [openTasks, setOpenTasks] = useState([]);
+    const [progress, setProgress] = useState([]);
     const [submissions, setSubmissions] = useState([]);
     const [leaders, setLeaders] = useState([]);
     const [status, setStatus] = useState("");
@@ -103,8 +328,8 @@ function CoordinatorDashboard() {
     const [message, setMessage] = useState("");
     const load = useCallback(async () => {
         try {
-            const [a, t, s, l] = await Promise.all([listAmbassadors(), listCoordinatorTasks(), listSubmissions(status), leaderboard()]);
-            setAmbassadors(a.data.ambassadors); setTasks(t.data.tasks); setSubmissions(s.data.assignments); setLeaders(l.data.leaderboard);
+            const [a, t, o, p, s, l] = await Promise.all([listAmbassadors(), listCoordinatorTasks(), listCoordinatorOpenTasks(), listAmbassadorProgress(), listSubmissions(status), leaderboard()]);
+            setAmbassadors(a.data.ambassadors); setTasks(t.data.tasks); setOpenTasks(o.data.tasks); setProgress(p.data.ambassadors); setSubmissions(s.data.assignments); setLeaders(l.data.leaderboard);
         } catch (err) { setError(err.message); }
     }, [status]);
     useEffect(() => { load(); }, [load]);
@@ -120,12 +345,108 @@ function CoordinatorDashboard() {
             return false;
         }
     };
-    return <main className="ca-dashboard"><Tabs active={tab} onChange={setTab} tabs={[{ id: "create", label: "Create Task", icon: PlusCircle }, { id: "submissions", label: "Submissions", icon: ClipboardList }, { id: "leaderboard", label: "Leaderboard", icon: Trophy }]} />
+    const unclaimedCount = openTasks.filter((task) => !task.claimCount).length;
+    return <main className="ca-dashboard"><Tabs active={tab} onChange={setTab} tabs={[{ id: "create", label: "Create Task", icon: PlusCircle }, { id: "open", label: `Open Tasks${unclaimedCount ? ` (${unclaimedCount})` : ""}`, icon: Hand }, { id: "ambassadors", label: "Ambassadors", icon: Users }, { id: "submissions", label: "Submissions", icon: ClipboardList }, { id: "leaderboard", label: "Leaderboard", icon: Trophy }]} />
         {error && <p className="ca-notice ca-error">{error}</p>}{message && <p className="ca-notice ca-success">{message}</p>}
-        {tab === "create" && <CreateTask ambassadors={ambassadors} tasks={tasks} onCreate={(body) => run(() => createTask(body), "Task created and assigned.")} />}
+        {tab === "create" && <CreateTask ambassadors={ambassadors} tasks={tasks} onCreate={(body) => run(() => createTask(body), "Task created.")} />}
+        {tab === "open" && <CoordinatorOpenTasks tasks={openTasks} />}
+        {tab === "ambassadors" && <AmbassadorProgress entries={progress} />}
         {tab === "submissions" && <Submissions submissions={submissions} status={status} setStatus={setStatus} review={(id, body) => run(() => reviewSubmission(id, body), "Submission reviewed.")} />}
         {tab === "leaderboard" && <Leaderboard entries={leaders} />}
     </main>;
+}
+
+/* Who is working on what. One card per ambassador, their in-progress tasks split
+   from the ones they have finished, covering only tasks this coordinator created.
+
+   Search is client-side: the payload is one row per assignment for this
+   coordinator's own tasks, which stays small enough that a round trip per
+   keystroke would cost more than it saves. */
+function AmbassadorProgress({ entries }) {
+    const [query, setQuery] = useState("");
+    const term = query.trim().toLowerCase();
+    const visible = term
+        ? entries.filter(({ ambassador }) => [ambassador.name, ambassador.username, ambassador.group, ambassador.college]
+            .some((field) => (field || "").toLowerCase().includes(term)))
+        : entries;
+
+    if (!entries.length) return <Empty text="No active ambassadors yet." />;
+
+    return <section>
+        <label className="ca-field ca-filter"><span>Find ambassador</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, username or group" /></label>
+        <div className="ca-card-list">
+            {visible.length ? visible.map((entry) => <AmbassadorProgressCard key={entry.ambassador._id || entry.ambassador.id} entry={entry} />) : <Empty text="No ambassador matches that search." />}
+        </div>
+    </section>;
+}
+
+function AmbassadorProgressCard({ entry }) {
+    const { ambassador, active, completed, closed, pointsEarned } = entry;
+    const overdue = active.filter((task) => task.overdue).length;
+    const awaitingReview = active.filter((task) => task.status === "SUBMITTED").length;
+
+    return <article className="ca-panel ca-progress-card">
+        <div className="ca-card-head">
+            <div>
+                <h2>{ambassador.name}</h2>
+                <p className="ca-muted">@{ambassador.username} · {ambassador.group || ambassador.college || "No group"}</p>
+            </div>
+            <strong className="ca-points">{ambassador.points} pts</strong>
+        </div>
+
+        <div className="ca-progress-stats">
+            <span><b>{active.length}</b> active</span>
+            <span><b>{completed.length}</b> completed</span>
+            {awaitingReview > 0 && <span className="is-review"><b>{awaitingReview}</b> awaiting review</span>}
+            {overdue > 0 && <span className="is-overdue"><b>{overdue}</b> overdue</span>}
+            <span><b>{pointsEarned}</b> pts from my tasks</span>
+        </div>
+
+        <div className="ca-progress-split">
+            <div>
+                <h3>Active</h3>
+                {active.length ? <ul className="ca-progress-list">{active.map((task) => <ProgressRow key={task.assignmentId} task={task} />)}</ul> : <p className="ca-muted ca-hint">Nothing in progress.</p>}
+            </div>
+            <div>
+                <h3>Completed</h3>
+                {completed.length ? <ul className="ca-progress-list">{completed.map((task) => <ProgressRow key={task.assignmentId} task={task} />)}</ul> : <p className="ca-muted ca-hint">No task approved yet.</p>}
+            </div>
+        </div>
+
+        {closed.length > 0 && <div className="ca-progress-closed">
+            <h3>Rejected</h3>
+            <ul className="ca-progress-list">{closed.map((task) => <ProgressRow key={task.assignmentId} task={task} />)}</ul>
+        </div>}
+    </article>;
+}
+
+function ProgressRow({ task }) {
+    return <li>
+        <span className={`ca-badge ca-status-${task.status.toLowerCase()}`}>{task.status.replaceAll("_", " ")}</span>
+        <span className="ca-progress-title">{task.title}</span>
+        <small className={task.overdue ? "is-overdue" : ""}>
+            {task.status === "APPROVED"
+                ? `+${task.pointsAwarded} pts · approved ${fmt(task.reviewedAt)}`
+                : `${task.points} pts · due ${fmt(task.deadline)}${task.overdue ? " · overdue" : ""}`}
+        </small>
+    </li>;
+}
+
+/* Open tasks this coordinator created, split by whether anyone has picked them
+   up. Unclaimed comes first because that is the actionable half — a task nobody
+   has taken may need promoting or reassigning before its deadline. */
+function CoordinatorOpenTasks({ tasks }) {
+    const unclaimed = tasks.filter((task) => !task.claimCount);
+    const claimed = tasks.filter((task) => task.claimCount);
+    if (!tasks.length) return <Empty text="No open tasks created yet. Choose “Open pool” when creating a task." />;
+    return <section className="ca-card-list">
+        <div className="ca-panel"><h2><Hand size={19} /> Waiting to be claimed ({unclaimed.length})</h2>
+            <div className="ca-compact-list">{unclaimed.length ? unclaimed.map((task) => <article key={task._id}><strong>{task.title}</strong><span>{task.points} pts · unclaimed</span><small>Deadline {fmt(task.deadline)}</small></article>) : <Empty text="Every open task has been claimed." />}</div>
+        </div>
+        <div className="ca-panel"><h2>Claimed open tasks ({claimed.length})</h2>
+            <div className="ca-compact-list">{claimed.length ? claimed.map((task) => <article key={task._id}><strong>{task.title}</strong><span>{task.claimCount} claimed · {task.points} pts</span><small>{task.claims.map((claim) => `${claim.ambassador?.name || "Unknown"} (${claim.status.replaceAll("_", " ")})`).join(", ")}</small></article>) : <Empty text="No open task has been claimed yet." />}</div>
+        </div>
+    </section>;
 }
 
 function CreateTask({ ambassadors, tasks, onCreate }) {
@@ -142,7 +463,8 @@ function CreateTask({ ambassadors, tasks, onCreate }) {
         }
     };
     const toggle = (id) => setForm({ ...form, selectedAmbassadors: form.selectedAmbassadors.includes(id) ? form.selectedAmbassadors.filter((item) => item !== id) : [...form.selectedAmbassadors, id] });
-    return <div className="ca-coordinator-grid"><form className="ca-panel ca-form" onSubmit={submit}><h2>Create a task</h2><label className="ca-field"><span>Title</span><input required maxLength={200} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label><label className="ca-field"><span>Description</span><textarea required maxLength={3000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label><div className="ca-grid ca-grid-2"><label className="ca-field"><span>Points</span><input type="number" min="1" max="10000" required value={form.points} onChange={(e) => setForm({ ...form, points: e.target.value })} /></label><label className="ca-field"><span>Deadline</span><input type="datetime-local" required value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} /></label></div><label className="ca-field"><span>Assign to</span><select value={form.assignmentType} onChange={(e) => setForm({ ...form, assignmentType: e.target.value, selectedAmbassadors: [] })}><option value="ALL">All active ambassadors</option><option value="GROUP">A group</option><option value="SELECTED">Selected ambassadors</option></select></label>
+    return <div className="ca-coordinator-grid"><form className="ca-panel ca-form" onSubmit={submit}><h2>Create a task</h2><label className="ca-field"><span>Title</span><input required maxLength={200} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label><label className="ca-field"><span>Description</span><textarea required maxLength={3000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label><div className="ca-grid ca-grid-2"><label className="ca-field"><span>Points</span><input type="number" min="1" max="10000" required value={form.points} onChange={(e) => setForm({ ...form, points: e.target.value })} /></label><label className="ca-field"><span>Deadline</span><input type="datetime-local" required value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} /></label></div><label className="ca-field"><span>Assign to</span><select value={form.assignmentType} onChange={(e) => setForm({ ...form, assignmentType: e.target.value, selectedAmbassadors: [] })}><option value="ALL">All active ambassadors</option><option value="GROUP">A group</option><option value="SELECTED">Selected ambassadors</option><option value="OPEN">Open pool — anyone can claim</option></select></label>
+        {form.assignmentType === "OPEN" && <p className="ca-muted ca-hint">This task is not assigned to anyone. Every active ambassador sees it under Open Tasks and can claim it.</p>}
         {form.assignmentType === "GROUP" && <label className="ca-field"><span>Group</span><input required maxLength={100} value={form.group} onChange={(e) => setForm({ ...form, group: e.target.value })} /></label>}
         {form.assignmentType === "SELECTED" && <fieldset className="ca-check-list"><legend>Choose active ambassadors</legend>{ambassadors.filter((a) => a.active).map((a) => <label key={a._id}><input type="checkbox" checked={form.selectedAmbassadors.includes(a._id)} onChange={() => toggle(a._id)} /><span>{a.name} <small>({a.group})</small></span></label>)}</fieldset>}
         <button className="ca-button ca-button-primary" disabled={creating}>{creating ? "Creating…" : <><PlusCircle size={16} /> Create task</>}</button></form><section className="ca-panel"><h2>Created tasks</h2><div className="ca-compact-list">{tasks.length ? tasks.map((task) => <article key={task._id}><strong>{task.title}</strong><span>{task.assignmentCount} assigned · {task.points} pts</span><small>{fmt(task.deadline)}</small></article>) : <Empty text="No tasks created yet." />}</div></section></div>;
@@ -154,8 +476,17 @@ function Submissions({ submissions, status, setStatus, review }) {
 
 function ReviewCard({ item, review }) {
     const [feedback, setFeedback] = useState(item.reviewFeedback || "");
-    return <article className="ca-panel ca-task-card"><div className="ca-card-head"><div><span className={`ca-badge ca-status-${item.status.toLowerCase()}`}>{item.status.replaceAll("_", " ")}</span><h2>{item.task?.title}</h2></div><strong>{item.ambassador?.name}</strong></div><p className="ca-muted">@{item.ambassador?.username} · {item.ambassador?.group} · submitted {fmt(item.submittedAt)}</p>{item.submissionUrl && <a className="ca-text-link" href={item.submissionUrl} target="_blank" rel="noreferrer">Open submitted link</a>}{item.submissionNote && <p className="ca-feedback">{item.submissionNote}</p>}
+    /* Work waiting on the coordinator opens by default — that is the queue they
+       came here to clear. Everything already reviewed stays collapsed. */
+    return <TaskAccordion
+        badge={<span className={`ca-badge ca-status-${item.status.toLowerCase()}`}>{item.status.replaceAll("_", " ")}</span>}
+        title={item.task?.title}
+        subtitle={item.ambassador?.name}
+        aside={<strong className="ca-points">{item.task?.points} pts</strong>}
+        defaultOpen={item.status === "SUBMITTED"}
+    >
+        <p className="ca-muted">@{item.ambassador?.username} · {item.ambassador?.group} · submitted {fmt(item.submittedAt)}</p>{item.submissionUrl && <a className="ca-text-link" href={item.submissionUrl} target="_blank" rel="noreferrer">Open submitted link</a>}<SubmissionFiles files={item.submissionFiles} label="Submitted files" />{item.submissionNote && <p className="ca-feedback">{item.submissionNote}</p>}
         {item.status === "SUBMITTED" && <div className="ca-review"><label className="ca-field"><span>Feedback</span><textarea maxLength={2000} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Required for improvements or rejection" /></label><div className="ca-actions"><button className="ca-button ca-button-success" onClick={() => review(item._id, { action: "APPROVE", feedback })}>Approve</button><button className="ca-button" disabled={!feedback.trim()} onClick={() => review(item._id, { action: "REVISION", feedback })}>Request improvements</button><button className="ca-button ca-button-danger" disabled={!feedback.trim()} onClick={() => review(item._id, { action: "REJECT", feedback })}>Reject</button></div></div>}
         {item.reviewFeedback && item.status !== "SUBMITTED" && <p className="ca-feedback"><strong>Review:</strong> {item.reviewFeedback}</p>}
-    </article>;
+    </TaskAccordion>;
 }

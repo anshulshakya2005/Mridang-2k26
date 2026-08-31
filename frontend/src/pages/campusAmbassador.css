@@ -20,6 +20,61 @@ body:has(.ca-page) { overflow-y: auto; }
 .ca-state-card { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; padding:24px; border:1px solid rgba(255,255,255,.16); border-radius:16px; background:rgba(255,255,255,.045); }.ca-state-card p { color:rgba(255,255,255,.7); line-height:1.6; }.ca-status-card svg { color:#efbd59; }
 .ca-badge { display:inline-flex; width:max-content; border:1px solid rgba(240,184,77,.5); border-radius:999px; background:rgba(240,184,77,.12); color:#f3c878; padding:4px 9px; font-size:.67rem; font-weight:800; letter-spacing:.08em; }
 .ca-status-approved { color:#8fe8b7;border-color:rgba(72,200,137,.5);background:rgba(72,200,137,.12);}.ca-status-rejected { color:#ffadaf;border-color:rgba(224,91,96,.5);background:rgba(224,91,96,.12);}.ca-status-submitted,.ca-status-revision_requested { color:#94c7ff;border-color:#4f8bc8;background:rgba(79,139,200,.12); }
+/* Unclaimed pool task — distinct from the assignment statuses above, since it is
+   not yet anybody's assignment. */
+.ca-status-open { color:#c8b4ff;border-color:rgba(157,127,255,.55);background:rgba(157,127,255,.13); }
+.ca-hint { margin:-4px 0 0;font-size:.78rem;line-height:1.5; }
+/* Coordinator view of each ambassador's workload */
+.ca-progress-card { display:grid;gap:14px; }
+.ca-progress-stats { display:flex;flex-wrap:wrap;gap:9px; }
+.ca-progress-stats span { padding:5px 10px;border:1px solid var(--ca-line);border-radius:999px;background:#202430;color:var(--ca-muted);font-size:.74rem; }
+.ca-progress-stats b { color:var(--ca-text);font-size:.82rem; }
+.ca-progress-stats .is-overdue { border-color:rgba(224,91,96,.5);color:#ffb3b6; }
+.ca-progress-stats .is-overdue b { color:#ffb3b6; }
+.ca-progress-stats .is-review { border-color:#4f8bc8;color:#94c7ff; }
+.ca-progress-stats .is-review b { color:#94c7ff; }
+.ca-progress-split { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
+.ca-progress-split h3,.ca-progress-closed h3 { margin:0 0 8px;font-size:.79rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ca-muted); }
+.ca-progress-list { display:grid;gap:8px;margin:0;padding:0;list-style:none; }
+.ca-progress-list li { display:grid;gap:4px;padding:10px;border-radius:8px;background:#202430; }
+.ca-progress-title { font-size:.85rem;font-weight:650;overflow-wrap:anywhere; }
+.ca-progress-list small { color:var(--ca-muted);font-size:.73rem; }
+.ca-progress-list small.is-overdue { color:#ffb3b6; }
+.ca-progress-closed { padding-top:12px;border-top:1px solid var(--ca-line); }
+.ca-completed-summary { margin-bottom:14px; }
+/* Collapsible task cards — only the heading row shows until opened */
+.ca-accordion { padding:0; }
+.ca-accordion-head { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;cursor:pointer;list-style:none; }
+.ca-accordion-head::-webkit-details-marker { display:none; }
+.ca-accordion-head:hover { background:rgba(255,255,255,.03); }
+.ca-accordion-head:focus-visible { outline:2px solid var(--ca-gold);outline-offset:-2px; }
+.ca-accordion-main { display:flex;flex-wrap:wrap;align-items:center;gap:9px;min-width:0; }
+.ca-accordion-title { font-size:.98rem;font-weight:700;overflow-wrap:anywhere; }
+.ca-accordion-sub { color:var(--ca-muted);font-size:.75rem; }
+.ca-accordion-aside { display:flex;align-items:center;gap:10px;flex:0 0 auto; }
+.ca-accordion-chevron { color:var(--ca-muted);transition:transform .2s ease; }
+.ca-accordion[open] .ca-accordion-chevron { transform:rotate(180deg); }
+.ca-accordion[open] .ca-accordion-head { border-bottom:1px solid var(--ca-line); }
+.ca-accordion-body { display:grid;gap:12px;padding:15px 17px 17px; }
+@media(prefers-reduced-motion:reduce){.ca-accordion-chevron{transition:none}}
+/* Submission attachments */
+.ca-optional { color:var(--ca-muted);font-size:.72rem;font-weight:500;text-transform:none;letter-spacing:0; }
+.ca-upload { display:block;margin-top:6px;cursor:pointer; }
+.ca-upload input { position:absolute;width:1px;height:1px;opacity:0;pointer-events:none; }
+.ca-upload-face { display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px dashed var(--ca-line);border-radius:9px;background:#202430;color:var(--ca-text);font-size:.83rem;font-weight:600; }
+.ca-upload:hover .ca-upload-face { border-color:var(--ca-gold);color:var(--ca-gold); }
+.ca-upload input:disabled+.ca-upload-face { opacity:.55;cursor:not-allowed; }
+.ca-upload input:focus-visible+.ca-upload-face { outline:2px solid var(--ca-gold);outline-offset:2px; }
+.ca-upload-error { display:block;margin-top:6px;color:#ffb3b6;font-size:.76rem; }
+.ca-file-list { display:grid;gap:7px;margin:9px 0 0;padding:0;list-style:none; }
+.ca-file-list li { display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;background:#202430;color:var(--ca-text); }
+.ca-file-list svg { flex:0 0 auto;color:var(--ca-gold); }
+.ca-file-name { flex:1;min-width:0;font-size:.8rem;overflow-wrap:anywhere; }
+.ca-file-list small { flex:0 0 auto;color:var(--ca-muted);font-size:.72rem; }
+.ca-file-remove { flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--ca-line);border-radius:50%;background:transparent;color:var(--ca-muted);cursor:pointer; }
+.ca-file-remove:hover { border-color:rgba(224,91,96,.6);color:#ffb3b6; }
+.ca-attachments-label { display:block;color:var(--ca-muted);font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase; }
+@media(max-width:720px){.ca-progress-split{grid-template-columns:1fr}}
 .ca-summary { width:100%; display:grid; gap:8px; }.ca-summary div,.ca-credentials { display:flex; justify-content:space-between; gap:15px; text-align:left; }.ca-summary dt,.ca-credentials span { color:rgba(255,255,255,.55); }.ca-summary dd { margin:0; }.ca-credentials { width:100%; padding:14px; border-radius:10px; background:rgba(255,255,255,.05); }.ca-credentials>div { display:flex; flex-direction:column; }.ca-activation-form { width:100%; }
 .ca-loading { color:var(--ca-muted); padding:32px;text-align:center; }.ca-centered { min-height:100vh; display:grid; place-items:center; }
 

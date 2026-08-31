@@ -1,8 +1,10 @@
+import { safeFetch } from "./networkError";
+
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api/auth";
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await safeFetch(`${API_BASE_URL}${path}`, {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
@@ -106,7 +108,7 @@ const REGISTRATIONS_BASE_URL =
   "http://localhost:5000/api/registrations";
 
 async function registrationsRequest(path, options = {}) {
-  const response = await fetch(`${REGISTRATIONS_BASE_URL}${path}`, {
+  const response = await safeFetch(`${REGISTRATIONS_BASE_URL}${path}`, {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
@@ -148,7 +150,7 @@ const MERCH_BASE_URL =
   "http://localhost:5000/api/merch";
 
 async function merchRequest(path, options = {}) {
-  const response = await fetch(`${MERCH_BASE_URL}${path}`, {
+  const response = await safeFetch(`${MERCH_BASE_URL}${path}`, {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
@@ -237,7 +239,7 @@ export async function uploadPaymentProof(signature, file) {
   form.append("public_id", signature.publicId);
   form.append("type", signature.type);
 
-  const response = await fetch(signature.uploadUrl, {
+  const response = await safeFetch(signature.uploadUrl, {
     method: "POST",
     body: form,
   });
@@ -269,7 +271,7 @@ const PASSES_BASE_URL =
   "http://localhost:5000/api/passes";
 
 async function passRequest(path, options = {}) {
-  const response = await fetch(`${PASSES_BASE_URL}${path}`, {
+  const response = await safeFetch(`${PASSES_BASE_URL}${path}`, {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",

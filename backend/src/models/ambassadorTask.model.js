@@ -7,7 +7,11 @@ const ambassadorTaskSchema = new Schema(
         points: { type: Number, required: true, min: 1, max: 10000, validate: Number.isInteger },
         deadline: { type: Date, required: true },
         createdBy: { type: Schema.Types.ObjectId, ref: "PortalAccount", required: true },
-        assignmentType: { type: String, enum: ["ALL", "GROUP", "SELECTED"], required: true },
+        /* OPEN tasks are created without any assignment. They sit in a pool that
+           every active ambassador can see and claim; the TaskAssignment row is
+           created at claim time rather than up front. The other three types are
+           pushed to specific ambassadors when the task is created. */
+        assignmentType: { type: String, enum: ["ALL", "GROUP", "SELECTED", "OPEN"], required: true },
         group: { type: String, trim: true, default: "" },
         selectedAmbassadors: [{ type: Schema.Types.ObjectId, ref: "PortalAccount" }],
         active: { type: Boolean, default: true, index: true },

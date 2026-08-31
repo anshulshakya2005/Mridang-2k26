@@ -7,12 +7,14 @@
  * route (or vice versa) by accident.
  */
 
+import { safeFetch } from "./networkError";
+
 const ADMIN_BASE_URL =
     import.meta.env.VITE_ADMIN_API_URL ||
     "http://localhost:5000/api/admin";
 
 async function adminRequest(path, options = {}) {
-    const response = await fetch(`${ADMIN_BASE_URL}${path}`, {
+    const response = await safeFetch(`${ADMIN_BASE_URL}${path}`, {
         credentials: "include",
         headers: {
             "Content-Type": "application/json",
@@ -196,7 +198,7 @@ export function getCampusAmbassadorCoordinators() {
  * reliable way to send it. Fetching with credentials always is.
  */
 async function downloadCsv(path, fallbackName) {
-    const response = await fetch(`${ADMIN_BASE_URL}${path}`, {
+    const response = await safeFetch(`${ADMIN_BASE_URL}${path}`, {
         credentials: "include",
     });
 

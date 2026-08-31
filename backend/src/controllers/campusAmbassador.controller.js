@@ -6,7 +6,17 @@ import { CampusAmbassadorApplication } from "../models/campusAmbassadorApplicati
 import { PortalAccount } from "../models/portalAccount.model.js";
 import { AmbassadorTask } from "../models/ambassadorTask.model.js";
 import { TaskAssignment } from "../models/taskAssignment.model.js";
-import { signPortalToken, setPortalCookie, clearPortalCookie } from "../utils/portalAuth.util.js";
+import { signPortalToken, clearPortalCookie } from "../utils/portalAuth.util.js";
+import {
+    SUBMISSION_ROOT_FOLDER,
+    MAX_PROOF_BYTES,
+    ALLOWED_PROOF_FORMATS,
+    isCloudinaryConfigured,
+    buildProofFolder,
+    signProofUpload,
+    getProofAsset,
+    buildSignedProofUrl,
+} from "../utils/cloudinary.util.js";
 
 const text = (value) => typeof value === "string" ? value.trim() : "";
 const publicAccount = (account) => ({
@@ -22,6 +32,36 @@ const publicAccount = (account) => ({
     points: account.points,
 });
 const validId = (value) => mongoose.isValidObjectId(value);
+
+/* Submission files are stored as Cloudinary "authenticated" assets, which are NOT
+   publicly fetchable — holding the URL is not enough. A short-lived signed URL is
+   minted per response so the ambassador and the reviewing coordinator can open the
+   file, while a URL that leaks into a log or a shared tab expires quickly.
+
+   Signing happens on read rather than being stored, so the link can never outlive
+   its TTL in the database. */
+const withSignedFiles = (assignment) => {
+    if (!assignment) return assignment;
+
+    const plain = typeof assignment.toObject === "function" ? assignment.toObject() : { ...assignment };
+    if (!Array.isArray(plain.submissionFiles) || !plain.submissionFiles.length) return plain;
+    if (!isCloudinaryConfigured()) return plain;
+
+    plain.submissionFiles = plain.submissionFiles.map((file) => ({
+        ...file,
+        /* A single unreadable asset must not fail the whole response, so the URL
+           is simply omitted if signing fails. */
+        url: (() => {
+            try {
+                return buildSignedProofUrl(file.publicId);
+            } catch {
+                return "";
+            }
+        })(),
+    }));
+
+    return plain;
+};
 const validHttpUrl = (value) => {
     try {
         const url = new URL(value);
@@ -111,11 +151,20 @@ const portalLogin = asyncHandler(async (req, res) => {
     if (!account.active) throw new ApiError(403, account.role === "AMBASSADOR" ? "Ambassador account has not been activated" : "Portal account is inactive");
     if (!(await account.isPasswordCorrect(password))) throw new ApiError(401, "Invalid username or password");
     const token = signPortalToken(account);
-    setPortalCookie(res, token);
-    return res.status(200).json(new ApiResponse(200, { account: publicAccount(account) }, "Portal login successful"));
+
+    /* Any cookie left over from the previous cookie-based scheme is cleared here.
+       While it existed it was shared across every tab of the browser, so two
+       portal users in two tabs collapsed into a single session. The token is
+       returned in the body instead and the client stores it per tab. */
+    clearPortalCookie(res);
+    return res.status(200).json(
+        new ApiResponse(200, { account: publicAccount(account), token }, "Portal login successful")
+    );
 });
 
 const portalLogout = asyncHandler(async (req, res) => {
+    /* Still clears the legacy cookie so an old browser-wide session cannot
+       outlive a logout. The per-tab token is discarded by the client. */
     clearPortalCookie(res);
     return res.status(200).json(new ApiResponse(200, null, "Portal logout successful"));
 });
@@ -133,38 +182,109 @@ const leaderboard = asyncHandler(async (req, res) => {
 const getAmbassadorTasks = asyncHandler(async (req, res) => {
     const assignments = await TaskAssignment.find({ ambassador: req.portalAccount._id })
         .populate({ path: "task", populate: { path: "createdBy", select: "name username" } })
+        /* Needed by the ambassador's Completed tab, which credits the reviewer.
+           Only name and username are exposed — never the reviewer's own account
+           fields. */
+        .populate("reviewedBy", "name username")
         .sort({ createdAt: -1 });
-    return res.status(200).json(new ApiResponse(200, { assignments }, "Tasks"));
+    return res.status(200).json(new ApiResponse(200, { assignments: assignments.map(withSignedFiles) }, "Tasks"));
 });
 
-const acceptTask = asyncHandler(async (req, res) => {
-    if (!validId(req.params.assignmentId)) throw new ApiError(400, "Invalid assignment id");
-    const assignment = await TaskAssignment.findOneAndUpdate(
-        { _id: req.params.assignmentId, ambassador: req.portalAccount._id, status: "ASSIGNED" },
-        { status: "ACCEPTED" },
-        { returnDocument: "after" }
-    ).populate("task");
-    if (!assignment) throw new ApiError(409, "Only an assigned task can be accepted");
-    return res.status(200).json(new ApiResponse(200, { assignment }, "Task accepted"));
+/* Statuses an ambassador can submit work against.
+
+   ASSIGNED is included for rows created BEFORE assignments started landing in
+   ACCEPTED. Those tasks would otherwise be permanently unsubmittable now that the
+   accept step is gone, since nothing can move them out of ASSIGNED. */
+const SUBMITTABLE_STATUSES = ["ASSIGNED", "ACCEPTED", "REVISION_REQUESTED"];
+
+const UPLOADS_UNAVAILABLE_MESSAGE = "File uploads are not configured yet. Please contact the organisers.";
+const MAX_SUBMISSION_FILES = 5;
+
+/* Signs a single direct-to-Cloudinary upload for the calling ambassador.
+
+   Mirrors the merch and pass proof flow: the file goes straight from the browser
+   to Cloudinary and never passes through this server, so express.json's 1mb limit
+   is irrelevant and no multipart handling is needed.
+
+   The public id is generated here and rooted in the ambassador's OWN folder, so a
+   caller cannot aim an upload at someone else's path — altering any signed value
+   invalidates the signature at Cloudinary's end. */
+const createSubmissionUploadSignature = asyncHandler(async (req, res) => {
+    if (!isCloudinaryConfigured()) throw new ApiError(503, UPLOADS_UNAVAILABLE_MESSAGE);
+
+    const signature = signProofUpload(req.portalAccount._id.toString(), SUBMISSION_ROOT_FOLDER);
+    return res.status(200).json(new ApiResponse(200, signature, "Upload signature issued"));
 });
+
+/* Confirms each claimed file actually exists in Cloudinary and sits inside this
+   ambassador's folder. Both checks matter: the client could name a path it never
+   uploaded, or point at another ambassador's asset. Ownership is compared as a
+   string first so an obviously forged path costs no API call. */
+const resolveSubmissionFiles = async (rawFiles, portalAccountId) => {
+    if (!Array.isArray(rawFiles) || !rawFiles.length) return [];
+    if (rawFiles.length > MAX_SUBMISSION_FILES) {
+        throw new ApiError(400, `A submission can include at most ${MAX_SUBMISSION_FILES} files`);
+    }
+    if (!isCloudinaryConfigured()) throw new ApiError(503, UPLOADS_UNAVAILABLE_MESSAGE);
+
+    const expectedPrefix = `${buildProofFolder(portalAccountId, SUBMISSION_ROOT_FOLDER)}/`;
+    const seen = new Set();
+    const files = [];
+
+    for (const raw of rawFiles) {
+        const publicId = text(raw?.publicId);
+        if (!publicId || !publicId.startsWith(expectedPrefix)) {
+            throw new ApiError(400, "A submitted file could not be verified. Please attach it again.");
+        }
+        if (seen.has(publicId)) continue;
+        seen.add(publicId);
+
+        const asset = await getProofAsset(publicId);
+        if (!asset) throw new ApiError(400, "A submitted file was not found. Please attach it again.");
+        if (asset.bytes > MAX_PROOF_BYTES) throw new ApiError(400, "Each file must be 10MB or smaller");
+        if (asset.format && !ALLOWED_PROOF_FORMATS.includes(asset.format.toLowerCase())) {
+            throw new ApiError(400, `Unsupported file type. Allowed: ${ALLOWED_PROOF_FORMATS.join(", ")}`);
+        }
+
+        files.push({
+            publicId: asset.publicId,
+            format: asset.format,
+            bytes: asset.bytes,
+            /* Display-only, and length-capped because it is client supplied. */
+            originalName: text(raw?.originalName).slice(0, 255),
+            uploadedAt: new Date(),
+        });
+    }
+
+    return files;
+};
 
 const submitTask = asyncHandler(async (req, res) => {
     if (!validId(req.params.assignmentId)) throw new ApiError(400, "Invalid assignment id");
     const submissionUrl = text(req.body?.submissionUrl);
     const submissionNote = text(req.body?.submissionNote);
     if (submissionUrl && !validHttpUrl(submissionUrl)) throw new ApiError(400, "Submission URL must use http or https");
-    if (!submissionUrl && !submissionNote) throw new ApiError(400, "A submission URL or note is required");
     if (submissionNote.length > 2000) throw new ApiError(400, "Submission note must not exceed 2000 characters");
+
+    const submissionFiles = await resolveSubmissionFiles(req.body?.submissionFiles, req.portalAccount._id.toString());
+
+    /* A file now counts as evidence on its own, so a link is no longer required
+       when something has been uploaded. */
+    if (!submissionUrl && !submissionNote && !submissionFiles.length) {
+        throw new ApiError(400, "Attach a file, a link or a note");
+    }
+
     const assignment = await TaskAssignment.findOneAndUpdate(
         {
             _id: req.params.assignmentId,
             ambassador: req.portalAccount._id,
-            status: { $in: ["ACCEPTED", "REVISION_REQUESTED"] },
+            status: { $in: SUBMITTABLE_STATUSES },
         },
         {
             status: "SUBMITTED",
             submissionUrl,
             submissionNote,
+            submissionFiles,
             submittedAt: new Date(),
             reviewFeedback: "",
             reviewedAt: null,
@@ -172,8 +292,80 @@ const submitTask = asyncHandler(async (req, res) => {
         },
         { returnDocument: "after", runValidators: true }
     ).populate("task");
-    if (!assignment) throw new ApiError(409, "Only accepted tasks or revision requests can be submitted");
-    return res.status(200).json(new ApiResponse(200, { assignment }, "Task submitted"));
+    if (!assignment) throw new ApiError(409, "This task is not open for submission");
+    return res.status(200).json(new ApiResponse(200, { assignment: withSignedFiles(assignment) }, "Task submitted"));
+});
+
+/* ── Open task pool (ambassador view) ────────────────────────────
+   Every active OPEN task the ambassador has NOT already claimed. Tasks already
+   claimed are excluded because they appear in the ambassador's own task list
+   instead, so a claimed task never shows in both places. */
+const listOpenTasks = asyncHandler(async (req, res) => {
+    const claimed = await TaskAssignment
+        .find({ ambassador: req.portalAccount._id })
+        .distinct("task");
+
+    const tasks = await AmbassadorTask.find({
+        assignmentType: "OPEN",
+        active: true,
+        _id: { $nin: claimed },
+        deadline: { $gt: new Date() },
+    })
+        .populate("createdBy", "name username")
+        .sort({ deadline: 1 })
+        .lean();
+
+    /* How many ambassadors have already picked each task up. Shown to give a
+       sense of competition, and cheap enough as a single grouped query. */
+    const counts = await TaskAssignment.aggregate([
+        { $match: { task: { $in: tasks.map((task) => task._id) } } },
+        { $group: { _id: "$task", count: { $sum: 1 } } },
+    ]);
+    const countByTask = new Map(counts.map((entry) => [String(entry._id), entry.count]));
+
+    return res.status(200).json(new ApiResponse(200, {
+        tasks: tasks.map((task) => ({ ...task, claimCount: countByTask.get(String(task._id)) || 0 })),
+    }, "Open tasks"));
+});
+
+/* Claiming is an UPSERT guarded by the unique { task, ambassador } index, so two
+   simultaneous claims by the same ambassador cannot create two assignments — the
+   second is a no-op rather than a duplicate.
+
+   The claim lands in ACCEPTED, not ASSIGNED: the ambassador has opted in by
+   claiming, so requiring a second "accept" step would be redundant and would
+   leave the task un-submittable until they clicked again. */
+const claimOpenTask = asyncHandler(async (req, res) => {
+    if (!validId(req.params.taskId)) throw new ApiError(400, "Invalid task id");
+
+    const task = await AmbassadorTask.findOne({
+        _id: req.params.taskId,
+        assignmentType: "OPEN",
+        active: true,
+    });
+    if (!task) throw new ApiError(404, "Open task not found");
+    if (task.deadline <= new Date()) throw new ApiError(409, "This task's deadline has passed");
+
+    const existing = await TaskAssignment.findOne({ task: task._id, ambassador: req.portalAccount._id });
+    if (existing) throw new ApiError(409, "You have already claimed this task");
+
+    let assignment;
+    try {
+        assignment = await TaskAssignment.create({
+            task: task._id,
+            ambassador: req.portalAccount._id,
+            status: "ACCEPTED",
+        });
+    } catch (error) {
+        if (error?.code === 11000) throw new ApiError(409, "You have already claimed this task");
+        throw error;
+    }
+
+    const populated = await assignment.populate({
+        path: "task",
+        populate: { path: "createdBy", select: "name username" },
+    });
+    return res.status(201).json(new ApiResponse(201, { assignment: populated }, "Task claimed"));
 });
 
 const listAmbassadors = asyncHandler(async (req, res) => {
@@ -181,6 +373,100 @@ const listAmbassadors = asyncHandler(async (req, res) => {
         .select("username name email college group active points user")
         .sort({ name: 1 }).lean();
     return res.status(200).json(new ApiResponse(200, { ambassadors }, "Ambassadors"));
+});
+
+/* ── Per-ambassador task breakdown (coordinator view) ────────────
+   Who is working on what, and how far along. Restricted to tasks THIS coordinator
+   created, matching every other coordinator query — a coordinator should not see
+   an ambassador's work for someone else's tasks.
+
+   "Active" vs "completed" is derived from the assignment status rather than
+   stored separately, so it cannot drift out of sync with the review flow:
+     active    - ASSIGNED, ACCEPTED, SUBMITTED, REVISION_REQUESTED
+     completed - APPROVED
+     closed    - REJECTED
+   REJECTED is counted apart from completed because no points were awarded and
+   there is nothing left for the ambassador to do. */
+const ACTIVE_STATUSES = ["ASSIGNED", "ACCEPTED", "SUBMITTED", "REVISION_REQUESTED"];
+
+const listAmbassadorProgress = asyncHandler(async (req, res) => {
+    const taskIds = await AmbassadorTask.find({ createdBy: req.portalAccount._id }).distinct("_id");
+
+    const assignments = await TaskAssignment.find({ task: { $in: taskIds } })
+        .populate("task", "title points deadline assignmentType")
+        .populate("ambassador", "username name email college group points active")
+        .sort({ updatedAt: -1 })
+        .lean();
+
+    /* Every active ambassador is listed, including those with no assignment yet,
+       so the coordinator can see who is idle rather than only who is busy. */
+    const accounts = await PortalAccount.find({ role: "AMBASSADOR", active: true })
+        .select("username name email college group points")
+        .sort({ name: 1 })
+        .lean();
+
+    const byAmbassador = new Map(
+        accounts.map((account) => [String(account._id), {
+            ambassador: account,
+            active: [],
+            completed: [],
+            closed: [],
+            pointsEarned: 0,
+        }])
+    );
+
+    assignments.forEach((assignment) => {
+        const key = String(assignment.ambassador?._id);
+        if (!key) return;
+
+        /* An ambassador deactivated after being assigned work still has history
+           worth showing, so they are added on demand rather than skipped. */
+        if (!byAmbassador.has(key)) {
+            byAmbassador.set(key, {
+                ambassador: assignment.ambassador,
+                active: [],
+                completed: [],
+                closed: [],
+                pointsEarned: 0,
+            });
+        }
+
+        const entry = byAmbassador.get(key);
+        const record = {
+            assignmentId: assignment._id,
+            title: assignment.task?.title || "Removed task",
+            points: assignment.task?.points || 0,
+            deadline: assignment.task?.deadline || null,
+            assignmentType: assignment.task?.assignmentType || "",
+            status: assignment.status,
+            submittedAt: assignment.submittedAt,
+            reviewedAt: assignment.reviewedAt,
+            pointsAwarded: assignment.pointsAwarded,
+            overdue: Boolean(
+                assignment.task?.deadline &&
+                ACTIVE_STATUSES.includes(assignment.status) &&
+                new Date(assignment.task.deadline) < new Date()
+            ),
+        };
+
+        if (assignment.status === "APPROVED") {
+            entry.completed.push(record);
+            entry.pointsEarned += assignment.pointsAwarded || 0;
+        } else if (assignment.status === "REJECTED") {
+            entry.closed.push(record);
+        } else {
+            entry.active.push(record);
+        }
+    });
+
+    /* Busiest first so the coordinator sees where the work actually sits, with
+       name as a stable tiebreaker. */
+    const ambassadors = [...byAmbassador.values()].sort((a, b) =>
+        (b.active.length + b.completed.length) - (a.active.length + a.completed.length) ||
+        a.ambassador.name.localeCompare(b.ambassador.name)
+    );
+
+    return res.status(200).json(new ApiResponse(200, { ambassadors }, "Ambassador progress"));
 });
 
 const createTask = asyncHandler(async (req, res) => {
@@ -197,10 +483,24 @@ const createTask = asyncHandler(async (req, res) => {
     if (!description || description.length > 3000) throw new ApiError(400, "Description is required and must not exceed 3000 characters");
     if (!Number.isInteger(points) || points < 1 || points > 10000) throw new ApiError(400, "Points must be a positive integer up to 10000");
     if (Number.isNaN(deadline.getTime()) || deadline <= new Date()) throw new ApiError(400, "Deadline must be a valid future date");
-    if (!["ALL", "GROUP", "SELECTED"].includes(assignmentType)) throw new ApiError(400, "assignmentType must be ALL, GROUP or SELECTED");
+    if (!["ALL", "GROUP", "SELECTED", "OPEN"].includes(assignmentType)) throw new ApiError(400, "assignmentType must be ALL, GROUP, SELECTED or OPEN");
     if (group.length > 100) throw new ApiError(400, "Group must not exceed 100 characters");
     if (assignmentType === "GROUP" && !group) throw new ApiError(400, "Group is required for GROUP assignment");
     if (assignmentType === "SELECTED" && (!selectedIds.length || selectedIds.some((id) => !validId(id)))) throw new ApiError(400, "Valid selected ambassador ids are required");
+
+    /* OPEN tasks are stored with no assignments at all. Ambassadors see them in
+       their open-tasks pool and each claim creates a single assignment, so there
+       is nothing to fan out here. */
+    if (assignmentType === "OPEN") {
+        const openTask = await AmbassadorTask.create({
+            title, description, points, deadline, createdBy: req.portalAccount._id,
+            assignmentType, group: "", selectedAmbassadors: [],
+        });
+        const populatedOpen = await openTask.populate("createdBy", "name username");
+        return res.status(201).json(
+            new ApiResponse(201, { task: populatedOpen, assignmentsCreated: 0 }, "Open task created")
+        );
+    }
 
     const accountFilter = { role: "AMBASSADOR", active: true };
     if (assignmentType === "GROUP") accountFilter.group = group;
@@ -215,11 +515,16 @@ const createTask = asyncHandler(async (req, res) => {
         selectedAmbassadors: assignmentType === "SELECTED" ? ambassadors.map((a) => a._id) : [],
     });
     try {
+        /* Directed assignments land in ACCEPTED, not ASSIGNED. A task a
+           coordinator hands out is not optional, so there is no opt-in step for
+           the ambassador to take — the work is theirs and is immediately
+           submittable. ASSIGNED remains in the enum for historical rows created
+           before this change. */
         await TaskAssignment.bulkWrite(
             ambassadors.map((ambassador) => ({
                 updateOne: {
                     filter: { task: task._id, ambassador: ambassador._id },
-                    update: { $setOnInsert: { status: "ASSIGNED" } },
+                    update: { $setOnInsert: { status: "ACCEPTED" } },
                     upsert: true,
                 },
             })),
@@ -247,6 +552,36 @@ const listCoordinatorTasks = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, { tasks }, "Coordinator tasks"));
 });
 
+/* ── Open tasks this coordinator created ─────────────────────────
+   Scoped to createdBy so one coordinator never sees another's pool, matching
+   every other coordinator query. Each task carries its claimants so the
+   coordinator can see what has been picked up and what is still unclaimed. */
+const listCoordinatorOpenTasks = asyncHandler(async (req, res) => {
+    const tasks = await AmbassadorTask.find({
+        createdBy: req.portalAccount._id,
+        assignmentType: "OPEN",
+    }).sort({ createdAt: -1 }).lean();
+
+    const assignments = await TaskAssignment.find({ task: { $in: tasks.map((task) => task._id) } })
+        .populate("ambassador", "username name group points")
+        .select("task ambassador status submittedAt")
+        .lean();
+
+    const byTask = new Map();
+    assignments.forEach((assignment) => {
+        const key = String(assignment.task);
+        if (!byTask.has(key)) byTask.set(key, []);
+        byTask.get(key).push(assignment);
+    });
+
+    return res.status(200).json(new ApiResponse(200, {
+        tasks: tasks.map((task) => {
+            const claims = byTask.get(String(task._id)) || [];
+            return { ...task, claims, claimCount: claims.length };
+        }),
+    }, "Coordinator open tasks"));
+});
+
 const listSubmissions = asyncHandler(async (req, res) => {
     const taskIds = await AmbassadorTask.find({ createdBy: req.portalAccount._id }).distinct("_id");
     const filter = { task: { $in: taskIds } };
@@ -260,7 +595,7 @@ const listSubmissions = asyncHandler(async (req, res) => {
         .populate("ambassador", "username name email college group points")
         .populate("reviewedBy", "username name")
         .sort({ updatedAt: -1 });
-    return res.status(200).json(new ApiResponse(200, { assignments }, "Submissions"));
+    return res.status(200).json(new ApiResponse(200, { assignments: assignments.map(withSignedFiles) }, "Submissions"));
 });
 
 const reviewSubmission = asyncHandler(async (req, res) => {
@@ -322,6 +657,8 @@ const reviewSubmission = asyncHandler(async (req, res) => {
 
 export {
     apply, getApplication, activate, portalLogin, portalLogout, portalMe, leaderboard,
-    getAmbassadorTasks, acceptTask, submitTask, listAmbassadors, createTask,
-    listCoordinatorTasks, listSubmissions, reviewSubmission,
+    getAmbassadorTasks, submitTask, createSubmissionUploadSignature,
+    listOpenTasks, claimOpenTask, listAmbassadors, listAmbassadorProgress,
+    createTask, listCoordinatorTasks, listCoordinatorOpenTasks, listSubmissions,
+    reviewSubmission,
 };

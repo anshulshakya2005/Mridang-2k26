@@ -2,7 +2,6 @@ import jwt from "jsonwebtoken";
 
 const PORTAL_COOKIE_NAME = "campusPortalToken";
 const DEFAULT_EXPIRY = "12h";
-const DEFAULT_EXPIRY_MS = 12 * 60 * 60 * 1000;
 
 const getPortalSecret = () => {
     if (process.env.PORTAL_TOKEN_SECRET) return process.env.PORTAL_TOKEN_SECRET;
@@ -19,14 +18,6 @@ const validatePortalAuthConfig = () => {
 };
 
 const portalExpiry = () => process.env.PORTAL_TOKEN_EXPIRY || DEFAULT_EXPIRY;
-
-const portalExpiryMs = () => {
-    const value = portalExpiry();
-    const match = typeof value === "string" && value.trim().match(/^(\d+)\s*(ms|s|m|h|d)$/i);
-    if (!match) return DEFAULT_EXPIRY_MS;
-    const units = { ms: 1, s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 };
-    return Number(match[1]) * units[match[2].toLowerCase()];
-};
 
 const buildPortalCookieOptions = () => {
     const sameSite = process.env.COOKIE_SAME_SITE || "lax";
@@ -55,11 +46,14 @@ const verifyPortalToken = (token) => {
     }
 };
 
-const setPortalCookie = (res, token) => res.cookie(PORTAL_COOKIE_NAME, token, {
-    ...buildPortalCookieOptions(),
-    maxAge: portalExpiryMs(),
-});
+/* Only the CLEAR helper remains. Portal sessions are no longer stored in a
+   cookie: a cookie is shared by every tab in a browser profile, so two portal
+   users signed in side by side overwrote each other and each tab sent whichever
+   session logged in last. The token is now returned to the client and kept in
+   per-tab sessionStorage.
 
+   This is still needed to delete cookies written by the previous scheme, so an
+   old browser-wide session cannot silently authenticate a tab. */
 const clearPortalCookie = (res) => res.clearCookie(PORTAL_COOKIE_NAME, buildPortalCookieOptions());
 
 export {
@@ -67,6 +61,5 @@ export {
     validatePortalAuthConfig,
     signPortalToken,
     verifyPortalToken,
-    setPortalCookie,
     clearPortalCookie,
 };
