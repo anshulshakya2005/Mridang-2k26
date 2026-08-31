@@ -209,6 +209,15 @@ export function placeMerchOrder({
   });
 }
 
+/**
+ * The signed-in user's own merch orders.
+ *
+ * NOT called by any component yet - there is no "my orders" view. Kept because
+ * GET /api/merch/orders/mine exists and is `protect`-gated server-side
+ * (merch.routes.js), so this is the client half of a working endpoint rather
+ * than dead speculation. Deleting it would only mean writing it again when the
+ * order-history screen lands.
+ */
 export function getMyMerchOrders() {
   return merchRequest("/orders/mine", {
     method: "GET",
@@ -344,6 +353,13 @@ export function placePassOrder({
   });
 }
 
+/**
+ * The signed-in user's own pass bookings.
+ *
+ * Same position as getMyMerchOrders above: no screen consumes it yet, but
+ * GET /api/passes/orders/mine is live and `protect`-gated (pass.routes.js), so
+ * this stays as the client half of a working endpoint.
+ */
 export function getMyPasses() {
   return passRequest("/orders/mine", {
     method: "GET",

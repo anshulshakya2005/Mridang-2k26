@@ -5053,3 +5053,55 @@
     transition: none;
   }
 }
+
+/* =========================================================
+   SHOP NOW — disabled state
+   =========================================================
+   The CTA is disabled while the server merch catalogue is loading or has failed
+   to load. Ordering needs the authoritative price: the payment step shows a
+   "Scan & pay ₹X" figure beside the UPI QR and the buyer transfers that amount
+   by hand, so opening checkout on a price the server did not supply risks them
+   paying one figure while the order records another.
+
+   Declared at the END of the file deliberately. Several media queries above
+   restyle .mr-shop-modal-cta:hover and .mr-shop-modal-cta:hover::before, and
+   :hover still matches a disabled button - so without cancelling them here the
+   button would keep lifting, brightening and running its ellipse sweep on
+   hover, going on advertising itself as clickable while doing nothing. Equal
+   specificity, so source order is what makes these win. */
+.mr-shop-modal-cta:disabled {
+  background: #bdbdbd;
+  color: #4a4a4a;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.mr-shop-modal-cta:disabled:hover {
+  background: #bdbdbd;
+  transform: none;
+}
+
+/* The ellipse sweep used by the >=901px layout. Held collapsed so it cannot
+   animate in behind a disabled label. */
+.mr-shop-modal-cta:disabled::before,
+.mr-shop-modal-cta:disabled:hover::before,
+.mr-shop-modal-cta:disabled:focus-visible::before {
+  transform: scale(0);
+}
+
+/* Explains the disabled CTA directly above it. Mirrors .passes-load-error in
+   pass.css so both purchase flows fail the same way visually. */
+.mr-shop-price-error {
+  margin: 0 auto 14px;
+  max-width: 460px;
+  padding: 10px 14px;
+
+  background: rgba(226, 86, 77, 0.14);
+  border: 1px solid rgba(226, 86, 77, 0.44);
+  border-radius: 10px;
+
+  color: #ffb4ae;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: center;
+}

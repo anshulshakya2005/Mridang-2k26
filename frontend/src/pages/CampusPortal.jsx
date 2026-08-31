@@ -312,8 +312,17 @@ function SubmissionFiles({ files, label = "Attached files" }) {
     </div>;
 }
 
+/* The board shows name, college and points only.
+
+   It used to render `@{entry.username}` as well, which printed a literal
+   "@undefined" on every row: /leaderboard deliberately does not select `username`
+   (see campusAmbassador.controller.js). That omission is a security decision, not
+   an oversight — the username is the portal LOGIN identifier and this endpoint is
+   readable by every portal user, so returning it would hand out a complete list of
+   valid usernames to try against /portal/login. So the fix is to drop the
+   fragment here, NOT to start sending the field. */
 function Leaderboard({ entries }) {
-    return <div className="ca-panel ca-leaderboard"><h2><Trophy size={20} /> Leaderboard</h2>{entries.length ? <ol>{entries.map((entry, index) => <li key={entry._id || entry.id}><span className="ca-rank">#{index + 1}</span><div><strong>{entry.name}</strong><small>@{entry.username}{entry.college ? ` · ${entry.college}` : ""}</small></div><b>{entry.points} pts</b></li>)}</ol> : <Empty text="No ambassadors on the leaderboard yet." />}</div>;
+    return <div className="ca-panel ca-leaderboard"><h2><Trophy size={20} /> Leaderboard</h2>{entries.length ? <ol>{entries.map((entry, index) => <li key={entry._id || entry.id}><span className="ca-rank">#{index + 1}</span><div><strong>{entry.name}</strong>{entry.college ? <small>{entry.college}</small> : null}</div><b>{entry.points} pts</b></li>)}</ol> : <Empty text="No ambassadors on the leaderboard yet." />}</div>;
 }
 
 function Empty({ text }) { return <div className="ca-empty">{text}</div>; }

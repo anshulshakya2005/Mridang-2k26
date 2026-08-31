@@ -497,6 +497,24 @@
 }
 
 
+/* Disabled while the pass catalogue is loading or failed to load. Booking needs
+   the server's price, so without it there is nothing to check out with.
+
+   The hover rules above are overridden explicitly - :hover still matches a
+   disabled button, so without this it would keep lifting and lightening on
+   hover and go on looking clickable while doing nothing. */
+.get-pass-btn:disabled {
+  background: rgba(255, 255, 255, 0.42);
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+}
+
+.get-pass-btn:disabled .pass-arrow {
+  transform: none;
+}
+
+
 /* =========================================================
    =========================================================
    COMPOSITE PASSES
@@ -1022,6 +1040,23 @@
 }
 
 
+/* Same reasoning as .get-pass-btn:disabled - :hover still matches a disabled
+   button, so the lift, the lightened background and the box-shadow above all
+   have to be cancelled or the button keeps advertising itself as clickable. */
+.composite-get-pass:disabled {
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+}
+
+.composite-get-pass:disabled
+.composite-arrow {
+  transform: none;
+}
+
+
 /* =========================================================
    FEATURE LIST
 ========================================================= */
@@ -1456,8 +1491,12 @@
    than blanking the page.
 ========================================================= */
 
+/* Margin on both sides now: this banner moved from the foot of the composite
+   section to just above the day-pass grid, so it needs to sit clear of the
+   heading above it and the cards below rather than only pushing off what
+   preceded it. */
 .passes-load-error {
-  margin: 26px auto 0;
+  margin: 26px auto;
   max-width: 560px;
   padding: 12px 16px;
 
