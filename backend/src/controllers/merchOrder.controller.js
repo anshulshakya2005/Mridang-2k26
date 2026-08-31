@@ -13,11 +13,15 @@ import {
 } from "../config/merchCatalogue.js";
 
 import {
+    MAX_PROOF_BYTES,
+    ALLOWED_PROOF_FORMATS,
     isCloudinaryConfigured,
     buildProofFolder,
     signProofUpload,
     getProofAsset,
 } from "../utils/cloudinary.util.js";
+
+import { text } from "../utils/text.util.js";
 
 import {
     createMerchOrder,
@@ -131,15 +135,15 @@ const placeMerchOrder = asyncHandler(async (req, res) => {
         throw new ApiError(400, errors[0], errors);
     }
 
-    const itemId = req.body.itemId.trim();
-    const size = req.body.size.trim();
+    const itemId = text(req.body.itemId);
+    const size = text(req.body.size);
     const quantity = Number(req.body.quantity);
-    const proofPublicId = req.body.proofPublicId.trim();
+    const proofPublicId = text(req.body.proofPublicId);
 
     // Optional - checkout does not collect it; an organiser may add it
     // during verification.
-    const paymentReference = req.body.paymentReference?.trim()
-        ? req.body.paymentReference.trim().toUpperCase()
+    const paymentReference = text(req.body.paymentReference)
+        ? text(req.body.paymentReference).toUpperCase()
         : undefined;
 
     const item = getMerchItem(itemId);
@@ -210,6 +214,30 @@ const placeMerchOrder = asyncHandler(async (req, res) => {
         throw new ApiError(
             400,
             "Could not verify the payment screenshot. Please upload it again."
+        );
+    }
+
+    /* Size and type are enforced HERE, not in the browser.
+       signProofUpload returns maxBytes/allowedFormats to the client, but
+       those are advisory hints for the UI: the Cloudinary signature
+       covers only public_id, timestamp and type, so nothing stops a
+       caller uploading anything the account plan allows. This is the
+       only place the limits actually bind. Same checks as
+       resolveSubmissionFiles in campusAmbassador.controller.js. */
+    if (asset.bytes > MAX_PROOF_BYTES) {
+        throw new ApiError(
+            400,
+            "The payment screenshot must be 10MB or smaller"
+        );
+    }
+
+    if (
+        asset.format &&
+        !ALLOWED_PROOF_FORMATS.includes(asset.format.toLowerCase())
+    ) {
+        throw new ApiError(
+            400,
+            `Unsupported file type. Allowed: ${ALLOWED_PROOF_FORMATS.join(", ")}`
         );
     }
 
