@@ -34,7 +34,6 @@ const toPublicUser = async (user) => {
         ambassadorStatus: user.ambassadorStatus,
         ambassadorApplication: user.ambassadorApplication,
         ambassadorUsername: user.ambassadorUsername || null,
-        ambassadorGroup: user.ambassadorGroup || null,
         ambassadorPortalActive: Boolean(portalAccount?.active),
     };
 };

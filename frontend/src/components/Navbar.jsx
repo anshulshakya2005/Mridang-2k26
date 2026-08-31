@@ -163,9 +163,22 @@ export default function Navbar() {
     }
   };
 
+  /* The portal opens in a NEW TAB; the application page navigates normally.
+     The portal is a separate workspace with its own session, and its session is
+     per-tab (see campusAmbassadorApi), so replacing the current tab would discard
+     wherever the user was on the public site to reach it.
+
+     noopener,noreferrer because window.open otherwise hands the new tab a live
+     `window.opener` reference back to this one. */
   const openAmbassadorRoute = (path, mobile = false) => {
     setIsProfileMenuOpen(false);
     if (mobile) setIsDrawerOpen(false);
+
+    if (path === "/campus-ambassador") {
+      window.open(path, "_blank", "noopener,noreferrer");
+      return;
+    }
+
     navigate(path);
   };
 
@@ -198,7 +211,7 @@ export default function Navbar() {
           <span className="nav-profile-ambassador-icon"><Award size={18} /></span>
           <span className="nav-profile-ambassador-copy">
             <strong>@{user.ambassadorUsername || "ambassador"}</strong>
-            <small>{user.ambassadorGroup || "Approved ambassador"}</small>
+            <small>Approved ambassador</small>
           </span>
           <span className={`nav-profile-status ${ambassadorPortalActive ? "is-active" : "is-setup"}`}>
             {ambassadorPortalActive ? "Active" : "Setup"}

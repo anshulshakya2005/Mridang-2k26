@@ -1,97 +1,270 @@
 body:has(.ca-page) { overflow-y: auto; }
-.ca-page { --ca-bg:#0d0f16; --ca-panel:#171a24; --ca-line:#303544; --ca-text:#f6f1ec; --ca-muted:#a7adba; --ca-gold:#f0b84d; --ca-red:#e05b60; min-height:100vh; color:var(--ca-text); font-family:var(--font-sans,system-ui,sans-serif); }
+
+/* ── Portal palette ──────────────────────────────────────────────
+   Aligned with the site tokens in index.css rather than the slate blue this
+   started as. The dashboard sat at #0d0f16 / #171a24 with cool grey borders,
+   which read as a different product next to Mridang's crimson-and-gold pages —
+   including the ambassador APPLICATION page two routes away, which was already
+   using the crimson gradient.
+
+   Values mirror --color-bg (#0d0507), --color-accent-crimson (#8b3a4a),
+   --color-accent-gold (#c9a84c) and --color-text-primary (#f5e6d3). They are
+   restated as local --ca-* tokens rather than referenced directly so this file
+   keeps working if it is ever rendered outside the app shell, and so one edit
+   here retints the whole portal. */
+.ca-page {
+    --ca-bg:#0d0507;
+    --ca-panel:rgba(46,12,20,.72);
+    --ca-panel-2:rgba(28,8,14,.72);
+    --ca-line:rgba(201,168,76,.22);
+    --ca-line-strong:rgba(201,168,76,.42);
+    --ca-text:#f5e6d3;
+    --ca-muted:rgba(245,230,211,.62);
+    --ca-gold:#c9a84c;
+    --ca-gold-light:#e8d48b;
+    --ca-crimson:#8b3a4a;
+    --ca-rose:#c4566a;
+    --ca-red:#e0808c;
+    --ca-green:#7fd6a4;
+    --ca-blue:#9dbfe8;
+    min-height:100vh;
+    color:var(--ca-text);
+    /* --font-body (Inter) rather than --font-sans. --font-sans asks for "Google
+       Sans Flex", which index.html does not load, so it silently fell through to
+       Inter anyway — naming Inter directly makes the portal match the rest of the
+       site explicitly instead of by accident. */
+    font-family:var(--font-body,Inter,system-ui,sans-serif);
+}
 .ca-page * { box-sizing:border-box; }
+/* Playfair Display for display headings and Outfit for UI chrome (labels, tabs,
+   buttons), which is exactly how the public pages split the two. */
+.ca-page h1,.ca-page h2 { font-family:var(--font-display,'Playfair Display',Georgia,serif); letter-spacing:.01em; }
+.ca-page h3,.ca-tabs button,.ca-button,.ca-primary-link,.ca-badge,.ca-eyebrow,.ca-field>span,.ca-check-list legend { font-family:var(--font-heading,Outfit,Inter,sans-serif); }
 .ca-application-page { background:radial-gradient(circle at 20% 10%,rgba(168,29,54,.32),transparent 35%),linear-gradient(160deg,#29040c,#10070b 58%,#08090d); }
-.ca-application-main { min-height:100vh; display:grid; place-items:start center; padding:120px 20px 60px; }
-.ca-festival-card { width:min(820px,100%); padding:clamp(24px,5vw,48px); border:2px solid rgba(255,255,255,.78); border-radius:22px; background:rgba(30,6,13,.86); --glass-blur:blur(18px); backdrop-filter:var(--glass-blur); box-shadow:0 25px 70px rgba(0,0,0,.5); }
-.ca-eyebrow { display:flex; align-items:center; justify-content:center; gap:8px; color:#f3c269; font-size:.76rem; font-weight:800; letter-spacing:.16em; }
-.ca-festival-card>h1,.ca-login-card h1 { text-align:center; margin:10px 0; font-size:clamp(2rem,6vw,3.5rem); }
-.ca-lead { color:rgba(255,255,255,.72); max-width:620px; margin:0 auto 26px; text-align:center; line-height:1.6; }
+/* Centred vertically rather than pinned to the top, now that the card is short
+   enough to sit inside one viewport. The 96px top padding clears the fixed navbar
+   and is the floor for `place-items:center`. */
+.ca-application-main { min-height:100vh; display:grid; place-items:center; padding:96px 20px 32px; }
+.ca-festival-card { position:relative; width:min(660px,100%); padding:clamp(18px,3.5vw,28px); border:1px solid var(--ca-line-strong); border-radius:18px; background:rgba(30,6,13,.86); --glass-blur:blur(18px); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); box-shadow:0 22px 60px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.06); }
+
+/* Back to where the user came from. Sits inside the card, above the eyebrow, so it
+   does not collide with the fixed navbar. */
+.ca-back { display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;padding:6px 11px 6px 8px;border:1px solid var(--ca-line);border-radius:8px;background:rgba(255,255,255,.04);color:var(--ca-muted);font-family:var(--font-heading,Outfit,Inter,sans-serif);font-size:.78rem;font-weight:600;cursor:pointer;transition:color .18s ease,border-color .18s ease,background .18s ease; }
+.ca-back:hover { color:var(--ca-gold-light);border-color:var(--ca-gold);background:rgba(201,168,76,.1); }
+.ca-back:focus-visible { outline:2px solid var(--ca-gold-light);outline-offset:2px; }
+
+/* Read-only account details, condensed from five form fields into one strip. */
+.ca-identity { padding:11px 13px;border:1px solid var(--ca-line);border-radius:10px;background:rgba(255,255,255,.035); }
+.ca-identity-label { display:block;margin-bottom:7px;color:var(--ca-gold-light);font-family:var(--font-heading,Outfit,Inter,sans-serif);font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase; }
+.ca-identity-rows { display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px 16px;margin:0; }
+.ca-identity-rows div { display:flex;flex-direction:column;min-width:0; }
+.ca-identity-rows dt { color:var(--ca-muted);font-size:.68rem;letter-spacing:.03em; }
+.ca-identity-rows dd { margin:0;font-size:.83rem;font-weight:600;overflow-wrap:anywhere; }
+.ca-eyebrow { display:flex; align-items:center; justify-content:center; gap:8px; color:var(--ca-gold-light); font-size:.76rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase; }
+/* Application page only. The login card sets its own smaller heading below — it is
+   a two-field form, not a landing page. */
+.ca-festival-card>h1 { text-align:center; margin:6px 0 4px; font-size:clamp(1.7rem,4.5vw,2.4rem); line-height:1.12; }
+.ca-lead { color:rgba(255,255,255,.72); max-width:520px; margin:0 auto 14px; font-size:.86rem; text-align:center; line-height:1.5; }
 .ca-form { display:flex; flex-direction:column; gap:16px; }
+/* The application form is the one place a shorter gap matters most — it has the
+   most children, so the cumulative gap dominated the card height. */
+.ca-application-page .ca-form { gap:11px; }
+.ca-application-page .ca-grid { gap:11px; }
+/* Two textareas at 100px each were a third of the card. Still resizable, so a long
+   answer is not constrained — only the resting height changed. */
+.ca-application-page .ca-field textarea { min-height:64px; }
+.ca-application-page .ca-field>span { font-size:.74rem; }
+.ca-application-page .ca-field input,.ca-application-page .ca-field textarea { padding:9px 11px; font-size:.87rem; }
+.ca-application-page .ca-eyebrow { font-size:.68rem; }
 .ca-grid { display:grid; gap:16px; }.ca-grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .ca-field { display:flex; flex-direction:column; gap:6px; min-width:0; }
 .ca-field>span,.ca-check-list legend { color:rgba(255,255,255,.82); font-size:.78rem; font-weight:700; letter-spacing:.04em; }
-.ca-field input,.ca-field textarea,.ca-field select { width:100%; border:1px solid rgba(255,255,255,.3); border-radius:8px; background:#330b14; color:white; padding:11px 12px; font:inherit; }
+.ca-field input,.ca-field textarea,.ca-field select { width:100%; border:1px solid rgba(255,255,255,.22); border-radius:9px; background:rgba(51,11,20,.85); color:#fff; padding:11px 13px; font:inherit; transition:border-color .18s ease; }
 .ca-field textarea { min-height:100px; resize:vertical; }.ca-field input[readonly] { opacity:.7; cursor:not-allowed; }
-.ca-field input:focus,.ca-field textarea:focus,.ca-field select:focus { outline:2px solid #f0b84d; outline-offset:2px; }
-.ca-button,.ca-primary-link { display:inline-flex; align-items:center; justify-content:center; gap:7px; width:max-content; border:1px solid var(--ca-line); border-radius:9px; background:#262b39; color:white; padding:10px 16px; font-weight:750; text-decoration:none; cursor:pointer; }
-.ca-button-primary,.ca-primary-link { border-color:#efbd59; background:#efbd59; color:#241703; }.ca-button-danger { border-color:rgba(224,91,96,.55); background:rgba(224,91,96,.13); color:#ffb3b6; }.ca-button-success { border-color:#48c889; background:rgba(72,200,137,.15); color:#91edbc; }.ca-button:disabled { opacity:.45; cursor:not-allowed; }
-.ca-notice { border:1px solid; border-radius:9px; padding:10px 13px; margin:12px 0; font-size:.88rem; }.ca-error { border-color:rgba(224,91,96,.5); background:rgba(224,91,96,.12); color:#ffb3b6; }.ca-success { border-color:rgba(72,200,137,.5); background:rgba(72,200,137,.12); color:#91edbc; }
-.ca-state-card { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; padding:24px; border:1px solid rgba(255,255,255,.16); border-radius:16px; background:rgba(255,255,255,.045); }.ca-state-card p { color:rgba(255,255,255,.7); line-height:1.6; }.ca-status-card svg { color:#efbd59; }
-.ca-badge { display:inline-flex; width:max-content; border:1px solid rgba(240,184,77,.5); border-radius:999px; background:rgba(240,184,77,.12); color:#f3c878; padding:4px 9px; font-size:.67rem; font-weight:800; letter-spacing:.08em; }
-.ca-status-approved { color:#8fe8b7;border-color:rgba(72,200,137,.5);background:rgba(72,200,137,.12);}.ca-status-rejected { color:#ffadaf;border-color:rgba(224,91,96,.5);background:rgba(224,91,96,.12);}.ca-status-submitted,.ca-status-revision_requested { color:#94c7ff;border-color:#4f8bc8;background:rgba(79,139,200,.12); }
+.ca-field input:focus,.ca-field textarea:focus,.ca-field select:focus { outline:2px solid var(--ca-gold); outline-offset:2px; }
+.ca-field input::placeholder,.ca-field textarea::placeholder { color:rgba(245,230,211,.38); }
+.ca-button,.ca-primary-link { display:inline-flex; align-items:center; justify-content:center; gap:7px; width:max-content; border:1px solid var(--ca-line-strong); border-radius:10px; background:rgba(255,255,255,.05); color:var(--ca-text); padding:10px 17px; font-weight:700; letter-spacing:.01em; text-decoration:none; cursor:pointer; transition:transform .18s ease,filter .18s ease,background .18s ease,border-color .18s ease; }
+.ca-button:hover:not(:disabled),.ca-primary-link:hover { transform:translateY(-1px); }
+.ca-button:not(.ca-button-primary):not(.ca-button-danger):not(.ca-button-success):hover:not(:disabled) { background:rgba(201,168,76,.12); border-color:var(--ca-gold); }
+/* Gold gradient fill, mirroring the site's Register/Explore buttons. */
+.ca-button-primary,.ca-primary-link { border-color:var(--ca-gold); background:linear-gradient(135deg,var(--ca-gold-light),var(--ca-gold)); color:#2a1a03; box-shadow:0 8px 20px rgba(201,168,76,.22); }
+.ca-button-primary:hover:not(:disabled),.ca-primary-link:hover { filter:brightness(1.07); }
+.ca-button-danger { border-color:rgba(196,86,106,.6); background:rgba(196,86,106,.14); color:#f2b5bf; }
+.ca-button-danger:hover:not(:disabled) { background:rgba(196,86,106,.24); }
+.ca-button-success { border-color:rgba(127,214,164,.55); background:rgba(127,214,164,.14); color:#a6e8c3; }
+.ca-button-success:hover:not(:disabled) { background:rgba(127,214,164,.22); }
+.ca-button:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+.ca-button:focus-visible,.ca-primary-link:focus-visible { outline:2px solid var(--ca-gold-light); outline-offset:3px; }
+.ca-notice { border:1px solid; border-radius:10px; padding:11px 14px; margin:12px 0; font-size:.88rem; line-height:1.5; }.ca-error { border-color:rgba(196,86,106,.5); background:rgba(196,86,106,.13); color:#f2b5bf; }.ca-success { border-color:rgba(127,214,164,.5); background:rgba(127,214,164,.12); color:#a6e8c3; }
+.ca-state-card { display:flex; flex-direction:column; align-items:center; gap:11px; text-align:center; padding:20px; border:1px solid rgba(255,255,255,.14); border-radius:14px; background:rgba(255,255,255,.045); }.ca-state-card p { color:rgba(255,255,255,.7); font-size:.87rem; line-height:1.55; }.ca-state-card h2 { margin:0; }
+.ca-application-page .ca-form>.ca-button { width:100%; margin-top:2px; }.ca-status-card svg { color:var(--ca-gold-light); }
+.ca-badge { display:inline-flex; width:max-content; border:1px solid rgba(201,168,76,.5); border-radius:999px; background:rgba(201,168,76,.13); color:var(--ca-gold-light); padding:4px 10px; font-size:.67rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+.ca-status-approved { color:var(--ca-green);border-color:rgba(127,214,164,.5);background:rgba(127,214,164,.12);}
+.ca-status-rejected { color:var(--ca-red);border-color:rgba(196,86,106,.55);background:rgba(196,86,106,.13);}
+.ca-status-submitted,.ca-status-revision_requested { color:var(--ca-blue);border-color:rgba(157,191,232,.5);background:rgba(157,191,232,.12); }
 /* Unclaimed pool task — distinct from the assignment statuses above, since it is
    not yet anybody's assignment. */
-.ca-status-open { color:#c8b4ff;border-color:rgba(157,127,255,.55);background:rgba(157,127,255,.13); }
+.ca-status-open { color:#f0b9c4;border-color:rgba(196,86,106,.6);background:rgba(196,86,106,.16); }
 .ca-hint { margin:-4px 0 0;font-size:.78rem;line-height:1.5; }
 /* Coordinator view of each ambassador's workload. The card layout itself comes
    from .ca-accordion — these rules style what sits inside the expanded body. */
 .ca-progress-stats { display:flex;flex-wrap:wrap;gap:9px; }
-.ca-progress-stats span { padding:5px 10px;border:1px solid var(--ca-line);border-radius:999px;background:#202430;color:var(--ca-muted);font-size:.74rem; }
+.ca-progress-stats span { padding:5px 11px;border:1px solid var(--ca-line);border-radius:999px;background:var(--ca-panel-2);color:var(--ca-muted);font-size:.74rem; }
 .ca-progress-stats b { color:var(--ca-text);font-size:.82rem; }
-.ca-progress-stats .is-overdue { border-color:rgba(224,91,96,.5);color:#ffb3b6; }
-.ca-progress-stats .is-overdue b { color:#ffb3b6; }
-.ca-progress-stats .is-review { border-color:#4f8bc8;color:#94c7ff; }
-.ca-progress-stats .is-review b { color:#94c7ff; }
+.ca-progress-stats .is-overdue { border-color:rgba(196,86,106,.55);color:var(--ca-red); }
+.ca-progress-stats .is-overdue b { color:var(--ca-red); }
+.ca-progress-stats .is-review { border-color:rgba(157,191,232,.5);color:var(--ca-blue); }
+.ca-progress-stats .is-review b { color:var(--ca-blue); }
 /* Collapsible task groups inside an ambassador card */
-.ca-progress-group { border:1px solid var(--ca-line);border-radius:9px;background:#1b1f29; }
+.ca-progress-group { border:1px solid var(--ca-line);border-radius:11px;background:var(--ca-panel-2); }
 .ca-progress-group+.ca-progress-group { margin-top:8px; }
-.ca-progress-group>summary { display:flex;align-items:center;gap:10px;padding:10px 13px;cursor:pointer;list-style:none; }
+.ca-progress-group>summary { display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;list-style:none; }
 .ca-progress-group>summary::-webkit-details-marker { display:none; }
-.ca-progress-group>summary:hover { background:rgba(255,255,255,.03); }
+.ca-progress-group>summary:hover { background:rgba(201,168,76,.06); }
 .ca-progress-group>summary:focus-visible { outline:2px solid var(--ca-gold);outline-offset:-2px; }
 .ca-progress-group-label { flex:1;font-size:.79rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ca-muted); }
-.ca-progress-group-count { min-width:22px;padding:2px 7px;border-radius:999px;background:#2a2f3d;color:var(--ca-text);font-size:.74rem;font-weight:700;text-align:center; }
+.ca-progress-group-count { min-width:23px;padding:2px 8px;border-radius:999px;background:rgba(201,168,76,.16);color:var(--ca-gold-light);font-size:.74rem;font-weight:700;text-align:center; }
 .ca-progress-group[open]>summary .ca-accordion-chevron { transform:rotate(180deg); }
-.ca-progress-group-body { padding:0 13px 13px; }
-.ca-progress-group.is-overdue .ca-progress-group-label { color:#ffb3b6; }
-.ca-progress-group.is-done .ca-progress-group-label { color:#8fe8b7; }
+.ca-progress-group-body { padding:0 12px 11px; }
+.ca-progress-group.is-overdue .ca-progress-group-label { color:var(--ca-red); }
+.ca-progress-group.is-done .ca-progress-group-label { color:var(--ca-green); }
 .ca-progress-list { display:grid;gap:8px;margin:0;padding:0;list-style:none; }
-.ca-progress-list li { display:grid;gap:4px;padding:10px;border-radius:8px;background:#202430; }
+.ca-progress-list li { display:grid;gap:3px;padding:9px 10px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05); }
 .ca-progress-title { font-size:.85rem;font-weight:650;overflow-wrap:anywhere; }
 .ca-progress-list small { color:var(--ca-muted);font-size:.73rem; }
-.ca-progress-list small.is-overdue { color:#ffb3b6; }
+.ca-progress-list small.is-overdue { color:var(--ca-red); }
 .ca-completed-summary { margin-bottom:14px; }
 /* Collapsible task cards — only the heading row shows until opened */
 .ca-accordion { padding:0; }
-.ca-accordion-head { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;cursor:pointer;list-style:none; }
+/* The collapsed row is the default state for every list, so its height sets the
+   density of the whole dashboard. Kept just tall enough for a comfortable tap
+   target (~46px). */
+.ca-accordion-head { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 15px;cursor:pointer;list-style:none; }
 .ca-accordion-head::-webkit-details-marker { display:none; }
-.ca-accordion-head:hover { background:rgba(255,255,255,.03); }
+.ca-accordion-head:hover { background:rgba(201,168,76,.06); }
 .ca-accordion-head:focus-visible { outline:2px solid var(--ca-gold);outline-offset:-2px; }
-.ca-accordion-main { display:flex;flex-wrap:wrap;align-items:center;gap:9px;min-width:0; }
-.ca-accordion-title { font-size:.98rem;font-weight:700;overflow-wrap:anywhere; }
-.ca-accordion-sub { color:var(--ca-muted);font-size:.75rem; }
+.ca-accordion-main { display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0; }
+.ca-accordion-title { font-size:.92rem;font-weight:700;overflow-wrap:anywhere; }
+.ca-accordion-sub { color:var(--ca-muted);font-size:.73rem; }
 .ca-accordion-aside { display:flex;align-items:center;gap:10px;flex:0 0 auto; }
 .ca-accordion-chevron { color:var(--ca-muted);transition:transform .2s ease; }
 .ca-accordion[open] .ca-accordion-chevron { transform:rotate(180deg); }
 .ca-accordion[open] .ca-accordion-head { border-bottom:1px solid var(--ca-line); }
-.ca-accordion-body { display:grid;gap:12px;padding:15px 17px 17px; }
+.ca-accordion-body { display:grid;gap:10px;padding:13px 15px 15px; }
 @media(prefers-reduced-motion:reduce){.ca-accordion-chevron{transition:none}}
 /* Submission attachments */
 .ca-optional { color:var(--ca-muted);font-size:.72rem;font-weight:500;text-transform:none;letter-spacing:0; }
 .ca-upload { display:block;margin-top:6px;cursor:pointer; }
 .ca-upload input { position:absolute;width:1px;height:1px;opacity:0;pointer-events:none; }
-.ca-upload-face { display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px dashed var(--ca-line);border-radius:9px;background:#202430;color:var(--ca-text);font-size:.83rem;font-weight:600; }
-.ca-upload:hover .ca-upload-face { border-color:var(--ca-gold);color:var(--ca-gold); }
+.ca-upload-face { display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border:1px dashed var(--ca-line-strong);border-radius:10px;background:rgba(255,255,255,.04);color:var(--ca-text);font-size:.83rem;font-weight:650;transition:border-color .18s ease,color .18s ease,background .18s ease; }
+.ca-upload:hover .ca-upload-face { border-color:var(--ca-gold);color:var(--ca-gold-light);background:rgba(201,168,76,.1); }
 .ca-upload input:disabled+.ca-upload-face { opacity:.55;cursor:not-allowed; }
 .ca-upload input:focus-visible+.ca-upload-face { outline:2px solid var(--ca-gold);outline-offset:2px; }
-.ca-upload-error { display:block;margin-top:6px;color:#ffb3b6;font-size:.76rem; }
+.ca-upload-error { display:block;margin-top:6px;color:var(--ca-red);font-size:.76rem; }
 .ca-file-list { display:grid;gap:7px;margin:9px 0 0;padding:0;list-style:none; }
-.ca-file-list li { display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;background:#202430;color:var(--ca-text); }
+.ca-file-list li { display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid rgba(255,255,255,.05);border-radius:9px;background:rgba(255,255,255,.035);color:var(--ca-text); }
 .ca-file-list svg { flex:0 0 auto;color:var(--ca-gold); }
 .ca-file-name { flex:1;min-width:0;font-size:.8rem;overflow-wrap:anywhere; }
 .ca-file-list small { flex:0 0 auto;color:var(--ca-muted);font-size:.72rem; }
 .ca-file-remove { flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--ca-line);border-radius:50%;background:transparent;color:var(--ca-muted);cursor:pointer; }
-.ca-file-remove:hover { border-color:rgba(224,91,96,.6);color:#ffb3b6; }
+.ca-file-remove:hover { border-color:rgba(196,86,106,.65);color:var(--ca-red); }
 .ca-attachments-label { display:block;color:var(--ca-muted);font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase; }
 
 .ca-summary { width:100%; display:grid; gap:8px; }.ca-summary div,.ca-credentials { display:flex; justify-content:space-between; gap:15px; text-align:left; }.ca-summary dt,.ca-credentials span { color:rgba(255,255,255,.55); }.ca-summary dd { margin:0; }.ca-credentials { width:100%; padding:14px; border-radius:10px; background:rgba(255,255,255,.05); }.ca-credentials>div { display:flex; flex-direction:column; }.ca-activation-form { width:100%; }
 .ca-loading { color:var(--ca-muted); padding:32px;text-align:center; }.ca-centered { min-height:100vh; display:grid; place-items:center; }
 
-.ca-portal-page { background:var(--ca-bg); }.ca-login-wrap { display:grid; place-items:center; padding:24px; }.ca-login-card { width:min(400px,100%); padding:32px; border:1px solid var(--ca-line); border-radius:16px; background:var(--ca-panel); box-shadow:0 24px 60px rgba(0,0,0,.4); }.ca-login-icon { width:56px;height:56px;display:grid;place-items:center;margin:auto;border-radius:15px;background:rgba(240,184,77,.15);color:var(--ca-gold);}.ca-muted { color:var(--ca-muted); }
-.ca-portal-page .ca-field input,.ca-portal-page .ca-field textarea,.ca-portal-page .ca-field select { background:#202430;border-color:var(--ca-line); }.ca-portal-header { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px clamp(20px,5vw,64px); border-bottom:1px solid var(--ca-line); background:#131620; }.ca-portal-header h1 { margin:7px 0 2px;font-size:1.45rem;}.ca-portal-header p { color:var(--ca-muted);font-size:.86rem; }
-.ca-dashboard { width:min(1180px,100%); margin:auto; padding:28px 20px 60px; }.ca-tabs { display:flex;gap:6px;margin-bottom:22px;overflow-x:auto;border-bottom:1px solid var(--ca-line);}.ca-tabs button { display:flex;align-items:center;gap:7px;white-space:nowrap;padding:12px 15px;border-bottom:2px solid transparent;color:var(--ca-muted); }.ca-tabs button.is-active { color:var(--ca-gold);border-bottom-color:var(--ca-gold); }
-.ca-panel { padding:20px;border:1px solid var(--ca-line);border-radius:13px;background:var(--ca-panel);}.ca-card-list { display:grid;gap:14px;}.ca-task-card { display:flex;flex-direction:column;gap:13px;}.ca-task-card h2,.ca-panel h2 { margin:5px 0;font-size:1.05rem;}.ca-task-card>p { color:#d7dae1;line-height:1.55;}.ca-card-head { display:flex;justify-content:space-between;align-items:flex-start;gap:15px;}.ca-points { color:var(--ca-gold);white-space:nowrap;}.ca-meta { display:flex;flex-wrap:wrap;gap:14px;color:var(--ca-muted);font-size:.78rem;}.ca-feedback { padding:11px;border-left:3px solid var(--ca-gold);background:#202430;border-radius:5px;color:#daddE5;}.ca-inline-form { padding-top:10px;border-top:1px solid var(--ca-line);}.ca-text-link { color:#f4c66a;font-weight:700;width:max-content;}.ca-empty { padding:32px;text-align:center;color:var(--ca-muted);border:1px dashed var(--ca-line);border-radius:12px; }
-.ca-leaderboard h2 { display:flex;align-items:center;gap:8px;}.ca-leaderboard ol { list-style:none;margin-top:14px;}.ca-leaderboard li { display:grid;grid-template-columns:50px 1fr auto;align-items:center;gap:12px;padding:13px 5px;border-top:1px solid var(--ca-line);}.ca-leaderboard li div { display:flex;flex-direction:column;}.ca-leaderboard small { color:var(--ca-muted);}.ca-rank { color:var(--ca-gold);font-weight:800;}
-.ca-coordinator-grid { display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:18px;align-items:start;}.ca-check-list { display:grid;gap:8px;max-height:220px;overflow:auto;padding:12px;border:1px solid var(--ca-line);border-radius:9px;}.ca-check-list label { display:flex;gap:9px;align-items:center;font-size:.88rem;}.ca-check-list input { accent-color:var(--ca-gold);}.ca-compact-list { display:grid;gap:10px;margin-top:12px;}.ca-compact-list article { display:flex;flex-direction:column;gap:4px;padding:11px;border-radius:8px;background:#202430;}.ca-compact-list span,.ca-compact-list small { color:var(--ca-muted);font-size:.78rem;}.ca-filter { width:min(240px,100%);margin-bottom:14px;}.ca-review { display:grid;gap:10px;}.ca-actions { display:flex;flex-wrap:wrap;gap:8px;}
-@media(max-width:720px){.ca-grid-2,.ca-coordinator-grid{grid-template-columns:1fr}.ca-portal-header{align-items:flex-start;padding:18px 16px}.ca-portal-header .ca-button{padding:8px 10px}.ca-dashboard{padding:20px 14px 45px}.ca-festival-card{padding:24px 17px}.ca-application-main{padding-top:105px}.ca-card-head{flex-direction:column}.ca-summary div,.ca-credentials{flex-direction:column;gap:3px}.ca-leaderboard li{grid-template-columns:38px 1fr auto}.ca-button{max-width:100%}}
+/* Same crimson wash as the application page, so moving between the two no longer
+   feels like crossing into a different site. Fixed so the gradient does not
+   repeat down a long dashboard. */
+.ca-portal-page {
+    background:
+        radial-gradient(circle at 12% 4%,rgba(139,58,74,.34),transparent 42%),
+        radial-gradient(circle at 88% 0,rgba(201,168,76,.12),transparent 38%),
+        linear-gradient(168deg,#25060d,#140609 58%,var(--ca-bg));
+    background-attachment:fixed;
+}
+.ca-login-wrap { display:grid; place-items:center; padding:24px; }
+.ca-login-card { width:min(392px,100%); padding:clamp(20px,4vw,26px); border:1px solid var(--ca-line-strong); border-radius:16px; background:linear-gradient(158deg,rgba(58,14,24,.9),rgba(20,6,10,.92)); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); box-shadow:0 22px 56px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.07); }
+
+/* ── Login card density ──────────────────────────────────────────
+   This card holds only two inputs and a button, but inherited the application
+   page's display sizing: a 58px icon and a heading that scaled to 3.5rem, which
+   made a short form taller than the viewport on small phones.
+
+   Scoped to .ca-login-card so the ambassador APPLICATION card, which genuinely is
+   a landing page and wants that scale, keeps its original proportions. */
+.ca-login-card .ca-login-icon { width:44px;height:44px;border-radius:13px; }
+.ca-login-icon { display:grid;place-items:center;margin:auto;border-radius:17px;background:linear-gradient(145deg,rgba(201,168,76,.24),rgba(139,58,74,.2));box-shadow:inset 0 1px rgba(255,255,255,.14);color:var(--ca-gold-light);}
+.ca-login-card .ca-login-icon svg { width:22px;height:22px; }
+/* Margins zeroed because the form's own `gap` already spaces these children —
+   keeping both meant the two compounded into the excess height. */
+.ca-login-card h1 { margin:0;font-size:clamp(1.5rem,4.5vw,1.85rem);line-height:1.15;text-align:center; }
+.ca-login-card .ca-eyebrow { margin:0;font-size:.66rem; }
+.ca-login-card .ca-muted { margin:0;font-size:.82rem;text-align:center; }
+/* Compound, not descendant: the <form> itself carries both classes. */
+.ca-login-card.ca-form { gap:12px; }
+.ca-login-card .ca-notice { margin:0; }
+/* Full width so the action fills the card instead of hugging its content. */
+.ca-login-card .ca-button { width:100%;margin-top:2px; }
+.ca-muted { color:var(--ca-muted); }
+
+.ca-portal-page .ca-field input,.ca-portal-page .ca-field textarea,.ca-portal-page .ca-field select { background:rgba(20,6,10,.75);border-color:var(--ca-line); }
+.ca-portal-page .ca-field input:hover,.ca-portal-page .ca-field textarea:hover,.ca-portal-page .ca-field select:hover { border-color:var(--ca-line-strong); }
+
+/* Sticky so the identity and logout stay reachable on a long task list. */
+.ca-portal-header {
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between; gap:20px;
+    padding:15px clamp(18px,5vw,64px);
+    border-bottom:1px solid var(--ca-line);
+    background:linear-gradient(180deg,rgba(38,10,18,.92),rgba(20,6,10,.86));
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+}
+.ca-portal-header h1 { margin:5px 0 1px;font-size:1.32rem;}
+.ca-portal-header p { color:var(--ca-muted);font-size:.8rem; }
+/* Thin gold hairline under the header, echoing the divider treatment used on the
+   public sections. */
+.ca-portal-header::after { content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.5),transparent); }
+
+.ca-dashboard { width:min(1180px,100%); margin:auto; padding:22px 20px 56px; }
+.ca-tabs { display:flex;gap:4px;margin-bottom:18px;overflow-x:auto;border-bottom:1px solid var(--ca-line);scrollbar-width:none;}
+.ca-tabs::-webkit-scrollbar { display:none; }
+.ca-tabs button { display:flex;align-items:center;gap:7px;white-space:nowrap;padding:10px 15px;border-bottom:2px solid transparent;border-radius:9px 9px 0 0;color:var(--ca-muted);font-size:.87rem;font-weight:600;letter-spacing:.02em;transition:color .18s ease,background .18s ease;}
+.ca-tabs button:hover { color:var(--ca-gold-light);background:rgba(201,168,76,.07); }
+.ca-tabs button.is-active { color:var(--ca-gold-light);border-bottom-color:var(--ca-gold);background:rgba(201,168,76,.1); }
+/* Glass panels over the crimson wash, matching the treatment used by the navbar
+   and the application card. */
+/* Compact by default. Padding and gaps were tuned for full-detail cards; now that
+   everything collapses to a heading row the same values left a lot of dead space
+   in every list. */
+.ca-panel { padding:15px 16px;border:1px solid var(--ca-line);border-radius:13px;background:var(--ca-panel);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 26px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.05);}
+.ca-card-list { display:grid;gap:9px;}
+.ca-task-card { display:flex;flex-direction:column;gap:10px;transition:border-color .2s ease,transform .2s ease;}
+.ca-task-card:hover { border-color:var(--ca-line-strong);}
+.ca-task-card h2,.ca-panel h2 { margin:3px 0;font-size:1.02rem;}
+.ca-task-card>p { color:rgba(245,230,211,.78);font-size:.87rem;line-height:1.55;}
+.ca-card-head { display:flex;justify-content:space-between;align-items:flex-start;gap:14px;}
+.ca-points { color:var(--ca-gold-light);font-weight:800;white-space:nowrap;}
+.ca-meta { display:flex;flex-wrap:wrap;gap:14px;color:var(--ca-muted);font-size:.78rem;}
+.ca-feedback { padding:12px 13px;border-left:3px solid var(--ca-gold);background:rgba(201,168,76,.08);border-radius:0 7px 7px 0;color:rgba(245,230,211,.85);line-height:1.55;}
+.ca-inline-form { padding-top:12px;border-top:1px solid var(--ca-line);}
+.ca-text-link { color:var(--ca-gold-light);font-weight:700;width:max-content;text-decoration:underline;text-decoration-color:rgba(201,168,76,.4);text-underline-offset:3px;}
+.ca-text-link:hover { text-decoration-color:var(--ca-gold);}
+.ca-empty { padding:24px;text-align:center;color:var(--ca-muted);font-size:.87rem;border:1px dashed var(--ca-line-strong);border-radius:12px;background:rgba(255,255,255,.02); }
+
+.ca-leaderboard h2 { display:flex;align-items:center;gap:8px;}
+.ca-leaderboard h2 svg { color:var(--ca-gold);}
+.ca-leaderboard ol { list-style:none;margin-top:14px;padding:0;}
+.ca-leaderboard li { display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:12px;padding:10px 5px;border-top:1px solid var(--ca-line);}
+.ca-leaderboard li div { display:flex;flex-direction:column;}
+.ca-leaderboard small { color:var(--ca-muted);}
+.ca-leaderboard b { color:var(--ca-gold-light);}
+.ca-rank { color:var(--ca-gold);font-family:var(--font-display,Georgia,serif);font-size:1.05rem;font-weight:800;}
+/* Top three get the crimson-to-gold gradient used for numbered markers on the
+   public site. */
+.ca-leaderboard li:nth-child(-n+3) .ca-rank { display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--ca-crimson),var(--ca-gold));color:#1b0a04;font-size:.9rem;}
+.ca-coordinator-grid { display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:18px;align-items:start;}.ca-check-list { display:grid;gap:8px;max-height:220px;overflow:auto;padding:12px;border:1px solid var(--ca-line);border-radius:9px;}.ca-check-list label { display:flex;gap:9px;align-items:center;font-size:.88rem;}.ca-check-list input { accent-color:var(--ca-gold);}.ca-compact-list { display:grid;gap:10px;margin-top:12px;}.ca-compact-list article { display:flex;flex-direction:column;gap:3px;padding:10px 11px;border:1px solid rgba(255,255,255,.05);border-radius:8px;background:rgba(255,255,255,.035);}.ca-compact-list article strong { color:var(--ca-text);}.ca-compact-list span,.ca-compact-list small { color:var(--ca-muted);font-size:.78rem;}.ca-filter { width:min(240px,100%);margin-bottom:14px;}.ca-review { display:grid;gap:10px;}.ca-actions { display:flex;flex-wrap:wrap;gap:8px;}
+@media(max-width:720px){.ca-grid-2,.ca-coordinator-grid{grid-template-columns:1fr}.ca-portal-header{align-items:flex-start;padding:14px 16px}.ca-portal-header .ca-button{padding:8px 10px}.ca-dashboard{padding:18px 14px 42px}.ca-festival-card{padding:16px 14px}.ca-application-main{place-items:start center;padding:92px 14px 28px}.ca-card-head{flex-direction:column}.ca-summary div,.ca-credentials{flex-direction:column;gap:3px}.ca-leaderboard li{grid-template-columns:38px 1fr auto}.ca-button{max-width:100%}}
+/* Short landscape viewports (and small laptops) cannot fit the card even compacted,
+   so scrolling is restored rather than clipping content. */
+@media(max-height:760px){.ca-application-main{place-items:start center;}}

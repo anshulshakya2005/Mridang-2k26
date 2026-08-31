@@ -10,7 +10,7 @@ import {
 import "./campusAmbassador.css";
 
 const fmt = (date) => date ? new Date(date).toLocaleString() : "—";
-const emptyTask = { title: "", description: "", points: "", deadline: "", assignmentType: "ALL", group: "", selectedAmbassadors: [] };
+const emptyTask = { title: "", description: "", points: "", deadline: "", assignmentType: "ALL", selectedAmbassadors: [] };
 
 export default function CampusPortal() {
     const [account, setAccount] = useState(null);
@@ -67,7 +67,7 @@ export default function CampusPortal() {
 }
 
 function PortalHeader({ account, onLogout }) {
-    return <header className="ca-portal-header"><div><span className="ca-badge">{account.role}</span><h1>{account.name}</h1><p>@{account.username} · {account.group || "No group"}{account.role === "AMBASSADOR" ? ` · ${account.points} points` : ""}</p></div><button className="ca-button ca-button-danger" onClick={onLogout}><LogOut size={17} /> Logout</button></header>;
+    return <header className="ca-portal-header"><div><span className="ca-badge">{account.role}</span><h1>{account.name}</h1><p>@{account.username}{account.role === "AMBASSADOR" ? ` · ${account.points} points` : ""}</p></div><button className="ca-button ca-button-danger" onClick={onLogout}><LogOut size={17} /> Logout</button></header>;
 }
 
 function Tabs({ tabs, active, onChange }) {
@@ -310,7 +310,7 @@ function SubmissionFiles({ files, label = "Attached files" }) {
 }
 
 function Leaderboard({ entries }) {
-    return <div className="ca-panel ca-leaderboard"><h2><Trophy size={20} /> Leaderboard</h2>{entries.length ? <ol>{entries.map((entry, index) => <li key={entry._id || entry.id}><span className="ca-rank">#{index + 1}</span><div><strong>{entry.name}</strong><small>@{entry.username} · {entry.group || entry.college}</small></div><b>{entry.points} pts</b></li>)}</ol> : <Empty text="No ambassadors on the leaderboard yet." />}</div>;
+    return <div className="ca-panel ca-leaderboard"><h2><Trophy size={20} /> Leaderboard</h2>{entries.length ? <ol>{entries.map((entry, index) => <li key={entry._id || entry.id}><span className="ca-rank">#{index + 1}</span><div><strong>{entry.name}</strong><small>@{entry.username}{entry.college ? ` · ${entry.college}` : ""}</small></div><b>{entry.points} pts</b></li>)}</ol> : <Empty text="No ambassadors on the leaderboard yet." />}</div>;
 }
 
 function Empty({ text }) { return <div className="ca-empty">{text}</div>; }
@@ -366,14 +366,14 @@ function AmbassadorProgress({ entries }) {
     const [query, setQuery] = useState("");
     const term = query.trim().toLowerCase();
     const visible = term
-        ? entries.filter(({ ambassador }) => [ambassador.name, ambassador.username, ambassador.group, ambassador.college]
+        ? entries.filter(({ ambassador }) => [ambassador.name, ambassador.username, ambassador.college]
             .some((field) => (field || "").toLowerCase().includes(term)))
         : entries;
 
     if (!entries.length) return <Empty text="No active ambassadors yet." />;
 
     return <section>
-        <label className="ca-field ca-filter"><span>Find ambassador</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, username or group" /></label>
+        <label className="ca-field ca-filter"><span>Find ambassador</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, username or college" /></label>
         <div className="ca-card-list">
             {visible.length ? visible.map((entry) => <AmbassadorProgressCard key={entry.ambassador._id || entry.ambassador.id} entry={entry} />) : <Empty text="No ambassador matches that search." />}
         </div>
@@ -393,7 +393,7 @@ function AmbassadorProgressCard({ entry }) {
         title={ambassador.name}
         aside={<strong className="ca-points">{ambassador.points} pts</strong>}
     >
-        <p className="ca-muted">@{ambassador.username} · {ambassador.group || ambassador.college || "No group"}{ambassador.email ? ` · ${ambassador.email}` : ""}</p>
+        <p className="ca-muted">@{ambassador.username}{ambassador.college ? ` · ${ambassador.college}` : ""}{ambassador.email ? ` · ${ambassador.email}` : ""}</p>
 
         <div className="ca-progress-stats">
             <span><b>{active.length}</b> active</span>
@@ -475,10 +475,10 @@ function CreateTask({ ambassadors, tasks, onCreate }) {
         }
     };
     const toggle = (id) => setForm({ ...form, selectedAmbassadors: form.selectedAmbassadors.includes(id) ? form.selectedAmbassadors.filter((item) => item !== id) : [...form.selectedAmbassadors, id] });
-    return <div className="ca-coordinator-grid"><form className="ca-panel ca-form" onSubmit={submit}><h2>Create a task</h2><label className="ca-field"><span>Title</span><input required maxLength={200} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label><label className="ca-field"><span>Description</span><textarea required maxLength={3000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label><div className="ca-grid ca-grid-2"><label className="ca-field"><span>Points</span><input type="number" min="1" max="10000" required value={form.points} onChange={(e) => setForm({ ...form, points: e.target.value })} /></label><label className="ca-field"><span>Deadline</span><input type="datetime-local" required value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} /></label></div><label className="ca-field"><span>Assign to</span><select value={form.assignmentType} onChange={(e) => setForm({ ...form, assignmentType: e.target.value, selectedAmbassadors: [] })}><option value="ALL">All active ambassadors</option><option value="GROUP">A group</option><option value="SELECTED">Selected ambassadors</option><option value="OPEN">Open pool — anyone can claim</option></select></label>
+    return <div className="ca-coordinator-grid"><form className="ca-panel ca-form" onSubmit={submit}><h2>Create a task</h2><label className="ca-field"><span>Title</span><input required maxLength={200} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label><label className="ca-field"><span>Description</span><textarea required maxLength={3000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label><div className="ca-grid ca-grid-2"><label className="ca-field"><span>Points</span><input type="number" min="1" max="10000" required value={form.points} onChange={(e) => setForm({ ...form, points: e.target.value })} /></label><label className="ca-field"><span>Deadline</span><input type="datetime-local" required value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} /></label></div><label className="ca-field"><span>Assign to</span><select value={form.assignmentType} onChange={(e) => setForm({ ...form, assignmentType: e.target.value, selectedAmbassadors: [] })}><option value="ALL">All active ambassadors</option><option value="SELECTED">Selected ambassadors</option><option value="OPEN">Open pool — anyone can claim</option></select></label>
         {form.assignmentType === "OPEN" && <p className="ca-muted ca-hint">This task is not assigned to anyone. Every active ambassador sees it under Open Tasks and can claim it.</p>}
-        {form.assignmentType === "GROUP" && <label className="ca-field"><span>Group</span><input required maxLength={100} value={form.group} onChange={(e) => setForm({ ...form, group: e.target.value })} /></label>}
-        {form.assignmentType === "SELECTED" && <fieldset className="ca-check-list"><legend>Choose active ambassadors</legend>{ambassadors.filter((a) => a.active).map((a) => <label key={a._id}><input type="checkbox" checked={form.selectedAmbassadors.includes(a._id)} onChange={() => toggle(a._id)} /><span>{a.name} <small>({a.group})</small></span></label>)}</fieldset>}
+
+        {form.assignmentType === "SELECTED" && <fieldset className="ca-check-list"><legend>Choose active ambassadors</legend>{ambassadors.filter((a) => a.active).map((a) => <label key={a._id}><input type="checkbox" checked={form.selectedAmbassadors.includes(a._id)} onChange={() => toggle(a._id)} /><span>{a.name} <small>@{a.username}</small></span></label>)}</fieldset>}
         <button className="ca-button ca-button-primary" disabled={creating}>{creating ? "Creating…" : <><PlusCircle size={16} /> Create task</>}</button></form><section className="ca-panel"><h2>Created tasks</h2><div className="ca-compact-list">{tasks.length ? tasks.map((task) => <article key={task._id}><strong>{task.title}</strong><span>{task.assignmentCount} assigned · {task.points} pts</span><small>{fmt(task.deadline)}</small></article>) : <Empty text="No tasks created yet." />}</div></section></div>;
 }
 
@@ -497,7 +497,7 @@ function ReviewCard({ item, review }) {
         aside={<strong className="ca-points">{item.task?.points} pts</strong>}
         defaultOpen={item.status === "SUBMITTED"}
     >
-        <p className="ca-muted">@{item.ambassador?.username} · {item.ambassador?.group} · submitted {fmt(item.submittedAt)}</p>{item.submissionUrl && <a className="ca-text-link" href={item.submissionUrl} target="_blank" rel="noreferrer">Open submitted link</a>}<SubmissionFiles files={item.submissionFiles} label="Submitted files" />{item.submissionNote && <p className="ca-feedback">{item.submissionNote}</p>}
+        <p className="ca-muted">@{item.ambassador?.username} · submitted {fmt(item.submittedAt)}</p>{item.submissionUrl && <a className="ca-text-link" href={item.submissionUrl} target="_blank" rel="noreferrer">Open submitted link</a>}<SubmissionFiles files={item.submissionFiles} label="Submitted files" />{item.submissionNote && <p className="ca-feedback">{item.submissionNote}</p>}
         {item.status === "SUBMITTED" && <div className="ca-review"><label className="ca-field"><span>Feedback</span><textarea maxLength={2000} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Required for improvements or rejection" /></label><div className="ca-actions"><button className="ca-button ca-button-success" onClick={() => review(item._id, { action: "APPROVE", feedback })}>Approve</button><button className="ca-button" disabled={!feedback.trim()} onClick={() => review(item._id, { action: "REVISION", feedback })}>Request improvements</button><button className="ca-button ca-button-danger" disabled={!feedback.trim()} onClick={() => review(item._id, { action: "REJECT", feedback })}>Reject</button></div></div>}
         {item.reviewFeedback && item.status !== "SUBMITTED" && <p className="ca-feedback"><strong>Review:</strong> {item.reviewFeedback}</p>}
     </TaskAccordion>;

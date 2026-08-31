@@ -14,7 +14,6 @@ const portalAccountSchema = new Schema(
         name: { type: String, required: true, trim: true },
         email: { type: String, lowercase: true, trim: true, default: "" },
         college: { type: String, trim: true, default: "" },
-        group: { type: String, trim: true, default: "" },
         active: { type: Boolean, default: false, index: true },
         mustChangePassword: { type: Boolean, default: true },
         points: { type: Number, min: 0, default: 0 },

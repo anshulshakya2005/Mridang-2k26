@@ -73,12 +73,6 @@ const userSchema = new Schema(
             default: "",
         },
 
-        ambassadorGroup: {
-            type: String,
-            trim: true,
-            default: "",
-        },
-
         profileImage: {
             type: String,
             default: null,

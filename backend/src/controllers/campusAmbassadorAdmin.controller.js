@@ -28,7 +28,7 @@ const listApplications = asyncHandler(async (req, res) => {
         filter.status = status;
     }
     const applications = await CampusAmbassadorApplication.find(filter)
-        .populate("user", "name email phone college rollNo ambassadorStatus ambassadorUsername ambassadorGroup")
+        .populate("user", "name email phone college rollNo ambassadorStatus ambassadorUsername")
         .sort({ createdAt: -1 });
     return res.status(200).json(new ApiResponse(200, { applications }, "Ambassador applications"));
 });
@@ -37,11 +37,8 @@ const reviewApplication = asyncHandler(async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) throw new ApiError(400, "Invalid application id");
     const action = text(req.body?.action).toUpperCase();
     const reviewNote = text(req.body?.reviewNote);
-    const group = text(req.body?.group);
     if (!["APPROVE", "REJECT"].includes(action)) throw new ApiError(400, "Action must be APPROVE or REJECT");
     if (reviewNote.length > 1000) throw new ApiError(400, "Review note must not exceed 1000 characters");
-    if (group.length > 100) throw new ApiError(400, "Group must not exceed 100 characters");
-    if (action === "APPROVE" && !group) throw new ApiError(400, "Group is required when approving an ambassador");
 
     const application = await CampusAmbassadorApplication.findById(req.params.id);
     if (!application) throw new ApiError(404, "Application not found");
@@ -74,7 +71,6 @@ const reviewApplication = asyncHandler(async (req, res) => {
                 name: application.name,
                 email: application.email,
                 college: application.college,
-                group,
                 active: false,
                 mustChangePassword: true,
             });
@@ -97,7 +93,7 @@ const reviewApplication = asyncHandler(async (req, res) => {
     }
     await User.updateOne(
         { _id: application.user },
-        { ambassadorStatus: "APPROVED", ambassadorApplication: application._id, ambassadorUsername: account.username, ambassadorGroup: account.group }
+        { ambassadorStatus: "APPROVED", ambassadorApplication: application._id, ambassadorUsername: account.username }
     );
     return res.status(200).json(new ApiResponse(200, { application: claimed || application, username: account.username }, "Application approved"));
 });
@@ -106,17 +102,15 @@ const createCoordinator = asyncHandler(async (req, res) => {
     const username = text(req.body?.username).toLowerCase();
     const password = req.body?.password;
     const name = text(req.body?.name);
-    const group = text(req.body?.group);
     if (!/^[a-z0-9._-]{3,40}$/.test(username)) throw new ApiError(400, "Username must be 3-40 lowercase letters, numbers, dots, underscores or hyphens");
     if (typeof password !== "string" || password.length < 8 || password.length > 128) throw new ApiError(400, "Password must be 8 to 128 characters");
     if (!name || name.length > 150) throw new ApiError(400, "Name is required and must not exceed 150 characters");
-    if (!group || group.length > 100) throw new ApiError(400, "Group is required and must not exceed 100 characters");
     try {
-        const account = await PortalAccount.create({ username, passwordHash: password, role: "COORDINATOR", name, group, active: true, mustChangePassword: false });
+        const account = await PortalAccount.create({ username, passwordHash: password, role: "COORDINATOR", name, active: true, mustChangePassword: false });
         const coordinator = {
             id: account._id, username: account.username, role: account.role,
             name: account.name, email: account.email, college: account.college,
-            group: account.group, active: account.active,
+            active: account.active,
             mustChangePassword: account.mustChangePassword, points: account.points,
         };
         return res.status(201).json(new ApiResponse(201, { coordinator }, "Coordinator created"));
@@ -235,7 +229,6 @@ const deletePortalAccount = asyncHandler(async (req, res) => {
                         ambassadorStatus: "NONE",
                         ambassadorApplication: null,
                         ambassadorUsername: "",
-                        ambassadorGroup: "",
                     },
                     { session }
                 );

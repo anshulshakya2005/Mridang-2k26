@@ -26,7 +26,6 @@ const publicAccount = (account) => ({
     name: account.name,
     email: account.email,
     college: account.college,
-    group: account.group,
     active: account.active,
     mustChangePassword: account.mustChangePassword,
     points: account.points,
@@ -81,8 +80,11 @@ const apply = asyncHandler(async (req, res) => {
     const availability = text(req.body?.availability);
     if (motivation.length < 20 || motivation.length > 1500) throw new ApiError(400, "Motivation must be 20 to 1500 characters");
     if (experience.length > 1000) throw new ApiError(400, "Experience must not exceed 1000 characters");
+    /* Required, and enforced here as well as in the form: the client-side
+       `required` attribute is trivially bypassed by a direct API call. */
+    if (!socialLink) throw new ApiError(400, "A social profile link is required");
     if (socialLink.length > 500) throw new ApiError(400, "Social link must not exceed 500 characters");
-    if (socialLink && !validHttpUrl(socialLink)) throw new ApiError(400, "Social link must use http or https");
+    if (!validHttpUrl(socialLink)) throw new ApiError(400, "Social link must use http or https");
     if (!availability || availability.length > 300) throw new ApiError(400, "Availability is required and must not exceed 300 characters");
     let application;
     try {
@@ -175,7 +177,7 @@ const portalMe = asyncHandler(async (req, res) => res.status(200).json(
 
 const leaderboard = asyncHandler(async (req, res) => {
     const accounts = await PortalAccount.find({ role: "AMBASSADOR", active: true })
-        .sort({ points: -1, name: 1 }).select("username name college group points").lean();
+        .sort({ points: -1, name: 1 }).select("username name college points").lean();
     return res.status(200).json(new ApiResponse(200, { leaderboard: accounts }, "Leaderboard"));
 });
 
@@ -370,7 +372,7 @@ const claimOpenTask = asyncHandler(async (req, res) => {
 
 const listAmbassadors = asyncHandler(async (req, res) => {
     const ambassadors = await PortalAccount.find({ role: "AMBASSADOR" })
-        .select("username name email college group active points user")
+        .select("username name email college active points user")
         .sort({ name: 1 }).lean();
     return res.status(200).json(new ApiResponse(200, { ambassadors }, "Ambassadors"));
 });
@@ -394,14 +396,14 @@ const listAmbassadorProgress = asyncHandler(async (req, res) => {
 
     const assignments = await TaskAssignment.find({ task: { $in: taskIds } })
         .populate("task", "title points deadline assignmentType")
-        .populate("ambassador", "username name email college group points active")
+        .populate("ambassador", "username name email college points active")
         .sort({ updatedAt: -1 })
         .lean();
 
     /* Every active ambassador is listed, including those with no assignment yet,
        so the coordinator can see who is idle rather than only who is busy. */
     const accounts = await PortalAccount.find({ role: "AMBASSADOR", active: true })
-        .select("username name email college group points")
+        .select("username name email college points")
         .sort({ name: 1 })
         .lean();
 
@@ -475,7 +477,6 @@ const createTask = asyncHandler(async (req, res) => {
     const points = Number(req.body?.points);
     const deadline = new Date(req.body?.deadline);
     const assignmentType = text(req.body?.assignmentType).toUpperCase();
-    const group = text(req.body?.group);
     const selectedIds = Array.isArray(req.body?.selectedAmbassadors)
         ? [...new Set(req.body.selectedAmbassadors.map(String))]
         : [];
@@ -483,9 +484,7 @@ const createTask = asyncHandler(async (req, res) => {
     if (!description || description.length > 3000) throw new ApiError(400, "Description is required and must not exceed 3000 characters");
     if (!Number.isInteger(points) || points < 1 || points > 10000) throw new ApiError(400, "Points must be a positive integer up to 10000");
     if (Number.isNaN(deadline.getTime()) || deadline <= new Date()) throw new ApiError(400, "Deadline must be a valid future date");
-    if (!["ALL", "GROUP", "SELECTED", "OPEN"].includes(assignmentType)) throw new ApiError(400, "assignmentType must be ALL, GROUP, SELECTED or OPEN");
-    if (group.length > 100) throw new ApiError(400, "Group must not exceed 100 characters");
-    if (assignmentType === "GROUP" && !group) throw new ApiError(400, "Group is required for GROUP assignment");
+    if (!["ALL", "SELECTED", "OPEN"].includes(assignmentType)) throw new ApiError(400, "assignmentType must be ALL, SELECTED or OPEN");
     if (assignmentType === "SELECTED" && (!selectedIds.length || selectedIds.some((id) => !validId(id)))) throw new ApiError(400, "Valid selected ambassador ids are required");
 
     /* OPEN tasks are stored with no assignments at all. Ambassadors see them in
@@ -494,7 +493,7 @@ const createTask = asyncHandler(async (req, res) => {
     if (assignmentType === "OPEN") {
         const openTask = await AmbassadorTask.create({
             title, description, points, deadline, createdBy: req.portalAccount._id,
-            assignmentType, group: "", selectedAmbassadors: [],
+            assignmentType, selectedAmbassadors: [],
         });
         const populatedOpen = await openTask.populate("createdBy", "name username");
         return res.status(201).json(
@@ -503,7 +502,6 @@ const createTask = asyncHandler(async (req, res) => {
     }
 
     const accountFilter = { role: "AMBASSADOR", active: true };
-    if (assignmentType === "GROUP") accountFilter.group = group;
     if (assignmentType === "SELECTED") accountFilter._id = { $in: selectedIds };
     const ambassadors = await PortalAccount.find(accountFilter).select("_id");
     if (!ambassadors.length) throw new ApiError(400, "No approved active ambassadors match this assignment");
@@ -511,7 +509,7 @@ const createTask = asyncHandler(async (req, res) => {
 
     const task = await AmbassadorTask.create({
         title, description, points, deadline, createdBy: req.portalAccount._id,
-        assignmentType, group: assignmentType === "GROUP" ? group : "",
+        assignmentType,
         selectedAmbassadors: assignmentType === "SELECTED" ? ambassadors.map((a) => a._id) : [],
     });
     try {
@@ -563,7 +561,7 @@ const listCoordinatorOpenTasks = asyncHandler(async (req, res) => {
     }).sort({ createdAt: -1 }).lean();
 
     const assignments = await TaskAssignment.find({ task: { $in: tasks.map((task) => task._id) } })
-        .populate("ambassador", "username name group points")
+        .populate("ambassador", "username name points")
         .select("task ambassador status submittedAt")
         .lean();
 
@@ -592,7 +590,7 @@ const listSubmissions = asyncHandler(async (req, res) => {
     }
     const assignments = await TaskAssignment.find(filter)
         .populate("task", "title points deadline active")
-        .populate("ambassador", "username name email college group points")
+        .populate("ambassador", "username name email college points")
         .populate("reviewedBy", "username name")
         .sort({ updatedAt: -1 });
     return res.status(200).json(new ApiResponse(200, { assignments: assignments.map(withSignedFiles) }, "Submissions"));
@@ -613,7 +611,7 @@ const reviewSubmission = asyncHandler(async (req, res) => {
     if (action === "APPROVE") {
         if (assignment.status === "APPROVED") {
             const existing = await TaskAssignment.findById(assignment._id)
-                .populate("task").populate("ambassador", "username name group points");
+                .populate("task").populate("ambassador", "username name points");
             return res.status(200).json(new ApiResponse(200, { assignment: existing }, "Submission already approved"));
         }
         if (assignment.status !== "SUBMITTED") throw new ApiError(409, "Only submitted work can be approved");
@@ -651,7 +649,7 @@ const reviewSubmission = asyncHandler(async (req, res) => {
         if (!updated) throw new ApiError(409, "Submission was already reviewed");
     }
     const result = await TaskAssignment.findById(assignment._id)
-        .populate("task").populate("ambassador", "username name group points").populate("reviewedBy", "username name");
+        .populate("task").populate("ambassador", "username name points").populate("reviewedBy", "username name");
     return res.status(200).json(new ApiResponse(200, { assignment: result }, "Submission reviewed"));
 });
 
