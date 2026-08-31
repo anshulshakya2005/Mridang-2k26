@@ -24,8 +24,8 @@ body:has(.ca-page) { overflow-y: auto; }
    not yet anybody's assignment. */
 .ca-status-open { color:#c8b4ff;border-color:rgba(157,127,255,.55);background:rgba(157,127,255,.13); }
 .ca-hint { margin:-4px 0 0;font-size:.78rem;line-height:1.5; }
-/* Coordinator view of each ambassador's workload */
-.ca-progress-card { display:grid;gap:14px; }
+/* Coordinator view of each ambassador's workload. The card layout itself comes
+   from .ca-accordion — these rules style what sits inside the expanded body. */
 .ca-progress-stats { display:flex;flex-wrap:wrap;gap:9px; }
 .ca-progress-stats span { padding:5px 10px;border:1px solid var(--ca-line);border-radius:999px;background:#202430;color:var(--ca-muted);font-size:.74rem; }
 .ca-progress-stats b { color:var(--ca-text);font-size:.82rem; }
@@ -33,14 +33,24 @@ body:has(.ca-page) { overflow-y: auto; }
 .ca-progress-stats .is-overdue b { color:#ffb3b6; }
 .ca-progress-stats .is-review { border-color:#4f8bc8;color:#94c7ff; }
 .ca-progress-stats .is-review b { color:#94c7ff; }
-.ca-progress-split { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
-.ca-progress-split h3,.ca-progress-closed h3 { margin:0 0 8px;font-size:.79rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ca-muted); }
+/* Collapsible task groups inside an ambassador card */
+.ca-progress-group { border:1px solid var(--ca-line);border-radius:9px;background:#1b1f29; }
+.ca-progress-group+.ca-progress-group { margin-top:8px; }
+.ca-progress-group>summary { display:flex;align-items:center;gap:10px;padding:10px 13px;cursor:pointer;list-style:none; }
+.ca-progress-group>summary::-webkit-details-marker { display:none; }
+.ca-progress-group>summary:hover { background:rgba(255,255,255,.03); }
+.ca-progress-group>summary:focus-visible { outline:2px solid var(--ca-gold);outline-offset:-2px; }
+.ca-progress-group-label { flex:1;font-size:.79rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ca-muted); }
+.ca-progress-group-count { min-width:22px;padding:2px 7px;border-radius:999px;background:#2a2f3d;color:var(--ca-text);font-size:.74rem;font-weight:700;text-align:center; }
+.ca-progress-group[open]>summary .ca-accordion-chevron { transform:rotate(180deg); }
+.ca-progress-group-body { padding:0 13px 13px; }
+.ca-progress-group.is-overdue .ca-progress-group-label { color:#ffb3b6; }
+.ca-progress-group.is-done .ca-progress-group-label { color:#8fe8b7; }
 .ca-progress-list { display:grid;gap:8px;margin:0;padding:0;list-style:none; }
 .ca-progress-list li { display:grid;gap:4px;padding:10px;border-radius:8px;background:#202430; }
 .ca-progress-title { font-size:.85rem;font-weight:650;overflow-wrap:anywhere; }
 .ca-progress-list small { color:var(--ca-muted);font-size:.73rem; }
 .ca-progress-list small.is-overdue { color:#ffb3b6; }
-.ca-progress-closed { padding-top:12px;border-top:1px solid var(--ca-line); }
 .ca-completed-summary { margin-bottom:14px; }
 /* Collapsible task cards — only the heading row shows until opened */
 .ca-accordion { padding:0; }
@@ -74,7 +84,7 @@ body:has(.ca-page) { overflow-y: auto; }
 .ca-file-remove { flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--ca-line);border-radius:50%;background:transparent;color:var(--ca-muted);cursor:pointer; }
 .ca-file-remove:hover { border-color:rgba(224,91,96,.6);color:#ffb3b6; }
 .ca-attachments-label { display:block;color:var(--ca-muted);font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase; }
-@media(max-width:720px){.ca-progress-split{grid-template-columns:1fr}}
+
 .ca-summary { width:100%; display:grid; gap:8px; }.ca-summary div,.ca-credentials { display:flex; justify-content:space-between; gap:15px; text-align:left; }.ca-summary dt,.ca-credentials span { color:rgba(255,255,255,.55); }.ca-summary dd { margin:0; }.ca-credentials { width:100%; padding:14px; border-radius:10px; background:rgba(255,255,255,.05); }.ca-credentials>div { display:flex; flex-direction:column; }.ca-activation-form { width:100%; }
 .ca-loading { color:var(--ca-muted); padding:32px;text-align:center; }.ca-centered { min-height:100vh; display:grid; place-items:center; }
 

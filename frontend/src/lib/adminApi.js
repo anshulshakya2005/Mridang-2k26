@@ -187,6 +187,19 @@ export function getCampusAmbassadorCoordinators() {
     return adminRequest("/campus-ambassador/coordinators", { method: "GET" });
 }
 
+export function getCampusAmbassadorAccounts() {
+    return adminRequest("/campus-ambassador/ambassadors", { method: "GET" });
+}
+
+/* Irreversible. `cascade` is required to remove a coordinator that still owns
+   tasks, so the caller has to acknowledge the task tree going with them. */
+export function deleteCampusAmbassadorAccount(id, { cascade = false } = {}) {
+    return adminRequest(
+        `/campus-ambassador/accounts/${id}${cascade ? "?cascade=true" : ""}`,
+        { method: "DELETE" }
+    );
+}
+
 /* ── CSV downloads ── */
 
 /**

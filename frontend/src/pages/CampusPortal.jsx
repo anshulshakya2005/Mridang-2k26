@@ -380,19 +380,20 @@ function AmbassadorProgress({ entries }) {
     </section>;
 }
 
+/* Collapsed to just the ambassador's name, matching the task cards. The counts
+   below are only meaningful next to the task lists they summarise, so they live
+   inside the expanded body rather than the heading row. */
 function AmbassadorProgressCard({ entry }) {
     const { ambassador, active, completed, closed, pointsEarned } = entry;
-    const overdue = active.filter((task) => task.overdue).length;
+    const overdueTasks = active.filter((task) => task.overdue);
+    const overdue = overdueTasks.length;
     const awaitingReview = active.filter((task) => task.status === "SUBMITTED").length;
 
-    return <article className="ca-panel ca-progress-card">
-        <div className="ca-card-head">
-            <div>
-                <h2>{ambassador.name}</h2>
-                <p className="ca-muted">@{ambassador.username} · {ambassador.group || ambassador.college || "No group"}</p>
-            </div>
-            <strong className="ca-points">{ambassador.points} pts</strong>
-        </div>
+    return <TaskAccordion
+        title={ambassador.name}
+        aside={<strong className="ca-points">{ambassador.points} pts</strong>}
+    >
+        <p className="ca-muted">@{ambassador.username} · {ambassador.group || ambassador.college || "No group"}{ambassador.email ? ` · ${ambassador.email}` : ""}</p>
 
         <div className="ca-progress-stats">
             <span><b>{active.length}</b> active</span>
@@ -402,22 +403,33 @@ function AmbassadorProgressCard({ entry }) {
             <span><b>{pointsEarned}</b> pts from my tasks</span>
         </div>
 
-        <div className="ca-progress-split">
-            <div>
-                <h3>Active</h3>
-                {active.length ? <ul className="ca-progress-list">{active.map((task) => <ProgressRow key={task.assignmentId} task={task} />)}</ul> : <p className="ca-muted ca-hint">Nothing in progress.</p>}
-            </div>
-            <div>
-                <h3>Completed</h3>
-                {completed.length ? <ul className="ca-progress-list">{completed.map((task) => <ProgressRow key={task.assignmentId} task={task} />)}</ul> : <p className="ca-muted ca-hint">No task approved yet.</p>}
-            </div>
-        </div>
+        {/* Each group collapses too, so an ambassador with a long history opens to
+            a short summary rather than every task at once. Overdue is derived from
+            the active set rather than being a status of its own, so a task appears
+            both there and under Active — that is deliberate, since overdue is the
+            list a coordinator wants to act on. */}
+        <ProgressGroup label="Active" tasks={active} empty="Nothing in progress." />
+        <ProgressGroup label="Overdue" tasks={overdueTasks} empty="Nothing overdue." tone="overdue" />
+        <ProgressGroup label="Completed" tasks={completed} empty="No task approved yet." tone="done" />
+        {closed.length > 0 && <ProgressGroup label="Rejected" tasks={closed} empty="None rejected." tone="overdue" />}
+    </TaskAccordion>;
+}
 
-        {closed.length > 0 && <div className="ca-progress-closed">
-            <h3>Rejected</h3>
-            <ul className="ca-progress-list">{closed.map((task) => <ProgressRow key={task.assignmentId} task={task} />)}</ul>
-        </div>}
-    </article>;
+/* One collapsible group of task rows inside an ambassador card. Shows the label
+   and a count until opened. */
+function ProgressGroup({ label, tasks, empty, tone = "" }) {
+    return <details className={`ca-progress-group${tone ? ` is-${tone}` : ""}`}>
+        <summary>
+            <span className="ca-progress-group-label">{label}</span>
+            <span className="ca-progress-group-count">{tasks.length}</span>
+            <ChevronDown className="ca-accordion-chevron" size={16} aria-hidden="true" />
+        </summary>
+        <div className="ca-progress-group-body">
+            {tasks.length
+                ? <ul className="ca-progress-list">{tasks.map((task) => <ProgressRow key={task.assignmentId} task={task} />)}</ul>
+                : <p className="ca-muted ca-hint">{empty}</p>}
+        </div>
+    </details>;
 }
 
 function ProgressRow({ task }) {

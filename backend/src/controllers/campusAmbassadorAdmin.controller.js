@@ -4,6 +4,8 @@ import { ApiError } from "../utils/apiError.util.js";
 import { ApiResponse } from "../utils/apiResponse.util.js";
 import { CampusAmbassadorApplication } from "../models/campusAmbassadorApplication.model.js";
 import { PortalAccount } from "../models/portalAccount.model.js";
+import { AmbassadorTask } from "../models/ambassadorTask.model.js";
+import { TaskAssignment } from "../models/taskAssignment.model.js";
 import { User } from "../models/user.model.js";
 
 const text = (value) => typeof value === "string" ? value.trim() : "";
@@ -129,4 +131,128 @@ const listCoordinators = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, { coordinators }, "Coordinators"));
 });
 
-export { listApplications, reviewApplication, createCoordinator, listCoordinators };
+/* Ambassador portal accounts, with how much work each is carrying. The counts are
+   what make a delete decision informed rather than blind — an admin can see they
+   are about to discard 12 assignments before doing it. */
+const listAmbassadorAccounts = asyncHandler(async (req, res) => {
+    const ambassadors = await PortalAccount.find({ role: "AMBASSADOR" })
+        .sort({ name: 1 })
+        .lean();
+
+    const counts = await TaskAssignment.aggregate([
+        { $match: { ambassador: { $in: ambassadors.map((a) => a._id) } } },
+        { $group: { _id: "$ambassador", total: { $sum: 1 } } },
+    ]);
+    const byAccount = new Map(counts.map((entry) => [String(entry._id), entry.total]));
+
+    return res.status(200).json(new ApiResponse(200, {
+        ambassadors: ambassadors.map((account) => ({
+            ...account,
+            assignmentCount: byAccount.get(String(account._id)) || 0,
+        })),
+    }, "Ambassador accounts"));
+});
+
+/* ── Delete a portal account ─────────────────────────────────────
+   Destructive and irreversible, so the cascade is spelled out rather than left to
+   whatever the database happens to allow.
+
+   AMBASSADOR:
+     - the portal account is removed
+     - their task assignments go with it, because an assignment with no ambassador
+       is unreadable: every coordinator view populates that reference
+     - the linked User is reset to ambassadorStatus NONE and their application is
+       removed, so the person can apply again from scratch
+
+     Points already awarded on approved work are NOT reversed anywhere else. The
+     points live on the deleted account, so they disappear with it and the
+     leaderboard simply loses that entry.
+
+   COORDINATOR:
+     - tasks they created are the problem. Deleting the account alone would leave
+       tasks whose createdBy points at nothing, which breaks the coordinator
+       queries that filter on it and leaves open tasks nobody can review.
+     - so deletion is REFUSED while they still own tasks, unless the caller opts in
+       with ?cascade=true. That makes discarding a whole task tree a deliberate act
+       rather than a side effect of removing a person.
+
+     Approved points already credited to ambassadors are deliberately left alone:
+     the work was done and reviewed, and clawing points back because a coordinator
+     left would punish the wrong people. */
+const deletePortalAccount = asyncHandler(async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) throw new ApiError(400, "Invalid account id");
+
+    const account = await PortalAccount.findById(req.params.id);
+    if (!account) throw new ApiError(404, "Portal account not found");
+
+    const cascade = text(req.query?.cascade).toLowerCase() === "true";
+    const summary = { role: account.role, username: account.username, name: account.name };
+
+    if (account.role === "COORDINATOR") {
+        const taskIds = await AmbassadorTask.find({ createdBy: account._id }).distinct("_id");
+
+        if (taskIds.length && !cascade) {
+            throw new ApiError(409,
+                `This coordinator owns ${taskIds.length} task(s). Confirm deletion to remove those tasks and their assignments.`);
+        }
+
+        const session = await mongoose.startSession();
+        try {
+            await session.withTransaction(async () => {
+                if (taskIds.length) {
+                    await TaskAssignment.deleteMany({ task: { $in: taskIds } }, { session });
+                    await AmbassadorTask.deleteMany({ _id: { $in: taskIds } }, { session });
+                }
+                await PortalAccount.deleteOne({ _id: account._id }, { session });
+            });
+        } finally {
+            await session.endSession();
+        }
+
+        return res.status(200).json(new ApiResponse(200,
+            { ...summary, tasksDeleted: taskIds.length }, "Coordinator deleted"));
+    }
+
+    const session = await mongoose.startSession();
+    let assignmentsDeleted = 0;
+    try {
+        await session.withTransaction(async () => {
+            const removed = await TaskAssignment.deleteMany({ ambassador: account._id }, { session });
+            assignmentsDeleted = removed.deletedCount || 0;
+
+            /* Open tasks list SELECTED ambassadors by id; leaving a dangling id there
+               would let a deleted account keep appearing as a target. */
+            await AmbassadorTask.updateMany(
+                { selectedAmbassadors: account._id },
+                { $pull: { selectedAmbassadors: account._id } },
+                { session }
+            );
+
+            if (account.user) {
+                await User.updateOne(
+                    { _id: account.user },
+                    {
+                        ambassadorStatus: "NONE",
+                        ambassadorApplication: null,
+                        ambassadorUsername: "",
+                        ambassadorGroup: "",
+                    },
+                    { session }
+                );
+                await CampusAmbassadorApplication.deleteMany({ user: account.user }, { session });
+            }
+
+            await PortalAccount.deleteOne({ _id: account._id }, { session });
+        });
+    } finally {
+        await session.endSession();
+    }
+
+    return res.status(200).json(new ApiResponse(200,
+        { ...summary, assignmentsDeleted }, "Ambassador deleted"));
+});
+
+export {
+    listApplications, reviewApplication, createCoordinator, listCoordinators,
+    listAmbassadorAccounts, deletePortalAccount,
+};
