@@ -184,7 +184,17 @@ const handleSubmit = async (e) => {
     resetRegistrationForm();
     backToEventDetails();
   } catch (error) {
-    console.error("Registration error:", error);
+    /* Dev-only. The failure is already surfaced to the user through
+       setFormError below, so this logged nothing they could not see -
+       it only added a copy of the server's error to the production
+       console, where it is readable by anything running on the page and
+       useful to nobody. Kept behind import.meta.env.DEV because it is
+       genuinely handy while working on the form; Vite folds the branch
+       away entirely in a production build. */
+    if (import.meta.env.DEV) {
+      console.error("Registration error:", error);
+    }
+
     setFormError(
       error.message || "Registration failed. Please try again."
     );

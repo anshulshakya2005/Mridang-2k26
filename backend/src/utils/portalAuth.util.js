@@ -1,7 +1,25 @@
 import jwt from "jsonwebtoken";
 
 const PORTAL_COOKIE_NAME = "campusPortalToken";
-const DEFAULT_EXPIRY = "12h";
+
+/* 4h, lowered from 12h.
+ *
+ * This token is NOT in an httpOnly cookie - it cannot be, because a cookie is
+ * shared by every tab in a browser profile and that collapsed two portal logins
+ * into one session (see the comment in portalAuth.middleware.js). It lives in
+ * sessionStorage instead, which is per-tab but readable by any script on the
+ * origin, so its lifetime is the window in which a stolen copy stays useful.
+ *
+ * 12h covered a full working day, which means a token lifted in the morning was
+ * still valid that night. 4h is still longer than any single portal session
+ * anyone actually sits through - reviewing submissions or filing a task takes
+ * minutes - and sessionStorage is already discarded when the tab closes, so
+ * shortening this mostly costs a re-login to someone who left a tab open all
+ * day. That is a fair trade for cutting the replay window by two thirds.
+ *
+ * Still env-overridable via PORTAL_TOKEN_EXPIRY if it needs raising mid-event.
+ */
+const DEFAULT_EXPIRY = "4h";
 
 const getPortalSecret = () => {
     if (process.env.PORTAL_TOKEN_SECRET) return process.env.PORTAL_TOKEN_SECRET;
