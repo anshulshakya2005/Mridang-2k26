@@ -339,24 +339,28 @@
 /* ================= CARD TITLE ================= */
 
 .event-card-title {
-  font-family: "Dorsa", sans-serif;
+  font-family: inherit;
 
   text-align: center;
 
-  font-size: 40px;
-  font-weight: 400;
-  line-height: 1;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
 
-  margin: 0 0 14px;
+  margin: 16px 0 14px;
 
   color: #fff;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* ================= IMAGE ================= */
 
 .event-image {
   width: 100%;
   height: auto;
-  aspect-ratio: 1.12 / 1;
+  aspect-ratio: 4 / 5;
 
   object-fit: cover;
   display: block;
@@ -587,7 +591,7 @@
   }
 
   .event-card-title {
-    font-size: 38px;
+    font-size: 22px;
 
     margin-bottom: 15px;
   }
@@ -599,7 +603,7 @@
     width: 100%;
     height: auto;
 
-    aspect-ratio: 1.1 / 1;
+    aspect-ratio: 4 / 5;
 
     object-fit: cover;
   }
@@ -1114,6 +1118,18 @@
 
 .modal-prize-row strong {
   font-weight: 700;
+}
+
+.modal-prize-total {
+  border-top: 1px solid #444;
+  margin-top: 8px;
+  padding-top: 8px;
+  font-weight: bold;
+}
+
+.modal-prize-total strong {
+  color: #ffd700;
+  font-weight: 800;
 }
 
 
@@ -1891,7 +1907,7 @@
   }
 
   .event-card-title {
-    font-size: 32px;
+    font-size: 20px;
   }
 
   .events-title-logo {
