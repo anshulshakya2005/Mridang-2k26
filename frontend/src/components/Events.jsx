@@ -35,7 +35,7 @@ const events = [
       third: "₹7,000",
       total: "₹25,000"
     },
-    fee: "Walk-in participation",
+    fee: "",
     format: "Individual",
     description: "A vibrant art exhibition showcasing traditional and contemporary artistic expressions through paintings, sculptures, and mixed media",
     rules: [
@@ -52,12 +52,12 @@ const events = [
     title: "ANDAAZ",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/fashionshowimage.png",
     prizes: {
-      first: "₹2,500",
-      second: "₹2,500",
+      mrMridang: "₹2,500",
+      mrsMridang: "₹2,500",
       total: "₹5,000"
     },
-    fee: "As finalized separately",
-    format: "Walk-in participation",
+    fee: "₹300",
+    format: "",
     description: "The ultimate fashion and style competition celebrating creativity, confidence, and runway presence",
     rules: [
       "Walk-in event format",
@@ -72,7 +72,7 @@ const events = [
   {
     id: "raqs-e-taal",
     title: "RAQS-E-TAAL",
-    image: getEventPosterUrl("raqs-e-taal"),
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277834/dancerdenimage.png",
     prizes: {
       first: "₹20,000",
       second: "₹15,000",
@@ -169,7 +169,7 @@ const events = [
   {
     id: "rangmanch",
     title: "RANGMANCH",
-    image: getEventPosterUrl("rangmanch"),
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277469/skitimage.png",
     prizes: {
       working: "To be announced",
       total: "₹15,000"
@@ -190,7 +190,7 @@ const events = [
   {
     id: "alfaz",
     title: "ALFAZ",
-    image: getEventPosterUrl("alfaz"),
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277870/mushairaimage.jpg",
     prizes: {
       first: "₹10,000",
       second: "₹8,000", 
@@ -214,7 +214,7 @@ const events = [
   {
     id: "ishtehaar",
     title: "ISHTEHAAR",
-    image: getEventPosterUrl("ishtehaar"),
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788282642/ishtehaarimage.jpg",
     prizes: {
       first: "₹3,000",
       second: "₹2,000",
@@ -257,8 +257,8 @@ const events = [
   },
   {
     id: "murder-mystery",
-    title: "MURDER MYSTERY",
-    image: getEventPosterUrl("murder-mystery"),
+    title: "ANTARDHAAN",
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277572/murdermysteryimage_1.png",
     prizes: {
       first: "₹2,000",
       second: "₹1,500",
@@ -281,7 +281,7 @@ const events = [
   {
     id: "plot-twist",
     title: "PLOT TWIST",
-    image: getEventPosterUrl("plot-twist"),
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277469/plottwist.png",
     prizes: {
       first: "₹2,000",
       second: "₹1,500",
@@ -1073,6 +1073,22 @@ const closeModal = () => {
               </div>
             )}
             
+            {selectedEvent?.prizes?.mrMridang && (
+              <div className="modal-prize-row">
+                <span>• MR. MRIDANG</span>
+                <span className="modal-prize-dash">-</span>
+                <strong>{selectedEvent.prizes.mrMridang}</strong>
+              </div>
+            )}
+            
+            {selectedEvent?.prizes?.mrsMridang && (
+              <div className="modal-prize-row">
+                <span>• MRS. MRIDANG</span>
+                <span className="modal-prize-dash">-</span>
+                <strong>{selectedEvent.prizes.mrsMridang}</strong>
+              </div>
+            )}
+            
             {selectedEvent?.prizes?.third && (
               <div className="modal-prize-row">
                 <span>• 3rd PLACE</span>
@@ -1081,7 +1097,7 @@ const closeModal = () => {
               </div>
             )}
             
-            {selectedEvent?.prizes?.working && !selectedEvent?.prizes?.first && (
+            {selectedEvent?.prizes?.working && !selectedEvent?.prizes?.first && !selectedEvent?.prizes?.mrMridang && (
               <div className="modal-prize-row">
                 <span>• PRIZE POOL</span>
                 <span className="modal-prize-dash">-</span>
