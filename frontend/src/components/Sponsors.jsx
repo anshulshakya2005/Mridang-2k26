@@ -306,7 +306,7 @@ function Sponsors() {
         </div>
       </main>
 
-      <Footer showCountdown={true} />
+      <Footer showCountdown={false} />
     </>
   );
 }
