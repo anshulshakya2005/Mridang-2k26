@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { EyeOff, Eye, ArrowLeft } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import AuthModal from '../components/AuthModal';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
 
@@ -10,6 +11,12 @@ export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  /* "Forgot Password?" opens AuthModal in its forgot flow rather than this page
+     reimplementing the three OTP steps. That flow already exists there and is
+     already wired to the reset endpoints, so duplicating it would mean two
+     implementations of a password reset to keep in sync. */
+  const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
 
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -96,7 +103,19 @@ export default function Login() {
                   </button>
                 </div>
                 <div className="flex justify-end mt-0.5">
-                  <span className="text-white/80 hover:text-white text-[13px] font-[650] cursor-pointer transition-colors">Forgot Password?</span>
+                  {/* A real <button>, not the <span> this used to be. That span
+                      carried cursor-pointer and a hover colour but no handler, so
+                      it advertised itself as clickable and did nothing - and being
+                      a span it was also unreachable by keyboard. type="button"
+                      matters: this sits inside the login <form>, so without it the
+                      default "submit" would fire a login attempt. */}
+                  <button
+                    type="button"
+                    onClick={() => setIsForgotModalOpen(true)}
+                    className="bg-transparent border-0 p-0 text-white/80 hover:text-white text-[13px] font-[650] cursor-pointer transition-colors focus:outline-none focus-visible:underline"
+                  >
+                    Forgot Password?
+                  </button>
                 </div>
               </div>
 
@@ -118,6 +137,12 @@ export default function Login() {
           </div>
         </div>
       </div>
+
+      <AuthModal
+        isOpen={isForgotModalOpen}
+        onClose={() => setIsForgotModalOpen(false)}
+        initialMode="forgot"
+      />
     </div>
   );
 }

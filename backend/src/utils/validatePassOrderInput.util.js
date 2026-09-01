@@ -1,5 +1,6 @@
 import {
     GENDERS,
+    EVENTS_PARTICIPATED_OPTIONS,
     MAX_MEMBERS,
     getPass,
     resolveMemberBand,
@@ -25,6 +26,10 @@ const REFERENCE_PATTERN = /^[A-Za-z0-9-]+$/;
 
 const MIN_MEMBER_NAME_LENGTH = 2;
 const MAX_MEMBER_NAME_LENGTH = 80;
+
+/* Same rules as the event registration form. */
+const MAX_REFERRAL_CODE_LENGTH = 40;
+const REFERRAL_CODE_PATTERN = /^[A-Za-z0-9._-]+$/;
 
 /**
  * Validates the pass purchase body.
@@ -166,6 +171,40 @@ const validatePassOrderInput = (body = {}) => {
 
     if (!proofPublicId) {
         errors.push("Payment proof is required");
+    }
+
+    /* Optional referral code. Issued informally, so the only checks are a
+       length cap and a conservative character set - enough to reject a
+       pasted paragraph without rejecting a legitimate code. Deliberately
+       NOT matched against the ambassador list: a typo must not block a
+       paid order. */
+    const referralCode = body.referralCode?.trim();
+
+    if (!referralCode) {
+        // Nothing to validate.
+    } else if (referralCode.length > MAX_REFERRAL_CODE_LENGTH) {
+        errors.push(
+            `Referral code must be at most ${MAX_REFERRAL_CODE_LENGTH} characters`
+        );
+    } else if (!REFERRAL_CODE_PATTERN.test(referralCode)) {
+        errors.push(
+            "Referral code may only contain letters, numbers, dots, underscores and hyphens"
+        );
+    }
+
+    /* Mandatory, and restricted to the shared bucket list so a direct API
+       call cannot store an arbitrary string in a field the admin view
+       counts. */
+    const eventsParticipated = body.eventsParticipated?.trim();
+
+    if (!eventsParticipated) {
+        errors.push("Number of events participated in is required");
+    } else if (!EVENTS_PARTICIPATED_OPTIONS.includes(eventsParticipated)) {
+        errors.push(
+            `Number of events participated in must be one of ${EVENTS_PARTICIPATED_OPTIONS.join(
+                ", "
+            )}`
+        );
     }
 
     return errors;

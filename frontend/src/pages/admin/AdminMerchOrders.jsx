@@ -73,6 +73,25 @@ export default function AdminMerchOrders({ filters, onAuthError }) {
         setPage(1);
     }, [itemId, size, paymentStatus, debouncedSearch]);
 
+    /* Both exports go through this. Called bare in onClick, downloadCsv's
+       rejection had nowhere to land: a 401 or a 5xx left the button looking
+       simply broken, with no message anywhere. A 401 means the session lapsed, so
+       it routes to the login screen rather than showing an error beside a table
+       that is about to be replaced anyway.
+
+       Takes the export function so the two buttons share one guard instead of
+       duplicating it. */
+    const runExport = async (exportFn) => {
+        setError("");
+
+        try {
+            await exportFn();
+        } catch (err) {
+            if (err.status === 401) return onAuthError();
+            setError(err.message || "Could not generate the export.");
+        }
+    };
+
     /**
      * Opens an order. The signed proof URL is requested here rather
      * than being included in the list response: it is short-lived, so
@@ -138,12 +157,14 @@ export default function AdminMerchOrders({ filters, onAuthError }) {
                         type="button"
                         className="adm-btn"
                         onClick={() =>
-                            exportMerchOrdersCsv({
-                                itemId,
-                                size,
-                                paymentStatus,
-                                search: debouncedSearch,
-                            })
+                            runExport(() =>
+                                exportMerchOrdersCsv({
+                                    itemId,
+                                    size,
+                                    paymentStatus,
+                                    search: debouncedSearch,
+                                })
+                            )
                         }
                     >
                         EXPORT CSV
@@ -152,7 +173,7 @@ export default function AdminMerchOrders({ filters, onAuthError }) {
                     <button
                         type="button"
                         className="adm-btn"
-                        onClick={() => exportVendorSummaryCsv()}
+                        onClick={() => runExport(exportVendorSummaryCsv)}
                         title="Quantities per item and size, for the vendor call"
                     >
                         VENDOR SHEET
@@ -251,12 +272,21 @@ export default function AdminMerchOrders({ filters, onAuthError }) {
                             data?.items?.map((order) => (
                                 <tr
                                     key={order._id}
+                                    tabIndex={0}
+                                    role="button"
                                     onClick={() => openOrder(order)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            openOrder(order);
+                                        }
+                                    }}
                                     className={
                                         selected?._id === order._id
                                             ? "is-selected"
                                             : ""
                                     }
+                                    aria-label={`Open order ${order.orderCode}`}
                                 >
                                     <td className="adm-mono">
                                         {order.orderCode}

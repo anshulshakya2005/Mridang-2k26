@@ -71,6 +71,15 @@ export default function AdminLayout({ admin, onSignedOut }) {
     const handleLogout = async () => {
         try {
             await adminLogout();
+        } catch {
+            /* Swallowed on purpose. adminRequest throws on any non-ok response, and
+               with only try/finally that rejection escaped this click handler as an
+               unhandled promise rejection.
+
+               The intent below is unchanged: sign out locally regardless. Worth
+               noting the admin cookie is httpOnly, so if the server call failed the
+               cookie may still be live until it expires - onSignedOut clears the
+               dashboard, which is the part we control. */
         } finally {
             // Signed out locally either way - a failed logout call
             // should not trap someone in the dashboard.

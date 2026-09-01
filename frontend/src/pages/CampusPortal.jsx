@@ -49,7 +49,12 @@ export default function CampusPortal() {
     const signOut = async () => {
         setAccount(null);
         setLogin({ username: "", password: "" });
-        try { await portalLogout(); } finally { clearPortalToken(); setAccount(null); }
+        /* The catch is required, not decorative: campusAmbassadorApi's request
+           throws on a failed response, and portalLogout re-throws after its own
+           finally. From a click handler that surfaced as an unhandled rejection.
+           Nothing to report - the token is discarded either way, so the tab holds
+           no usable session regardless of what the server said. */
+        try { await portalLogout(); } catch { /* ignored */ } finally { clearPortalToken(); setAccount(null); }
     };
 
     if (!checked) return <div className="ca-page ca-portal-page"><div className="ca-loading ca-centered">Checking portal session…</div></div>;
@@ -74,7 +79,7 @@ function PortalHeader({ account, onLogout }) {
 }
 
 function Tabs({ tabs, active, onChange }) {
-    return <div className="ca-tabs" role="tablist">{tabs.map(({ id, label, icon: Icon }) => <button key={id} role="tab" aria-selected={active === id} className={active === id ? "is-active" : ""} onClick={() => onChange(id)}><Icon size={17} />{label}</button>)}</div>;
+    return <div className="ca-tabs" role="tablist">{tabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" role="tab" aria-selected={active === id} aria-controls={`${id}-panel`} className={active === id ? "is-active" : ""} onClick={() => onChange(id)}><Icon size={17} />{label}</button>)}</div>;
 }
 
 /* ── Collapsible task card ───────────────────────────────────────
@@ -142,10 +147,10 @@ function AmbassadorDashboard({ refreshAccount }) {
 
     return <main className="ca-dashboard"><Tabs active={tab} onChange={setTab} tabs={[{ id: "tasks", label: `My Tasks${needsAction ? ` (${needsAction})` : ""}`, icon: ClipboardList }, { id: "completed", label: `Completed${finishedTasks.length ? ` (${finishedTasks.length})` : ""}`, icon: CheckCircle2 }, { id: "open", label: `Open Tasks${openTasks.length ? ` (${openTasks.length})` : ""}`, icon: Hand }, { id: "leaderboard", label: "Leaderboard", icon: Trophy }]} />
         {error && <p className="ca-notice ca-error">{error}</p>}{message && <p className="ca-notice ca-success">{message}</p>}
-        {tab === "tasks" && <div className="ca-card-list">{pendingTasks.length ? pendingTasks.map((assignment) => <TaskCard key={assignment._id} assignment={assignment} act={act} />) : <Empty text="Nothing pending. Check Open Tasks for work you can claim." />}</div>}
-        {tab === "completed" && <CompletedTasks assignments={finishedTasks} />}
-        {tab === "open" && <div className="ca-card-list">{openTasks.length ? openTasks.map((task) => <OpenTaskCard key={task._id} task={task} claim={claim} />) : <Empty text="No open tasks available right now." />}</div>}
-        {tab === "leaderboard" && <Leaderboard entries={leaders} />}
+        {tab === "tasks" && <div id="tasks-panel" role="tabpanel" aria-labelledby="tasks-tab" className="ca-card-list">{pendingTasks.length ? pendingTasks.map((assignment) => <TaskCard key={assignment._id} assignment={assignment} act={act} />) : <Empty text="Nothing pending. Check Open Tasks for work you can claim." />}</div>}
+        {tab === "completed" && <div id="completed-panel" role="tabpanel" aria-labelledby="completed-tab"><CompletedTasks assignments={finishedTasks} /></div>}
+        {tab === "open" && <div id="open-panel" role="tabpanel" aria-labelledby="open-tab" className="ca-card-list">{openTasks.length ? openTasks.map((task) => <OpenTaskCard key={task._id} task={task} claim={claim} />) : <Empty text="No open tasks available right now." />}</div>}
+        {tab === "leaderboard" && <div id="leaderboard-panel" role="tabpanel" aria-labelledby="leaderboard-tab"><Leaderboard entries={leaders} /></div>}
     </main>;
 }
 
@@ -312,8 +317,17 @@ function SubmissionFiles({ files, label = "Attached files" }) {
     </div>;
 }
 
+/* The board shows name, college and points only.
+
+   It used to render `@{entry.username}` as well, which printed a literal
+   "@undefined" on every row: /leaderboard deliberately does not select `username`
+   (see campusAmbassador.controller.js). That omission is a security decision, not
+   an oversight — the username is the portal LOGIN identifier and this endpoint is
+   readable by every portal user, so returning it would hand out a complete list of
+   valid usernames to try against /portal/login. So the fix is to drop the
+   fragment here, NOT to start sending the field. */
 function Leaderboard({ entries }) {
-    return <div className="ca-panel ca-leaderboard"><h2><Trophy size={20} /> Leaderboard</h2>{entries.length ? <ol>{entries.map((entry, index) => <li key={entry._id || entry.id}><span className="ca-rank">#{index + 1}</span><div><strong>{entry.name}</strong><small>@{entry.username}{entry.college ? ` · ${entry.college}` : ""}</small></div><b>{entry.points} pts</b></li>)}</ol> : <Empty text="No ambassadors on the leaderboard yet." />}</div>;
+    return <div className="ca-panel ca-leaderboard"><h2><Trophy size={20} /> Leaderboard</h2>{entries.length ? <ol>{entries.map((entry, index) => <li key={entry._id || entry.id}><span className="ca-rank">#{index + 1}</span><div><strong>{entry.name}</strong>{entry.college ? <small>{entry.college}</small> : null}</div><b>{entry.points} pts</b></li>)}</ol> : <Empty text="No ambassadors on the leaderboard yet." />}</div>;
 }
 
 function Empty({ text }) { return <div className="ca-empty">{text}</div>; }
@@ -351,11 +365,11 @@ function CoordinatorDashboard() {
     const unclaimedCount = openTasks.filter((task) => !task.claimCount).length;
     return <main className="ca-dashboard"><Tabs active={tab} onChange={setTab} tabs={[{ id: "create", label: "Create Task", icon: PlusCircle }, { id: "open", label: `Open Tasks${unclaimedCount ? ` (${unclaimedCount})` : ""}`, icon: Hand }, { id: "ambassadors", label: "Ambassadors", icon: Users }, { id: "submissions", label: "Submissions", icon: ClipboardList }, { id: "leaderboard", label: "Leaderboard", icon: Trophy }]} />
         {error && <p className="ca-notice ca-error">{error}</p>}{message && <p className="ca-notice ca-success">{message}</p>}
-        {tab === "create" && <CreateTask ambassadors={ambassadors} tasks={tasks} onCreate={(body) => run(() => createTask(body), "Task created.")} />}
-        {tab === "open" && <CoordinatorOpenTasks tasks={openTasks} />}
-        {tab === "ambassadors" && <AmbassadorProgress entries={progress} />}
-        {tab === "submissions" && <Submissions submissions={submissions} status={status} setStatus={setStatus} review={(id, body) => run(() => reviewSubmission(id, body), "Submission reviewed.")} />}
-        {tab === "leaderboard" && <Leaderboard entries={leaders} />}
+        {tab === "create" && <div id="create-panel" role="tabpanel" aria-labelledby="create-tab"><CreateTask ambassadors={ambassadors} tasks={tasks} onCreate={(body) => run(() => createTask(body), "Task created.")} /></div>}
+        {tab === "open" && <div id="open-panel" role="tabpanel" aria-labelledby="open-tab"><CoordinatorOpenTasks tasks={openTasks} /></div>}
+        {tab === "ambassadors" && <div id="ambassadors-panel" role="tabpanel" aria-labelledby="ambassadors-tab"><AmbassadorProgress entries={progress} /></div>}
+        {tab === "submissions" && <div id="submissions-panel" role="tabpanel" aria-labelledby="submissions-tab"><Submissions submissions={submissions} status={status} setStatus={setStatus} review={(id, body) => run(() => reviewSubmission(id, body), "Submission reviewed.")} /></div>}
+        {tab === "leaderboard" && <div id="leaderboard-panel" role="tabpanel" aria-labelledby="leaderboard-tab"><Leaderboard entries={leaders} /></div>}
     </main>;
 }
 

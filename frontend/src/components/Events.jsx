@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import { useRef, useState,useEffect } from "react";
 import { flushSync } from "react-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -12,26 +12,41 @@ import AuthModal from "../components/AuthModal";
 import { useAuth } from "../context/AuthContext";
 import { registerForEvent } from "../lib/authApi";
 import { useScrollLock } from "../hooks/useScrollLock";
+/* Each entry carries an explicit `id`, used as the React key for the grid.
+
+   The key used to be `${event.title}-${index}`, and the titles here are NOT
+   unique - the same four events repeat across three rows as placeholder content -
+   so uniqueness rested entirely on the array index. The grid is filtered by the
+   search box, which shifts every index as the user types, so React was matching
+   a card against a different event's previous state on each keystroke.
+
+   `id` is presentation only. What identifies an event to the backend is still
+   `title`, sent as eventTitle by handleSubmit and validated server-side, so
+   adding this changes nothing about registration. */
 const events = [
   {
+    id: "star-night-1",
     title: "STAR-NIGHT",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "battle-of-bands-1",
     title: "BATTLE OF BANDS",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "dancers-den-1",
     title: "DANCERS DEN",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "rap-showcase-1",
     title: "RAP SHOWCASE",
     image: starNightImage,
     prize: "₹45,000/-",
@@ -40,24 +55,28 @@ const events = [
 
   // Row 2
   {
+    id: "star-night-2",
     title: "STAR-NIGHT",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "battle-of-bands-2",
     title: "BATTLE OF BANDS",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "dancers-den-2",
     title: "DANCERS DEN",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "rap-showcase-2",
     title: "RAP SHOWCASE",
     image: starNightImage,
     prize: "₹45,000/-",
@@ -66,12 +85,14 @@ const events = [
 
   // Row 3
   {
+    id: "star-night-3",
     title: "STAR-NIGHT",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "battle-of-bands-3",
     title: "BATTLE OF BANDS",
     image: starNightImage,
     prize: "₹45,000/-",
@@ -99,6 +120,7 @@ const [formData, setFormData] = useState({
   rollNumber: "",
   numberOfMembers: "",
   performanceLink: "",
+  referralCode: "",
   message: "",
 });
 
@@ -119,11 +141,50 @@ const registrationAnimationRef = useRef(null);
 /* NEW */
 const registrationLabelAnimationRef = useRef(null);
 
+// Store the previously focused element
+const previouslyFocusedRef = useRef(null);
+
 // Prevent background scrolling when modal is open
 /* Shared reference-counted lock — see useScrollLock. Managing overflow here
    directly used to fight the auth modal and the nav drawer, since whichever
    cleanup ran last decided the page's final scroll state. */
 useScrollLock(isModalOpen);
+
+// Handle Escape key and focus management
+useEffect(() => {
+  if (!isModalOpen) return;
+
+  // Store the element that had focus before modal opened
+  if (!previouslyFocusedRef.current) {
+    previouslyFocusedRef.current = document.activeElement;
+  }
+
+  // Focus the modal
+  const modalElement = modalRef.current;
+  if (modalElement && !isRegistering) {
+    modalElement.setAttribute('tabIndex', '-1');
+    modalElement.focus();
+  }
+
+  // Handle Escape key
+  const handleEscape = (event) => {
+    if (event.key === 'Escape') {
+      closeModal();
+    }
+  };
+
+  document.addEventListener('keydown', handleEscape);
+
+  return () => {
+    document.removeEventListener('keydown', handleEscape);
+    
+    // Return focus to previously focused element
+    if (previouslyFocusedRef.current && previouslyFocusedRef.current.focus) {
+      previouslyFocusedRef.current.focus();
+      previouslyFocusedRef.current = null;
+    }
+  };
+}, [isModalOpen, isRegistering]);
 
 
 const handleFormChange = (e) => {
@@ -146,6 +207,7 @@ const resetRegistrationForm = () => {
     rollNumber: user?.rollNo || "",
     numberOfMembers: "",
     performanceLink: "",
+    referralCode: "",
     message: "",
   });
 };
@@ -167,6 +229,7 @@ const handleSubmit = async (e) => {
       ? Number(formData.numberOfMembers)
       : 0,
     performanceLink: formData.performanceLink,
+    referralCode: formData.referralCode,
     message: formData.message,
   };
 
@@ -181,7 +244,17 @@ const handleSubmit = async (e) => {
     resetRegistrationForm();
     backToEventDetails();
   } catch (error) {
-    console.error("Registration error:", error);
+    /* Dev-only. The failure is already surfaced to the user through
+       setFormError below, so this logged nothing they could not see -
+       it only added a copy of the server's error to the production
+       console, where it is readable by anything running on the page and
+       useful to nobody. Kept behind import.meta.env.DEV because it is
+       genuinely handy while working on the form; Vite folds the branch
+       away entirely in a production build. */
+    if (import.meta.env.DEV) {
+      console.error("Registration error:", error);
+    }
+
     setFormError(
       error.message || "Registration failed. Please try again."
     );
@@ -624,6 +697,7 @@ const closeModal = () => {
           placeholder="Search Event"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search events"
         />
       </div>
 
@@ -631,11 +705,11 @@ const closeModal = () => {
 
     <div className="events-grid">
 
-      {filteredEvents.map((event, index) => (
+      {filteredEvents.map((event) => (
 
         <div
           className="event-card"
-          key={`${event.title}-${index}`}
+          key={event.id}
         >
 
           <h2 className="event-card-title">
@@ -684,6 +758,9 @@ const closeModal = () => {
 <div
   ref={modalRef}
   className="event-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label={selectedEvent?.title || "Event details"}
   onClick={(e) => e.stopPropagation()}
 >
 
@@ -698,6 +775,7 @@ const closeModal = () => {
         <button
           className="event-modal-back"
           onClick={closeModal}
+          aria-label="Close event details"
         >
           ←
         </button>
@@ -826,6 +904,7 @@ const closeModal = () => {
         <button
           className="registration-back"
           onClick={backToEventDetails}
+          aria-label="Back to event details"
         >
           ←
         </button>
@@ -847,9 +926,10 @@ const closeModal = () => {
         <div className="registration-row registration-three-columns">
 
           <div className="registration-field">
-            <label>First Name</label>
+            <label htmlFor="event-reg-firstName">First Name</label>
 
             <input
+              id="event-reg-firstName"
               type="text"
               name="firstName"
               placeholder="Eg Neil"
@@ -861,11 +941,12 @@ const closeModal = () => {
 
 
           <div className="registration-field">
-            <label>
+            <label htmlFor="event-reg-middleName">
               Middle Name <span className="optional-text">(optional)</span>
             </label>
 
             <input
+              id="event-reg-middleName"
               type="text"
               name="middleName"
               placeholder="Eg Nitin"
@@ -876,9 +957,10 @@ const closeModal = () => {
 
 
           <div className="registration-field">
-            <label>Last Name</label>
+            <label htmlFor="event-reg-lastName">Last Name</label>
 
             <input
+              id="event-reg-lastName"
               type="text"
               name="lastName"
               placeholder="Eg Mukesh"
@@ -895,9 +977,10 @@ const closeModal = () => {
         <div className="registration-row registration-two-columns">
 
           <div className="registration-field">
-            <label>E-mail</label>
+            <label htmlFor="event-reg-email">E-mail</label>
 
             <input
+              id="event-reg-email"
               type="email"
               name="email"
               placeholder="example@gmail.com"
@@ -912,9 +995,10 @@ const closeModal = () => {
 
 
           <div className="registration-field">
-            <label>Phone Number</label>
+            <label htmlFor="event-reg-phone">Phone Number</label>
 
             <input
+              id="event-reg-phone"
               type="tel"
               name="phone"
               placeholder="Eg 7932263350"
@@ -934,9 +1018,10 @@ const closeModal = () => {
         <div className="registration-row registration-institution-row">
 
           <div className="registration-field">
-            <label>Intitution</label>
+            <label htmlFor="event-reg-institution">Intitution</label>
 
             <input
+              id="event-reg-institution"
               type="text"
               name="institution"
               placeholder="Eg Indian Institute of Information Technology, Una"
@@ -951,9 +1036,10 @@ const closeModal = () => {
 
 
           <div className="registration-field">
-            <label>Roll Number</label>
+            <label htmlFor="event-reg-rollNumber">Roll Number</label>
 
             <input
+              id="event-reg-rollNumber"
               type="text"
               name="rollNumber"
               placeholder="Eg 123BTEC456"
@@ -971,9 +1057,10 @@ const closeModal = () => {
 
         {/* NO. OF MEMBERS */}
         <div className="registration-field registration-full-row">
-          <label>No. of Members</label>
+          <label htmlFor="event-reg-numberOfMembers">No. of Members</label>
 
           <select
+            id="event-reg-numberOfMembers"
             name="numberOfMembers"
             value={formData.numberOfMembers}
             onChange={handleFormChange}
@@ -998,11 +1085,12 @@ const closeModal = () => {
 
         {/* PERFORMANCE LINK */}
         <div className="registration-field registration-full-row">
-          <label>
+          <label htmlFor="event-reg-performanceLink">
             Your Best Performance (Google Drive Link with access to all)
           </label>
 
           <input
+            id="event-reg-performanceLink"
             type="url"
             name="performanceLink"
             placeholder="https://drive.google.com/file/"
@@ -1012,14 +1100,33 @@ const closeModal = () => {
         </div>
 
 
+        {/* REFERRAL CODE — optional, so no `required` and the label says so. */}
+        <div className="registration-field registration-full-row">
+          <label htmlFor="event-reg-referralCode">
+            Referral Code (optional)
+          </label>
+
+          <input
+            id="event-reg-referralCode"
+            type="text"
+            name="referralCode"
+            placeholder="Campus ambassador code, if you have one"
+            value={formData.referralCode}
+            onChange={handleFormChange}
+            maxLength={40}
+          />
+        </div>
+
+
         {/* MESSAGE */}
         <div className="registration-field registration-message">
-          <label>
+          <label htmlFor="event-reg-message">
             Use this space to say whatever you want. If nothing comes to mind, tell us a joke. :)
           </label>
 
           <div className="registration-textarea-wrapper">
             <textarea
+              id="event-reg-message"
               name="message"
               placeholder="All yours"
               value={formData.message}

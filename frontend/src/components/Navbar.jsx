@@ -24,14 +24,17 @@ const NAV_LINKS = [
   { label: "Events", target: "events", isRoute: true },
   { label: "Sponsors", target: "sponsors",isRoute:true },
   { label: "Merch", target: "merch", isRoute: true },
-  { label: "Our Team", target: "teams" },
   { label: "Accommodation", target: "accommodation", isRoute: true },
+  { label: "Our Team", target: "teams" },
 ];
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [authMode, setAuthMode] = useState('signup');
+  /* 'login' is the default because both navbar entry points open the modal there;
+     the modal's own reset falls back to this value, so a stale 'signup' here would
+     resurface on reopen. */
+  const [authMode, setAuthMode] = useState('login');
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -77,8 +80,15 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close the profile dropdown when clicking outside it
+  /* Close the profile dropdown when clicking outside it.
+
+     Gated on isProfileMenuOpen: this used to mount on [] and so stayed attached
+     to the document for the entire page lifetime, running a ref check on every
+     mousedown anywhere on the site even though it can only ever do something
+     while the menu is open. The Escape effect above already gates this way. */
   useEffect(() => {
+    if (!isProfileMenuOpen) return undefined;
+
     const handleClickOutside = (e) => {
       if (
         profileMenuRef.current &&
@@ -91,13 +101,23 @@ export default function Navbar() {
     document.addEventListener("mousedown", handleClickOutside);
     return () =>
       document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [isProfileMenuOpen]);
 
   const handleLogout = async () => {
     setIsProfileMenuOpen(false);
 
     try {
       await logout();
+    } catch {
+      /* Swallowed deliberately. try/finally with no catch left the rejection
+         unhandled: authApi's logout throws on a failed request, and this runs
+         from a click handler, so the rejection escaped as an unhandled promise
+         rejection with nothing to catch it.
+
+         There is nothing useful to show the user either way - AuthContext has
+         already cleared local auth state, so they ARE signed out on this device,
+         and the navigate below still runs. A failed server-side logout is the
+         server's problem, not something to block the user on. */
     } finally {
       navigate("/");
     }
@@ -158,6 +178,9 @@ export default function Navbar() {
 
     try {
       await logout();
+    } catch {
+      /* Same as handleLogout above: local state is already cleared, so a failed
+         request must not surface as an unhandled rejection. */
     } finally {
       navigate("/");
     }
@@ -399,11 +422,12 @@ export default function Navbar() {
               )}
             </div>
           ) : (
-            <button onClick={() => openAuthModal('signup')}>
-              <Button variant="register">
-                SIGN UP
-              </Button>
-            </button>
+            /* Opens the modal on LOGIN rather than signup. Returning users are the
+               common case, and the login view already offers a "Sign Up" switch, so
+               new users lose nothing. */
+            <Button variant="register" onClick={() => openAuthModal('login')}>
+              LOGIN
+            </Button>
           )}
         </div>
 
@@ -524,18 +548,16 @@ export default function Navbar() {
               </button>
             </div>
           ) : (
-            <button
-              type="button"
+            <Button
+              variant="register"
+              className="register-full-width w-full"
               onClick={() => {
                 setIsDrawerOpen(false);
-                openAuthModal("signup");
+                openAuthModal("login");
               }}
-              className="w-full"
             >
-              <Button variant="register" className="register-full-width w-full">
-                SIGN UP
-              </Button>
-            </button>
+              LOGIN
+            </Button>
           )}
         </div>
       </aside>

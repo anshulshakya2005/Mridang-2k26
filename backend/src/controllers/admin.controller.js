@@ -288,6 +288,7 @@ const REGISTRATION_COLUMNS = [
     { key: "numberOfMembers", header: "Members" },
     { key: "performanceLink", header: "Performance Link" },
     { key: "message", header: "Message" },
+    { key: "referralCode", header: "Referral Code", map: (r) => r.referralCode || "" },
     { key: "paymentStatus", header: "Payment" },
     { key: "status", header: "Status" },
 ];
@@ -637,6 +638,16 @@ const PASS_COLUMNS = [
     { key: "phone", header: "Phone" },
     { key: "college", header: "College" },
     { key: "rollNo", header: "Roll No" },
+    {
+        key: "eventsParticipated",
+        header: "Events Participated",
+        map: (p) => p.eventsParticipated || "",
+    },
+    {
+        key: "referralCode",
+        header: "Referral Code",
+        map: (p) => p.referralCode || "",
+    },
     {
         /* Grouped in fours so it can be read off a screen and compared
            against a physical card. This column is the reason the export is

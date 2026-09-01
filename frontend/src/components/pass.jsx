@@ -206,6 +206,9 @@ function Passes() {
    */
   const [catalogue, setCatalogue] = useState([]);
   const [catalogueError, setCatalogueError] = useState("");
+  /* Starts true so the buttons read "LOADING..." on first paint instead of
+     briefly looking ready while the fetch is still in flight. */
+  const [isCatalogueLoading, setIsCatalogueLoading] = useState(true);
 
   const [checkoutPassId, setCheckoutPassId] = useState(null);
   const [checkoutBand, setCheckoutBand] = useState(null);
@@ -223,12 +226,25 @@ function Passes() {
         // the GET PASS buttons need the catalogue, so the message is shown
         // beside them rather than replacing the page.
         if (isMounted) setCatalogueError(error.message);
+      })
+      .finally(() => {
+        if (isMounted) setIsCatalogueLoading(false);
       });
 
     return () => {
       isMounted = false;
     };
   }, []);
+
+  /* Whether booking can work at all.
+
+     This gates the GET PASS buttons. Without it they stayed fully enabled when
+     the catalogue fetch had failed, and clicking one set checkoutPassId to an id
+     that `catalogue.find` could not resolve - so `checkoutPass` stayed null, the
+     modal's isOpen stayed false, and the button did nothing at all with no
+     explanation. The only hint was a paragraph at the very bottom of the
+     composite section, far below the day cards most people click first. */
+  const isCatalogueReady = !isCatalogueLoading && catalogue.length > 0;
 
   const checkoutPass =
     catalogue.find((entry) => entry.passId === checkoutPassId) || null;
@@ -242,6 +258,17 @@ function Passes() {
   const openCheckout = (passId, band) => {
     if (!user) {
       setIsAuthModalOpen(true);
+      return;
+    }
+
+    /* Belt and braces alongside the disabled buttons: if the catalogue is not
+       loaded there is no price to check out with, so say so instead of setting an
+       id that resolves to nothing and silently opening no modal. */
+    if (!catalogue.some((entry) => entry.passId === passId)) {
+      setCatalogueError(
+        catalogueError ||
+          "Pass details could not be loaded. Please refresh and try again."
+      );
       return;
     }
 
@@ -302,6 +329,20 @@ function Passes() {
 
             <div className="passes-heading-line" />
           </div>
+
+          {/* Sits ABOVE the cards, not at the foot of the composite section
+              where it used to live. The day cards are the first thing on the
+              page and the first thing anyone clicks, so an explanation for why
+              their buttons are dead has to be visible without scrolling past
+              every pass on the page. role="alert" so it is announced when it
+              appears rather than only being visible. */}
+          {catalogueError && (
+            <p className="passes-load-error" role="alert">
+              Pass prices could not be loaded, so booking is unavailable
+              right now. Please refresh, or contact the organisers if it
+              keeps happening.
+            </p>
+          )}
 
           {/* =================================================
               DAY-WISE PASS CARDS
@@ -367,8 +408,16 @@ function Passes() {
                           type="button"
                           className="get-pass-btn"
                           onClick={() => handleGetPass(pass)}
+                          disabled={!isCatalogueReady}
+                          aria-disabled={!isCatalogueReady}
                         >
-                          <span>GET PASS</span>
+                          <span>
+                            {isCatalogueLoading
+                              ? "LOADING..."
+                              : isCatalogueReady
+                                ? "GET PASS"
+                                : "UNAVAILABLE"}
+                          </span>
 
                           <span className="pass-arrow">
                             →
@@ -511,8 +560,16 @@ function Passes() {
                       onClick={() =>
                         handleCompositePass(pass)
                       }
+                      disabled={!isCatalogueReady}
+                      aria-disabled={!isCatalogueReady}
                     >
-                      <span>GET PASS</span>
+                      <span>
+                        {isCatalogueLoading
+                          ? "LOADING..."
+                          : isCatalogueReady
+                            ? "GET PASS"
+                            : "UNAVAILABLE"}
+                      </span>
 
                       <span className="composite-arrow">
                         →
@@ -551,13 +608,6 @@ function Passes() {
                 );
               })}
             </div>
-            {catalogueError && (
-              <p className="passes-load-error">
-                Pass prices could not be loaded, so booking is
-                unavailable right now. Please refresh, or contact the
-                organisers if it keeps happening.
-              </p>
-            )}
           </section>
         </main>
       </div>

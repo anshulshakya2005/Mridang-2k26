@@ -31,6 +31,9 @@ export default function Signup() {
 
   const navigate = useNavigate();
   const cooldownIntervalRef = useRef(null);
+  /* The post-verification redirect timer. Held in a ref so it can be cancelled on
+     unmount - see the cleanup effect below. */
+  const redirectTimeoutRef = useRef(null);
 
   const startResendCooldown = () => {
     setResendCooldown(RESEND_COOLDOWN_SECONDS);
@@ -54,6 +57,14 @@ export default function Signup() {
     return () => {
       if (cooldownIntervalRef.current) {
         clearInterval(cooldownIntervalRef.current);
+      }
+
+      /* The redirect timer is cleared too. It was previously fire-and-forget, so
+         navigating away during the 1.2s "Redirecting to login..." window left it
+         pending and it then called navigate() after this component had unmounted -
+         yanking the user to /login from wherever they had gone. */
+      if (redirectTimeoutRef.current) {
+        clearTimeout(redirectTimeoutRef.current);
       }
     };
   }, []);
@@ -96,7 +107,10 @@ export default function Signup() {
     try {
       await verifySignupOtp(form.email, otp);
       setInfo('Account verified! Redirecting to login...');
-      setTimeout(() => navigate('/login'), 1200);
+      redirectTimeoutRef.current = setTimeout(
+        () => navigate('/login'),
+        1200
+      );
     } catch (err) {
       setError(err.message);
     } finally {

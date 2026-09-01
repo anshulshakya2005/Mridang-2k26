@@ -57,6 +57,7 @@ const registerForEvent = asyncHandler(async (req, res) => {
             numberOfMembers: Number(req.body.numberOfMembers),
             performanceLink: text(req.body.performanceLink),
             message: text(req.body.message),
+            referralCode: text(req.body.referralCode),
         });
     } catch (error) {
         if (error?.code === DUPLICATE_KEY_ERROR_CODE) {

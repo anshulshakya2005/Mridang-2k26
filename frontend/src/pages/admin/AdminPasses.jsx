@@ -188,6 +188,21 @@ export default function AdminPasses({ filters, onAuthError }) {
         }
     };
 
+    /* Shared guard for both exports. downloadCsv throws on 401, 5xx or a dropped
+       connection, and called bare in onClick that rejection was unhandled - the
+       button just looked broken. A 401 routes to the login screen, since a lapsed
+       session is the likeliest cause and re-authenticating is the fix. */
+    const runExport = async (exportFn) => {
+        setError("");
+
+        try {
+            await exportFn();
+        } catch (err) {
+            if (err.status === 401) return onAuthError();
+            setError(err.message || "Could not generate the export.");
+        }
+    };
+
     return (
         <div className="adm-view">
             <header className="adm-view-head">
@@ -205,13 +220,15 @@ export default function AdminPasses({ filters, onAuthError }) {
                         type="button"
                         className="adm-btn"
                         onClick={() =>
-                            exportPassesCsv({
-                                passId,
-                                family,
-                                gender,
-                                paymentStatus,
-                                search: debouncedSearch,
-                            })
+                            runExport(() =>
+                                exportPassesCsv({
+                                    passId,
+                                    family,
+                                    gender,
+                                    paymentStatus,
+                                    search: debouncedSearch,
+                                })
+                            )
                         }
                     >
                         EXPORT CSV
@@ -220,7 +237,7 @@ export default function AdminPasses({ filters, onAuthError }) {
                     <button
                         type="button"
                         className="adm-btn"
-                        onClick={() => exportStaySummaryCsv()}
+                        onClick={() => runExport(exportStaySummaryCsv)}
                         title="Verified head count by gender, for laying out mattresses"
                     >
                         STAY SHEET
@@ -337,12 +354,21 @@ export default function AdminPasses({ filters, onAuthError }) {
                             data?.items?.map((order) => (
                                 <tr
                                     key={order._id}
+                                    tabIndex={0}
+                                    role="button"
                                     onClick={() => openPass(order)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            openPass(order);
+                                        }
+                                    }}
                                     className={
                                         selected?._id === order._id
                                             ? "is-selected"
                                             : ""
                                     }
+                                    aria-label={`Open pass ${order.passCode}`}
                                 >
                                     <td className="adm-mono">
                                         {order.passCode}
@@ -419,6 +445,14 @@ export default function AdminPasses({ filters, onAuthError }) {
                         <DetailRow label="Phone" value={selected.phone} />
                         <DetailRow label="College" value={selected.college} />
                         <DetailRow label="Roll No" value={selected.rollNo} />
+                        <DetailRow
+                            label="Events Participated"
+                            value={selected.eventsParticipated || "—"}
+                        />
+                        <DetailRow
+                            label="Referral Code"
+                            value={selected.referralCode || "—"}
+                        />
                         <DetailRow
                             label="Aadhaar"
                             value={

@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { useScrollLock } from "../hooks/useScrollLock";
 import img1 from "../assets/merch/img1.png";
 import img2 from "../assets/merch/image.png";
 import shirt from "../assets/merch/shirt.png";
@@ -9,6 +10,7 @@ import paymentQr from "../assets/payment-qr.png";
 import AuthModal from "./AuthModal";
 import { useAuth } from "../context/AuthContext";
 import {
+  getMerchCatalogue,
   createProofUploadSignature,
   uploadPaymentProof,
   placeMerchOrder,
@@ -219,9 +221,80 @@ export default function Merch() {
   */
   const activeMerch = merchItems[activeIndex];
   const activeDetails = activeMerch.details;
-  const selectedSizeInfo =
-    activeDetails.sizes[selectedSize] ??
-    activeDetails.sizes[activeDetails.defaultSize];
+
+  /* ── Prices come from the server ────────────────────────────
+     OFFICIAL_MERCH_DETAILS.sizes above supplies the SPECIFICATIONS (cloth type,
+     GSM, sleeve, collar) and the size names, which are presentation only. It also
+     carries `price` values, and those used to be what the UI displayed - a second
+     copy of the price list, duplicating backend/src/config/merchCatalogue.js.
+
+     That copy is what made this worth fixing: the server resolves the amount from
+     its own catalogue and ignores anything the client sends, so the two never
+     disagree about what gets CHARGED. They can absolutely disagree about what the
+     buyer was SHOWN. Edit the price in merchCatalogue.js and this page would go on
+     advertising the old figure, printing it on the "Scan & pay ₹X" line next to the
+     UPI QR - so someone would pay one amount while the order recorded another, and
+     reconciling that at the pickup desk is somebody's afternoon.
+
+     So the catalogue is fetched on mount and the server price wins. The local
+     `price` fields are kept only as the fallback below, for when the fetch fails. */
+  const [serverCatalogue, setServerCatalogue] = useState([]);
+  const [catalogueError, setCatalogueError] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getMerchCatalogue()
+      .then((res) => {
+        if (isMounted) setServerCatalogue(res?.data?.items || []);
+      })
+      .catch((error) => {
+        /* Non-fatal. The carousel, the gallery and the specs do not need this,
+           so the page still renders; only ordering is blocked, because placing an
+           order against a price we are not sure of is the thing worth avoiding. */
+        if (isMounted) setCatalogueError(error.message);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  /* The server's entry for the item currently in the featured slot. */
+  const activeServerItem =
+    serverCatalogue.find((item) => item.itemId === activeMerch.id) || null;
+
+  const serverSizes = activeServerItem?.sizes || [];
+
+  /* Resolved ONCE and used for both lookups below.
+
+     selectedSize can name a size the active item does not stock, in which case
+     the local table falls back to the item's default. Both lookups have to agree
+     on which size that is - reading `selectedSize` for the price while the specs
+     had silently fallen back to the default would show the two side by side in
+     the same panel, describing different sizes. */
+  const effectiveSize = activeDetails.sizes[selectedSize]
+    ? selectedSize
+    : activeDetails.defaultSize;
+
+  const localSizeInfo = activeDetails.sizes[effectiveSize];
+
+  /* Server price for the selected size, or null when the catalogue has not
+     loaded. Kept as null rather than falling back silently to the local number,
+     so `isPricingReady` below can tell "loaded" apart from "guessed". */
+  const serverPrice =
+    serverSizes.find((entry) => entry.size === effectiveSize)?.price ?? null;
+
+  /* Specs and the size name stay local (the server catalogue does not carry
+     them); the price is overridden by the server whenever it is available. */
+  const selectedSizeInfo = {
+    ...localSizeInfo,
+    price: serverPrice ?? localSizeInfo.price,
+  };
+
+  /* Ordering is gated on this. A checkout that shows a price the server did not
+     supply is exactly the mismatch this whole block exists to prevent. */
+  const isPricingReady = serverPrice !== null;
 
   /* =========================================================
      PAYMENT STAGE
@@ -293,6 +366,18 @@ export default function Merch() {
       return;
     }
 
+    /* Refuse to open checkout on an unconfirmed price. The payment step shows a
+       "Scan & pay ₹X" figure beside the QR, and the buyer transfers exactly that
+       amount by hand - so showing a number the server did not supply risks them
+       paying one amount while the order records another. */
+    if (!isPricingReady) {
+      setCatalogueError(
+        catalogueError ||
+          "Merch prices could not be loaded. Please refresh and try again."
+      );
+      return;
+    }
+
     resetPaymentState();
     setIsPaymentModalOpen(true);
   };
@@ -360,9 +445,13 @@ export default function Merch() {
       /* No paymentReference: checkout does not ask for a UTR. The
          screenshot is the proof, and the server keys anti-reuse off its
          content hash instead. */
+      /* effectiveSize, not selectedSize: the price shown to the buyer and the
+         specs beside it were both resolved for the effective size, so the order
+         has to be placed for that same size or they would pay for one and
+         receive another. */
       const orderResponse = await placeMerchOrder({
         itemId: activeMerch.id,
-        size: selectedSize,
+        size: effectiveSize,
         quantity,
         proofPublicId: signature.publicId,
       });
@@ -387,11 +476,29 @@ if (rotationTimerRef.current) {
     };
   }, []);
 
+  /* ── Page scroll lock ────────────────────────────────────────
+     The shared reference-counted lock, not a local
+     `document.body.style.overflow = "hidden"`.
+
+     This used to capture the previous overflow and restore it on close, which is
+     the exact pattern useScrollLock exists to replace. Two problems with doing it
+     locally: it only touched `body` while the shared lock sets `html` AND `body`
+     and additionally pins the scroll offset (needed because this app lets body's
+     overflow propagate to the viewport, so overflow alone does not reliably stop
+     the wheel); and because it restored a captured value, closing this modal
+     while another overlay was still open wrote back the value it happened to
+     capture, either freeing the page underneath a live overlay or leaving it
+     frozen with nothing open.
+
+     The counter handles overlap in any order: the page unlocks only once every
+     overlay has released. Both modals on this page are declared here, so the
+     payment dialog holds its own lock rather than depending on the shop sheet
+     beneath it keeping one. */
+  useScrollLock(isShopModalOpen);
+  useScrollLock(isPaymentModalOpen);
+
   useEffect(() => {
     if (!isShopModalOpen) return undefined;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -402,10 +509,26 @@ if (rotationTimerRef.current) {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isShopModalOpen]);
+
+  // Add Escape handler for payment modal
+  useEffect(() => {
+    if (!isPaymentModalOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && !isSubmittingOrder) {
+        closePaymentModal();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isPaymentModalOpen, isSubmittingOrder]);
 
   /*
     ARROW-ONLY TURNTABLE NAVIGATION
@@ -815,12 +938,30 @@ if (rotationTimerRef.current) {
               </div>
             </div>
 
+            {/* Shown right above the CTA it disables, so the reason the button
+                is dead is next to the button rather than elsewhere on the page. */}
+            {catalogueError && (
+              <p className="mr-shop-price-error" role="alert">
+                Merch prices could not be loaded, so ordering is
+                unavailable right now. Please refresh, or contact the
+                organisers if it keeps happening.
+              </p>
+            )}
+
             <button
               type="button"
               className="mr-shop-modal-cta"
               onClick={handleProceedToPayment}
+              disabled={!isPricingReady}
+              aria-disabled={!isPricingReady}
             >
-              <span>SHOP NOW</span>
+              <span>
+                {catalogueError
+                  ? "UNAVAILABLE"
+                  : isPricingReady
+                    ? "SHOP NOW"
+                    : "LOADING..."}
+              </span>
             </button>
           </section>
         </div>
@@ -911,7 +1052,7 @@ if (rotationTimerRef.current) {
                   </div>
 
                   <div className="mr-pay-qty">
-                    <span className="mr-pay-label">Quantity</span>
+                    <label htmlFor="merch-quantity" className="mr-pay-label">Quantity</label>
 
                     <div className="mr-pay-stepper">
                       <button
@@ -926,7 +1067,7 @@ if (rotationTimerRef.current) {
                       {/* Read-only text, not a number input: the value is
                           only ever changed by the two buttons, and a
                           spinner would allow 0 or a pasted 999. */}
-                      <output aria-live="polite">{quantity}</output>
+                      <output id="merch-quantity" aria-live="polite">{quantity}</output>
 
                       <button
                         type="button"
@@ -956,7 +1097,9 @@ if (rotationTimerRef.current) {
                   <div>
                     <dt>Size</dt>
                     <dd>
-                      {selectedSize} — {selectedSizeInfo.name}
+                      {/* effectiveSize so the code and the name below it always
+                          describe the same size, and both match what is ordered. */}
+                      {effectiveSize} — {selectedSizeInfo.name}
                     </dd>
                   </div>
                   <div>
@@ -966,14 +1109,16 @@ if (rotationTimerRef.current) {
                 </dl>
 
                 <div className="mr-pay-field">
-                  <span className="mr-pay-label">Payment screenshot</span>
+                  <label htmlFor="merch-payment-proof" className="mr-pay-label">Payment screenshot</label>
 
                   <input
+                    id="merch-payment-proof"
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"
                     onChange={handleProofFileChange}
                     className="mr-pay-file"
                     required
+                    aria-label="Upload payment screenshot"
                   />
 
                   {proofFile && (

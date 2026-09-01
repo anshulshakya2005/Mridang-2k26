@@ -675,8 +675,9 @@
 
   opacity: 0;
   pointer-events: none;
+  visibility: hidden;
 
-  transition: opacity 0.35s ease;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
 
   box-sizing: border-box;
 }
@@ -684,6 +685,7 @@
 .event-modal-overlay.show {
   opacity: 1;
   pointer-events: auto;
+  visibility: visible;
 }
 
 
@@ -1603,9 +1605,11 @@
 }
 
 .registration-field textarea {
-  min-height: 74px;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  height: 30px !important;
   resize: none;
-  padding: 10px 12px 20px;
+  padding: 8px 12px !important;
 }
 
 .registration-field input::placeholder,
@@ -1658,6 +1662,15 @@
 
 .registration-message {
   margin-top: 0;
+}
+
+.registration-message textarea {
+  min-height: 30px !important;
+  max-height: 30px !important;  
+  height: 30px !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 12px !important;
 }
 
 .registration-textarea-wrapper {
