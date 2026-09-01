@@ -11,6 +11,8 @@ import {
     getAadhaarError,
 } from "./aadhaar.util.js";
 
+import { text } from "./text.util.js";
+
 /*
  * A UPI reference (UTR) is 12 digits in practice, but banks and apps
  * label it inconsistently and some PSPs issue alphanumeric references,
@@ -46,9 +48,12 @@ const REFERRAL_CODE_PATTERN = /^[A-Za-z0-9._-]+$/;
 const validatePassOrderInput = (body = {}) => {
     const errors = [];
 
-    const passId = body.passId?.trim();
-    const proofPublicId = body.proofPublicId?.trim();
-    const paymentReference = body.paymentReference?.trim();
+    /* `text`, not `?.trim()`: optional chaining guards null/undefined but
+       not a wrong TYPE, so a body like {"passId": 123} used to throw a
+       TypeError out of this validator and surface as a 500. */
+    const passId = text(body.passId);
+    const proofPublicId = text(body.proofPublicId);
+    const paymentReference = text(body.paymentReference);
 
     if (!passId) {
         errors.push("Pass is required");
@@ -117,8 +122,8 @@ const validatePassOrderInput = (body = {}) => {
 
         body.members.forEach((member, index) => {
             const position = index + 1;
-            const name = member?.name?.trim();
-            const gender = member?.gender?.trim().toUpperCase();
+            const name = text(member?.name);
+            const gender = text(member?.gender).toUpperCase();
 
             if (!name) {
                 errors.push(`Name is required for member ${position}`);

@@ -19,12 +19,16 @@ import {
 } from "../config/passCatalogue.js";
 
 import {
+    MAX_PROOF_BYTES,
+    ALLOWED_PROOF_FORMATS,
     isCloudinaryConfigured,
     buildProofFolder,
     signProofUpload,
     getProofAsset,
     PASS_PROOF_ROOT_FOLDER,
 } from "../utils/cloudinary.util.js";
+
+import { text } from "../utils/text.util.js";
 
 import {
     createPassOrder,
@@ -164,9 +168,9 @@ const placePassOrder = asyncHandler(async (req, res) => {
         throw new ApiError(400, errors[0], errors);
     }
 
-    const passId = req.body.passId.trim();
+    const passId = text(req.body.passId);
     const memberCount = Number(req.body.memberCount);
-    const proofPublicId = req.body.proofPublicId.trim();
+    const proofPublicId = text(req.body.proofPublicId);
 
     // Stored as twelve bare digits, so "1234 5678 9012" and
     // "1234-5678-9012" cannot end up as two different records.
@@ -174,8 +178,8 @@ const placePassOrder = asyncHandler(async (req, res) => {
 
     // Optional - checkout does not collect it; an organiser may add it
     // during verification.
-    const paymentReference = req.body.paymentReference?.trim()
-        ? req.body.paymentReference.trim().toUpperCase()
+    const paymentReference = text(req.body.paymentReference)
+        ? text(req.body.paymentReference).toUpperCase()
         : undefined;
 
     const pass = getPass(passId);
@@ -201,8 +205,8 @@ const placePassOrder = asyncHandler(async (req, res) => {
        problems. Gender is upper-cased to match the schema enum, and the
        name is trimmed so " Rahul " and "Rahul" are not two people. */
     const members = req.body.members.map((member) => ({
-        name: member.name.trim(),
-        gender: member.gender.trim().toUpperCase(),
+        name: text(member.name),
+        gender: text(member.gender).toUpperCase(),
     }));
 
     /* Ownership is checked with a string comparison BEFORE spending a
@@ -261,6 +265,30 @@ const placePassOrder = asyncHandler(async (req, res) => {
         throw new ApiError(
             400,
             "Could not verify the payment screenshot. Please upload it again."
+        );
+    }
+
+    /* Size and type are enforced HERE, not in the browser.
+       signProofUpload returns maxBytes/allowedFormats to the client, but
+       those are advisory hints for the UI: the Cloudinary signature
+       covers only public_id, timestamp and type, so nothing stops a
+       caller uploading anything the account plan allows. This is the
+       only place the limits actually bind. Same checks as
+       resolveSubmissionFiles in campusAmbassador.controller.js. */
+    if (asset.bytes > MAX_PROOF_BYTES) {
+        throw new ApiError(
+            400,
+            "The payment screenshot must be 10MB or smaller"
+        );
+    }
+
+    if (
+        asset.format &&
+        !ALLOWED_PROOF_FORMATS.includes(asset.format.toLowerCase())
+    ) {
+        throw new ApiError(
+            400,
+            `Unsupported file type. Allowed: ${ALLOWED_PROOF_FORMATS.join(", ")}`
         );
     }
 

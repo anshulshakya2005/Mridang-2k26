@@ -1,20 +1,33 @@
+import { randomInt } from "node:crypto";
+
 import mongoose from "mongoose";
 import { asyncHandler } from "../middlewares/asyncHandler.middleware.js";
 import { ApiError } from "../utils/apiError.util.js";
 import { ApiResponse } from "../utils/apiResponse.util.js";
+import { text } from "../utils/text.util.js";
 import { CampusAmbassadorApplication } from "../models/campusAmbassadorApplication.model.js";
 import { PortalAccount } from "../models/portalAccount.model.js";
 import { AmbassadorTask } from "../models/ambassadorTask.model.js";
 import { TaskAssignment } from "../models/taskAssignment.model.js";
 import { User } from "../models/user.model.js";
 
-const text = (value) => typeof value === "string" ? value.trim() : "";
 const slug = (value) => text(value).toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 18);
 
+/* The root is derived from name and roll number, both of which are
+   semi-public on a campus, so the suffix is what stops a valid username
+   list being computed offline and fed to /portal/login. It is random
+   rather than a 0,1,2... collision counter for exactly that reason, and
+   it is always appended rather than only on collision.
+
+   randomInt from node:crypto, not Math.random - see otp.util.js. */
 const nextUsername = async (name, rollNo) => {
-    const root = `${slug(name).slice(0, 12) || "ambassador"}${slug(rollNo).slice(-6)}`.slice(0, 24);
-    for (let suffix = 0; suffix < 1000; suffix += 1) {
-        const candidate = suffix ? `${root}${suffix}` : root;
+    const root = `${slug(name).slice(0, 12) || "ambassador"}${slug(rollNo).slice(-6)}`.slice(0, 20);
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+        const suffix = randomInt(0, 10000)
+            .toString()
+            .padStart(4, "0");
+        const candidate = `${root}${suffix}`;
         if (!(await PortalAccount.exists({ username: candidate }))) return candidate;
     }
     throw new ApiError(409, "Could not generate a unique portal username");

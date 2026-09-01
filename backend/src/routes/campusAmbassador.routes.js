@@ -3,6 +3,7 @@ import { protect } from "../middlewares/auth.middleware.js";
 import { requirePortal, requireCoordinator, requireAmbassador } from "../middlewares/portalAuth.middleware.js";
 import {
     apply, getApplication, activate, portalLogin, portalLogout, portalMe, leaderboard,
+    changePortalPassword, resetPortalPassword,
     getAmbassadorTasks, submitTask, createSubmissionUploadSignature,
     listOpenTasks, claimOpenTask, listAmbassadors, listAmbassadorProgress,
     createTask, listCoordinatorTasks, listCoordinatorOpenTasks, listSubmissions,
@@ -17,6 +18,13 @@ router.post("/activate", protect, activate);
 
 router.post("/portal/login", portalLogin);
 router.post("/portal/logout", portalLogout);
+
+/* Changing a known password needs the portal session; resetting a
+   FORGOTTEN one cannot, so it is gated on the site session instead - the
+   portal account is linked to a site User, and that account already has
+   an email-OTP reset flow to lean on. */
+router.post("/portal/change-password", requirePortal, changePortalPassword);
+router.post("/portal/reset-password", protect, resetPortalPassword);
 router.get("/portal/me", requirePortal, portalMe);
 router.get("/leaderboard", requirePortal, leaderboard);
 

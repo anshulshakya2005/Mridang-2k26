@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { asyncHandler } from "../middlewares/asyncHandler.middleware.js";
 import { ApiError } from "../utils/apiError.util.js";
 import { ApiResponse } from "../utils/apiResponse.util.js";
+import { text } from "../utils/text.util.js";
 import { CampusAmbassadorApplication } from "../models/campusAmbassadorApplication.model.js";
 import { PortalAccount } from "../models/portalAccount.model.js";
 import { AmbassadorTask } from "../models/ambassadorTask.model.js";
@@ -18,7 +19,6 @@ import {
     buildSignedProofUrl,
 } from "../utils/cloudinary.util.js";
 
-const text = (value) => typeof value === "string" ? value.trim() : "";
 const publicAccount = (account) => ({
     id: account._id,
     username: account.username,
@@ -164,6 +164,92 @@ const portalLogin = asyncHandler(async (req, res) => {
     );
 });
 
+/* ── Password management ─────────────────────────────────────────
+   `activate` sets the portal password exactly once and refuses to run
+   again, and there was previously no other way to change it. An
+   ambassador who forgot their password was locked out permanently, and
+   the only admin remedy was deleting the portal account - which cascades
+   away their assignments, their application and their points. Losing a
+   password should not cost someone their work. */
+
+const MIN_PORTAL_PASSWORD_LENGTH = 8;
+const MAX_PORTAL_PASSWORD_LENGTH = 128;
+
+const assertUsablePassword = (password) => {
+    if (
+        typeof password !== "string" ||
+        password.length < MIN_PORTAL_PASSWORD_LENGTH ||
+        password.length > MAX_PORTAL_PASSWORD_LENGTH
+    ) {
+        throw new ApiError(
+            400,
+            `Password must be ${MIN_PORTAL_PASSWORD_LENGTH} to ${MAX_PORTAL_PASSWORD_LENGTH} characters`
+        );
+    }
+};
+
+/* POST /portal/change-password - requires an active portal session. */
+const changePortalPassword = asyncHandler(async (req, res) => {
+    const currentPassword = req.body?.currentPassword;
+    const newPassword = req.body?.newPassword;
+
+    assertUsablePassword(newPassword);
+
+    const account = await PortalAccount.findById(req.portalAccount._id).select("+passwordHash");
+    if (!account) throw new ApiError(404, "Portal account not found");
+
+    /* The current password is re-checked even though the session is
+       already authenticated. Holding a session is not consent to change
+       a credential: without this, an unattended logged-in tab or a
+       stolen token could be upgraded into permanent ownership of the
+       account. */
+    if (!(await account.isPasswordCorrect(currentPassword))) {
+        throw new ApiError(401, "Current password is incorrect");
+    }
+
+    account.passwordHash = newPassword;
+    account.mustChangePassword = false;
+    await account.save();
+
+    return res.status(200).json(new ApiResponse(200, null, "Portal password updated"));
+});
+
+/* POST /portal/reset-password - requires the SITE session (`protect`),
+   not a portal one, because the whole point is that the portal password
+   is lost.
+
+   No second OTP system is needed: an ambassador portal account is linked
+   to a site User, and that account already has a working email-OTP reset
+   flow. Proving control of the site account therefore proves control of
+   the portal account it owns. Coordinators have no linked user and are
+   recovered by an admin instead. */
+const resetPortalPassword = asyncHandler(async (req, res) => {
+    const newPassword = req.body?.newPassword;
+
+    assertUsablePassword(newPassword);
+
+    if (req.user.ambassadorStatus !== "APPROVED") {
+        throw new ApiError(403, "Only approved ambassadors have a portal account");
+    }
+
+    const account = await PortalAccount.findOne({
+        user: req.user._id,
+        role: "AMBASSADOR",
+    }).select("+passwordHash");
+    if (!account) throw new ApiError(404, "Ambassador portal account not found");
+
+    account.passwordHash = newPassword;
+    /* Also activates: someone who never finished activation and someone
+       who forgot their password need the same thing from here. */
+    account.active = true;
+    account.mustChangePassword = false;
+    await account.save();
+
+    return res.status(200).json(
+        new ApiResponse(200, { username: account.username }, "Portal password reset")
+    );
+});
+
 const portalLogout = asyncHandler(async (req, res) => {
     /* Still clears the legacy cookie so an old browser-wide session cannot
        outlive a logout. The per-tab token is discarded by the client. */
@@ -176,18 +262,28 @@ const portalMe = asyncHandler(async (req, res) => res.status(200).json(
 ));
 
 const leaderboard = asyncHandler(async (req, res) => {
+    /* `username` is deliberately NOT selected. It is the portal LOGIN
+       identifier, and this endpoint is readable by every portal user, so
+       including it handed out a complete list of valid usernames to try
+       against /portal/login. The board only needs to say who is where. */
     const accounts = await PortalAccount.find({ role: "AMBASSADOR", active: true })
-        .sort({ points: -1, name: 1 }).select("username name college points").lean();
+        .sort({ points: -1, name: 1 }).select("name college points").lean();
     return res.status(200).json(new ApiResponse(200, { leaderboard: accounts }, "Leaderboard"));
 });
 
 const getAmbassadorTasks = asyncHandler(async (req, res) => {
+/* `username` is deliberately NOT selected in the ambassador-facing
+   populates below. It is the portal LOGIN identifier, and createdBy is a
+   COORDINATOR - the higher-privilege account set - so including it handed
+   every ambassador a list of coordinator usernames to try against
+   /portal/login. A name is all the UI needs to say who set or reviewed a
+   task. Same reasoning as the leaderboard select. */
     const assignments = await TaskAssignment.find({ ambassador: req.portalAccount._id })
-        .populate({ path: "task", populate: { path: "createdBy", select: "name username" } })
+        .populate({ path: "task", populate: { path: "createdBy", select: "name" } })
         /* Needed by the ambassador's Completed tab, which credits the reviewer.
            Only name and username are exposed — never the reviewer's own account
            fields. */
-        .populate("reviewedBy", "name username")
+        .populate("reviewedBy", "name")
         .sort({ createdAt: -1 });
     return res.status(200).json(new ApiResponse(200, { assignments: assignments.map(withSignedFiles) }, "Tasks"));
 });
@@ -313,7 +409,7 @@ const listOpenTasks = asyncHandler(async (req, res) => {
         _id: { $nin: claimed },
         deadline: { $gt: new Date() },
     })
-        .populate("createdBy", "name username")
+        .populate("createdBy", "name")
         .sort({ deadline: 1 })
         .lean();
 
@@ -365,7 +461,7 @@ const claimOpenTask = asyncHandler(async (req, res) => {
 
     const populated = await assignment.populate({
         path: "task",
-        populate: { path: "createdBy", select: "name username" },
+        populate: { path: "createdBy", select: "name" },
     });
     return res.status(201).json(new ApiResponse(201, { assignment: populated }, "Task claimed"));
 });
@@ -655,6 +751,7 @@ const reviewSubmission = asyncHandler(async (req, res) => {
 
 export {
     apply, getApplication, activate, portalLogin, portalLogout, portalMe, leaderboard,
+    changePortalPassword, resetPortalPassword,
     getAmbassadorTasks, submitTask, createSubmissionUploadSignature,
     listOpenTasks, claimOpenTask, listAmbassadors, listAmbassadorProgress,
     createTask, listCoordinatorTasks, listCoordinatorOpenTasks, listSubmissions,

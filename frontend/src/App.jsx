@@ -10,6 +10,7 @@ import Merch from "./components/merch";
 import AdminApp from "./pages/admin/AdminApp";
 import CampusAmbassadorApplication from "./pages/CampusAmbassadorApplication";
 import CampusPortal from "./pages/CampusPortal";
+import Sponsors from "./components/Sponsors";
 export default function App() {
   return (
     <>
@@ -30,6 +31,7 @@ export default function App() {
             inside a shared layout. */}
         <Route path="/admin" element={<AdminApp />} />
         <Route path="/accommodation" element={<Passes />} />
+        <Route path="/sponsors" element={<Sponsors/>}/>
       </Routes>
     </>
   );

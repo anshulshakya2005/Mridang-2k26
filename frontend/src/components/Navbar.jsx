@@ -22,7 +22,7 @@ import { useScrollLock } from "../hooks/useScrollLock";
 const NAV_LINKS = [
  { label: "Schedule", target: "schedule", isRoute: true },
   { label: "Events", target: "events", isRoute: true },
-  { label: "Sponsors", target: "sponsors" },
+  { label: "Sponsors", target: "sponsors",isRoute:true },
   { label: "Merch", target: "merch", isRoute: true },
   { label: "Accommodation", target: "accommodation", isRoute: true },
   { label: "Our Team", target: "teams" },

@@ -2,6 +2,7 @@ import { asyncHandler } from "../middlewares/asyncHandler.middleware.js";
 import { ApiError } from "../utils/apiError.util.js";
 import { ApiResponse } from "../utils/apiResponse.util.js";
 import { validateEventRegistrationInput } from "../utils/validateEventRegistrationInput.util.js";
+import { text } from "../utils/text.util.js";
 import { sendEventRegistrationConfirmationEmail } from "../utils/mailer.util.js";
 
 import {
@@ -26,7 +27,7 @@ const registerForEvent = asyncHandler(async (req, res) => {
         throw new ApiError(400, errors[0], errors);
     }
 
-    const eventTitle = req.body.eventTitle.trim();
+    const eventTitle = text(req.body.eventTitle);
 
     const existingRegistration = await findByUserAndEvent(
         req.user._id,
@@ -46,17 +47,17 @@ const registerForEvent = asyncHandler(async (req, res) => {
         registration = await createRegistration({
             user: req.user._id,
             eventTitle,
-            firstName: req.body.firstName.trim(),
-            middleName: req.body.middleName?.trim() || "",
-            lastName: req.body.lastName.trim(),
+            firstName: text(req.body.firstName),
+            middleName: text(req.body.middleName),
+            lastName: text(req.body.lastName),
             email: req.user.email,
             phone: req.user.phone,
             college: req.user.college,
             rollNo: req.user.rollNo,
             numberOfMembers: Number(req.body.numberOfMembers),
-            performanceLink: req.body.performanceLink?.trim() || "",
-            message: req.body.message?.trim() || "",
-            referralCode: req.body.referralCode?.trim() || "",
+            performanceLink: text(req.body.performanceLink),
+            message: text(req.body.message),
+            referralCode: text(req.body.referralCode),
         });
     } catch (error) {
         if (error?.code === DUPLICATE_KEY_ERROR_CODE) {
@@ -110,7 +111,7 @@ const registerForEvent = asyncHandler(async (req, res) => {
  * it does not expose any personal data.
  */
 const getEventRegistrationCount = asyncHandler(async (req, res) => {
-    const eventTitle = req.params.eventTitle?.trim();
+    const eventTitle = text(req.params.eventTitle);
 
     if (!eventTitle) {
         throw new ApiError(400, "Event title is required");

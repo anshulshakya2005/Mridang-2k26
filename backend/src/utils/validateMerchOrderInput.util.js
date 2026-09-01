@@ -3,6 +3,8 @@ import {
     MAX_QUANTITY_PER_ORDER,
 } from "../config/merchCatalogue.js";
 
+import { text } from "./text.util.js";
+
 /*
  * A UPI reference (UTR) is 12 digits in practice, but banks and apps
  * label it inconsistently and some PSPs issue alphanumeric references,
@@ -26,11 +28,14 @@ const REFERENCE_PATTERN = /^[A-Za-z0-9-]+$/;
 const validateMerchOrderInput = (body = {}) => {
     const errors = [];
 
-    const itemId = body.itemId?.trim();
-    const size = body.size?.trim();
+    /* `text`, not `?.trim()`: optional chaining guards null/undefined but
+       not a wrong TYPE, so a body like {"itemId": 123} used to throw a
+       TypeError out of this validator and surface as a 500. */
+    const itemId = text(body.itemId);
+    const size = text(body.size);
     const quantity = Number(body.quantity);
-    const paymentReference = body.paymentReference?.trim();
-    const proofPublicId = body.proofPublicId?.trim();
+    const paymentReference = text(body.paymentReference);
+    const proofPublicId = text(body.proofPublicId);
 
     if (!itemId) {
         errors.push("Item is required");
