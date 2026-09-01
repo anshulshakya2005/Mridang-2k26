@@ -141,21 +141,6 @@
   height: 6px;
   border-radius: 50%;
   background: #c94c4c;
-  animation: cs-pulse 2s ease-in-out infinite;
-}
-
-@keyframes cs-pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.4;
-    transform: scale(0.7);
-  }
 }
 
 /* ── Title ── */

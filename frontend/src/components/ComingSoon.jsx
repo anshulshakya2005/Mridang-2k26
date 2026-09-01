@@ -34,11 +34,6 @@ export default function ComingSoon({ sectionName = "This Section" }) {
 
         {/* Content */}
         <div className="coming-soon-content">
-          <span className="coming-soon-label">
-            <span className="coming-soon-label-dot" />
-            {sectionName}
-          </span>
-
           <h1 className="coming-soon-title">
             <span className="coming-soon-title-main">Coming Soon</span>
             <span className="coming-soon-title-accent">Stay Tuned</span>
