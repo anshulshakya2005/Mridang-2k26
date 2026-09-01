@@ -272,12 +272,21 @@ export default function AdminMerchOrders({ filters, onAuthError }) {
                             data?.items?.map((order) => (
                                 <tr
                                     key={order._id}
+                                    tabIndex={0}
+                                    role="button"
                                     onClick={() => openOrder(order)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            openOrder(order);
+                                        }
+                                    }}
                                     className={
                                         selected?._id === order._id
                                             ? "is-selected"
                                             : ""
                                     }
+                                    aria-label={`Open order ${order.orderCode}`}
                                 >
                                     <td className="adm-mono">
                                         {order.orderCode}

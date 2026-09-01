@@ -354,12 +354,21 @@ export default function AdminPasses({ filters, onAuthError }) {
                             data?.items?.map((order) => (
                                 <tr
                                     key={order._id}
+                                    tabIndex={0}
+                                    role="button"
                                     onClick={() => openPass(order)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            openPass(order);
+                                        }
+                                    }}
                                     className={
                                         selected?._id === order._id
                                             ? "is-selected"
                                             : ""
                                     }
+                                    aria-label={`Open pass ${order.passCode}`}
                                 >
                                     <td className="adm-mono">
                                         {order.passCode}

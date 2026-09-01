@@ -400,11 +400,11 @@ export default function PassCheckoutModal({
                             </div>
 
                             <div className="ps-pay-count">
-                                <span className="ps-pay-label">
+                                <label htmlFor="pass-member-count" className="ps-pay-label">
                                     Number of members
-                                </span>
+                                </label>
 
-                                <div className="ps-pay-count-options">
+                                <div className="ps-pay-count-options" role="radiogroup" aria-labelledby="pass-member-count">
                                     {allowedCounts.map((count) => (
                                         <button
                                             key={count}
@@ -415,9 +415,9 @@ export default function PassCheckoutModal({
                                                     : ""
                                             }`}
                                             onClick={() => changeCount(count)}
-                                            aria-pressed={
-                                                memberCount === count
-                                            }
+                                            role="radio"
+                                            aria-checked={memberCount === count}
+                                            aria-label={`${count} member${count === 1 ? '' : 's'}`}
                                         >
                                             {count}
                                         </button>
@@ -537,11 +537,12 @@ export default function PassCheckoutModal({
                             not one per member. It is the single government
                             ID organisers check at the gate. */}
                         <div className="ps-pay-field">
-                            <span className="ps-pay-label">
+                            <label htmlFor="pass-aadhaar" className="ps-pay-label">
                                 Aadhaar number
-                            </span>
+                            </label>
 
                             <input
+                                id="pass-aadhaar"
                                 type="text"
                                 value={aadhaar}
                                 onChange={handleAadhaarChange}
@@ -552,7 +553,6 @@ export default function PassCheckoutModal({
                                 autoComplete="off"
                                 placeholder="1234 5678 9012"
                                 className="ps-pay-input"
-                                aria-label="Aadhaar number of the person booking"
                                 required
                             />
 
@@ -564,16 +564,18 @@ export default function PassCheckoutModal({
                         </div>
 
                         <div className="ps-pay-field">
-                            <span className="ps-pay-label">
+                            <label htmlFor="pass-payment-proof" className="ps-pay-label">
                                 Payment screenshot
-                            </span>
+                            </label>
 
                             <input
+                                id="pass-payment-proof"
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"
                                 onChange={handleProofFileChange}
                                 className="ps-pay-file"
                                 required
+                                aria-label="Upload payment screenshot"
                             />
 
                             {proofFile && (
@@ -587,11 +589,12 @@ export default function PassCheckoutModal({
                             has an empty value is what makes the browser block
                             submission until something is chosen. */}
                         <div className="ps-pay-field">
-                            <span className="ps-pay-label">
+                            <label htmlFor="pass-events-participated" className="ps-pay-label">
                                 Events participated in
-                            </span>
+                            </label>
 
                             <select
+                                id="pass-events-participated"
                                 className="ps-pay-select"
                                 value={eventsParticipated}
                                 onChange={(e) =>
@@ -609,11 +612,12 @@ export default function PassCheckoutModal({
                         </div>
 
                         <div className="ps-pay-field">
-                            <span className="ps-pay-label">
+                            <label htmlFor="pass-referral-code" className="ps-pay-label">
                                 Referral code <em>(optional)</em>
-                            </span>
+                            </label>
 
                             <input
+                                id="pass-referral-code"
                                 type="text"
                                 className="ps-pay-input"
                                 placeholder="Campus ambassador code, if you have one"

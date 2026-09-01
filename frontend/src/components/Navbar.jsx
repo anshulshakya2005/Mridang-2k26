@@ -425,11 +425,9 @@ export default function Navbar() {
             /* Opens the modal on LOGIN rather than signup. Returning users are the
                common case, and the login view already offers a "Sign Up" switch, so
                new users lose nothing. */
-            <button onClick={() => openAuthModal('login')}>
-              <Button variant="register">
-                LOGIN
-              </Button>
-            </button>
+            <Button variant="register" onClick={() => openAuthModal('login')}>
+              LOGIN
+            </Button>
           )}
         </div>
 
@@ -550,18 +548,16 @@ export default function Navbar() {
               </button>
             </div>
           ) : (
-            <button
-              type="button"
+            <Button
+              variant="register"
+              className="register-full-width w-full"
               onClick={() => {
                 setIsDrawerOpen(false);
                 openAuthModal("login");
               }}
-              className="w-full"
             >
-              <Button variant="register" className="register-full-width w-full">
-                LOGIN
-              </Button>
-            </button>
+              LOGIN
+            </Button>
           )}
         </div>
       </aside>

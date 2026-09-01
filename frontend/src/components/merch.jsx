@@ -513,6 +513,23 @@ if (rotationTimerRef.current) {
     };
   }, [isShopModalOpen]);
 
+  // Add Escape handler for payment modal
+  useEffect(() => {
+    if (!isPaymentModalOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && !isSubmittingOrder) {
+        closePaymentModal();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isPaymentModalOpen, isSubmittingOrder]);
+
   /*
     ARROW-ONLY TURNTABLE NAVIGATION
 
@@ -1035,7 +1052,7 @@ if (rotationTimerRef.current) {
                   </div>
 
                   <div className="mr-pay-qty">
-                    <span className="mr-pay-label">Quantity</span>
+                    <label htmlFor="merch-quantity" className="mr-pay-label">Quantity</label>
 
                     <div className="mr-pay-stepper">
                       <button
@@ -1050,7 +1067,7 @@ if (rotationTimerRef.current) {
                       {/* Read-only text, not a number input: the value is
                           only ever changed by the two buttons, and a
                           spinner would allow 0 or a pasted 999. */}
-                      <output aria-live="polite">{quantity}</output>
+                      <output id="merch-quantity" aria-live="polite">{quantity}</output>
 
                       <button
                         type="button"
@@ -1092,14 +1109,16 @@ if (rotationTimerRef.current) {
                 </dl>
 
                 <div className="mr-pay-field">
-                  <span className="mr-pay-label">Payment screenshot</span>
+                  <label htmlFor="merch-payment-proof" className="mr-pay-label">Payment screenshot</label>
 
                   <input
+                    id="merch-payment-proof"
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"
                     onChange={handleProofFileChange}
                     className="mr-pay-file"
                     required
+                    aria-label="Upload payment screenshot"
                   />
 
                   {proofFile && (

@@ -675,8 +675,9 @@
 
   opacity: 0;
   pointer-events: none;
+  visibility: hidden;
 
-  transition: opacity 0.35s ease;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
 
   box-sizing: border-box;
 }
@@ -684,6 +685,7 @@
 .event-modal-overlay.show {
   opacity: 1;
   pointer-events: auto;
+  visibility: visible;
 }
 
 

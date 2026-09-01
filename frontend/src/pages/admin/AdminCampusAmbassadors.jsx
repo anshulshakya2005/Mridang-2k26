@@ -107,7 +107,19 @@ export default function AdminCampusAmbassadors({ onAuthError }) {
 function DeleteDialog({ pending, saving, close, confirm }) {
     const { account, warning } = pending;
     const isCoordinator = account.role === "COORDINATOR";
-    return <div className="adm-modal-backdrop" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+    
+    // Add Escape key handler
+    useEffect(() => {
+        const handleEscape = (e) => {
+            if (e.key === 'Escape' && !saving) {
+                close();
+            }
+        };
+        document.addEventListener('keydown', handleEscape);
+        return () => document.removeEventListener('keydown', handleEscape);
+    }, [saving, close]);
+    
+    return <div className="adm-modal-backdrop" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && !saving && close()}>
         <section className="adm-modal" role="dialog" aria-modal="true" aria-labelledby="adm-delete-title">
             <h2 id="adm-delete-title">Delete {isCoordinator ? "coordinator" : "ambassador"}?</h2>
             <p className="adm-muted">{account.name} (@{account.username})</p>
@@ -146,7 +158,7 @@ function AmbassadorAccounts({ ambassadors, onDelete }) {
 }
 
 function Applications({ applications, status, setStatus, selected, setSelected }) {
-    return <><div className="adm-filters"><label className="adm-field"><span>Status</span><select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All applications</option><option value="PENDING">Pending</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option></select></label></div><div className="adm-table-wrap"><table className="adm-table"><thead><tr><th>Name</th><th>College</th><th>Roll No</th><th>Availability</th><th>Status</th><th>Applied</th></tr></thead><tbody>{applications.length ? applications.map((app) => <tr key={app._id} className={selected?._id === app._id ? "is-selected" : ""} onClick={() => setSelected(app)}><td>{app.name}<br/><span className="adm-muted">{app.email}</span></td><td>{app.college}</td><td>{app.rollNo}</td><td>{app.availability}</td><td><StatusBadge value={app.status} /></td><td>{new Date(app.createdAt).toLocaleDateString()}</td></tr>) : <tr><td colSpan="6" className="adm-empty">No applications match this filter.</td></tr>}</tbody></table></div></>;
+    return <><div className="adm-filters"><label className="adm-field"><span>Status</span><select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All applications</option><option value="PENDING">Pending</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option></select></label></div><div className="adm-table-wrap"><table className="adm-table"><thead><tr><th>Name</th><th>College</th><th>Roll No</th><th>Availability</th><th>Status</th><th>Applied</th></tr></thead><tbody>{applications.length ? applications.map((app) => <tr key={app._id} tabIndex={0} role="button" className={selected?._id === app._id ? "is-selected" : ""} onClick={() => setSelected(app)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(app); } }} aria-label={`Open application for ${app.name}`}><td>{app.name}<br/><span className="adm-muted">{app.email}</span></td><td>{app.college}</td><td>{app.rollNo}</td><td>{app.availability}</td><td><StatusBadge value={app.status} /></td><td>{new Date(app.createdAt).toLocaleDateString()}</td></tr>) : <tr><td colSpan="6" className="adm-empty">No applications match this filter.</td></tr>}</tbody></table></div></>;
 }
 
 function StatusBadge({ value }) { return <span className={`adm-badge ${value === "APPROVED" ? "is-ok" : value === "REJECTED" ? "is-bad" : "is-pending"}`}>{value}</span>; }

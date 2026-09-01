@@ -101,6 +101,23 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
      the page frozen with nothing open. See useScrollLock for the detail. */
   useScrollLock(isOpen);
 
+  // Handle Escape key to close modal
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [isOpen, onClose]);
+
   // Reset state when modal closes
   useEffect(() => {
     if (!isOpen) {
@@ -375,6 +392,9 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
         className={`relative w-full ${
           mode === 'signup' && step === 1 ? 'max-w-[650px]' : 'max-w-[420px]'
         } bg-[#1a0a10]/90 backdrop-blur-2xl border-[2px] border-white/80 rounded-[20px] py-8 md:py-10 shadow-[0_8px_32px_rgba(0,0,0,0.7)] transition-all duration-300 auth-modal-content`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -388,7 +408,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
 
         <div className="px-[20px]">
           <div className="relative flex items-center justify-center mb-6" style={{ marginTop: '20px' }}>
-            <h2 className="text-white text-3xl md:text-4xl font-semibold tracking-wide font-sans m-0">
+            <h2 id="auth-modal-title" className="text-white text-3xl md:text-4xl font-semibold tracking-wide font-sans m-0">
               {step === 2
                 ? 'VERIFICATION'
                 : mode === 'forgot'
@@ -415,8 +435,9 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
             <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleSignupSubmit}>
               <div className="flex flex-col md:flex-row gap-5 md:gap-[24px]">
                 <div className="flex flex-col gap-1.5 md:w-[348px] shrink-0">
-                  <label className="text-white/90 text-[15px] font-[650]">Full Name</label>
+                  <label htmlFor="signup-fullName" className="text-white/90 text-[15px] font-[650]">Full Name</label>
                   <input
+                    id="signup-fullName"
                     type="text"
                     name="fullName"
                     value={signupForm.fullName}
@@ -427,8 +448,9 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                   />
                 </div>
                 <div className="flex flex-col gap-1.5 flex-1 min-w-0">
-                  <label className="text-white/90 text-[15px] font-[650]">College Roll No.</label>
+                  <label htmlFor="signup-rollNo" className="text-white/90 text-[15px] font-[650]">College Roll No.</label>
                   <input
+                    id="signup-rollNo"
                     type="text"
                     name="rollNo"
                     value={signupForm.rollNo}
@@ -441,8 +463,9 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-white/90 text-[15px] font-[650]">College Name</label>
+                <label htmlFor="signup-college" className="text-white/90 text-[15px] font-[650]">College Name</label>
                 <input
+                  id="signup-college"
                   type="text"
                   name="college"
                   value={signupForm.college}
@@ -455,8 +478,9 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
 
               <div className="flex flex-col md:flex-row gap-5 md:gap-[24px]">
                 <div className="flex flex-col gap-1.5 md:w-[348px] shrink-0">
-                  <label className="text-white/90 text-[15px] font-[650]">Email</label>
+                  <label htmlFor="signup-email" className="text-white/90 text-[15px] font-[650]">Email</label>
                   <input
+                    id="signup-email"
                     type="email"
                     name="email"
                     value={signupForm.email}
@@ -467,8 +491,9 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                   />
                 </div>
                 <div className="flex flex-col gap-1.5 flex-1 min-w-0">
-                  <label className="text-white/90 text-[15px] font-[650]">Phone No.</label>
+                  <label htmlFor="signup-phone" className="text-white/90 text-[15px] font-[650]">Phone No.</label>
                   <input
+                    id="signup-phone"
                     type="tel"
                     name="phone"
                     value={signupForm.phone}
@@ -481,9 +506,10 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-white/90 text-[15px] font-[650]">Password</label>
+                <label htmlFor="signup-password" className="text-white/90 text-[15px] font-[650]">Password</label>
                 <div className="relative">
                   <input
+                    id="signup-password"
                     type={showPassword ? "text" : "password"}
                     name="password"
                     value={signupForm.password}
@@ -496,6 +522,8 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors flex items-center justify-center"
                   >
                     {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
@@ -504,9 +532,10 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-white/90 text-[15px] font-[650]">Confirm Password</label>
+                <label htmlFor="signup-confirmPassword" className="text-white/90 text-[15px] font-[650]">Confirm Password</label>
                 <div className="relative">
                   <input
+                    id="signup-confirmPassword"
                     type={showConfirmPassword ? "text" : "password"}
                     name="confirmPassword"
                     value={signupForm.confirmPassword}
@@ -519,6 +548,8 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                    aria-pressed={showConfirmPassword}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors flex items-center justify-center"
                   >
                     {showConfirmPassword ? <Eye size={18} /> : <EyeOff size={18} />}
@@ -556,8 +587,9 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
           {step === 1 && mode === 'login' && (
             <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleLoginSubmit}>
               <div className="flex flex-col gap-1.5">
-                <label className="text-white/90 text-[15px] font-[650]">Email</label>
+                <label htmlFor="login-email" className="text-white/90 text-[15px] font-[650]">Email</label>
                 <input
+                  id="login-email"
                   type="email"
                   name="email"
                   value={loginForm.email}
@@ -569,9 +601,10 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-white/90 text-[15px] font-[650]">Password</label>
+                <label htmlFor="login-password" className="text-white/90 text-[15px] font-[650]">Password</label>
                 <div className="relative">
                   <input
+                    id="login-password"
                     type={showPassword ? "text" : "password"}
                     name="password"
                     value={loginForm.password}
@@ -583,6 +616,8 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors flex items-center justify-center"
                   >
                     {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
@@ -629,8 +664,9 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
           {step === 2 && mode !== 'forgot' && (
             <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleVerifyOtp}>
               <div className="flex flex-col gap-1.5">
-                <label className="text-white/90 text-[15px] font-[650]">OTP</label>
+                <label htmlFor="signup-otp" className="text-white/90 text-[15px] font-[650]">OTP</label>
                 <input
+                  id="signup-otp"
                   type="text"
                   maxLength="4"
                   value={otp}
@@ -676,16 +712,18 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                 </Button>
               </div>
 
-              <p
+              <button
+                type="button"
                 onClick={handleResendOtp}
-                className={`text-center text-white/70 text-[14px] mt-2 font-[650] tracking-wider transition-colors ${
+                disabled={resendCooldown > 0 || isSubmitting}
+                className={`text-center text-white/70 text-[14px] mt-2 font-[650] tracking-wider transition-colors bg-transparent border-0 p-0 cursor-pointer ${
                   resendCooldown > 0 || isSubmitting
                     ? 'opacity-50 cursor-not-allowed'
-                    : 'cursor-pointer hover:text-white'
+                    : 'hover:text-white'
                 }`}
               >
                 {resendCooldown > 0 ? `RESEND CODE (${resendCooldown}s)` : 'RESEND CODE'}
-              </p>
+              </button>
 
               <button
                 type="button"
@@ -709,8 +747,9 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
               </p>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-white/90 text-[15px] font-[650]">Email</label>
+                <label htmlFor="forgot-email" className="text-white/90 text-[15px] font-[650]">Email</label>
                 <input
+                  id="forgot-email"
                   type="email"
                   name="email"
                   value={forgotForm.email}
@@ -749,8 +788,9 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
           {mode === 'forgot' && step === 2 && (
             <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleForgotVerifyOtp}>
               <div className="flex flex-col gap-1.5">
-                <label className="text-white/90 text-[15px] font-[650]">OTP</label>
+                <label htmlFor="forgot-otp" className="text-white/90 text-[15px] font-[650]">OTP</label>
                 <input
+                  id="forgot-otp"
                   type="text"
                   maxLength="4"
                   value={otp}
@@ -790,16 +830,18 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                 </Button>
               </div>
 
-              <p
+              <button
+                type="button"
                 onClick={handleForgotResendOtp}
-                className={`text-center text-white/70 text-[14px] mt-2 font-[650] tracking-wider transition-colors ${
+                disabled={resendCooldown > 0 || isSubmitting}
+                className={`text-center text-white/70 text-[14px] mt-2 font-[650] tracking-wider transition-colors bg-transparent border-0 p-0 cursor-pointer ${
                   resendCooldown > 0 || isSubmitting
                     ? 'opacity-50 cursor-not-allowed'
-                    : 'cursor-pointer hover:text-white'
+                    : 'hover:text-white'
                 }`}
               >
                 {resendCooldown > 0 ? `RESEND CODE (${resendCooldown}s)` : 'RESEND CODE'}
-              </p>
+              </button>
 
               <button
                 type="button"
@@ -818,9 +860,10 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
           {mode === 'forgot' && step === 3 && (
             <form className="flex flex-col gap-4 px-[16px]" style={{ padding: '10px 20px' }} onSubmit={handleForgotReset}>
               <div className="flex flex-col gap-1.5">
-                <label className="text-white/90 text-[15px] font-[650]">New Password</label>
+                <label htmlFor="forgot-newPassword" className="text-white/90 text-[15px] font-[650]">New Password</label>
                 <div className="relative">
                   <input
+                    id="forgot-newPassword"
                     type={showPassword ? "text" : "password"}
                     name="password"
                     value={forgotForm.password}
@@ -833,6 +876,8 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors flex items-center justify-center"
                   >
                     {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
@@ -841,9 +886,10 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-white/90 text-[15px] font-[650]">Confirm New Password</label>
+                <label htmlFor="forgot-confirmNewPassword" className="text-white/90 text-[15px] font-[650]">Confirm New Password</label>
                 <div className="relative">
                   <input
+                    id="forgot-confirmNewPassword"
                     type={showConfirmPassword ? "text" : "password"}
                     name="confirmPassword"
                     value={forgotForm.confirmPassword}
@@ -856,6 +902,8 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                    aria-pressed={showConfirmPassword}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors flex items-center justify-center"
                   >
                     {showConfirmPassword ? <Eye size={18} /> : <EyeOff size={18} />}
