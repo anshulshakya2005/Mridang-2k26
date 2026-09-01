@@ -2,7 +2,6 @@ import { useRef, useState,useEffect } from "react";
 import { flushSync } from "react-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import starNightImage from "../assets/events/event1.png";
 import  EVENT from "../assets/events/EVENTS.png";
 import mridang from "../assets/events/Group 3.png";
 import "./Events.css";
@@ -12,6 +11,7 @@ import AuthModal from "../components/AuthModal";
 import { useAuth } from "../context/AuthContext";
 import { registerForEvent } from "../lib/authApi";
 import { useScrollLock } from "../hooks/useScrollLock";
+import { getEventPosterUrl } from "../utils/cloudinary";
 /* Each entry carries an explicit `id`, used as the React key for the grid.
 
    The key used to be `${event.title}-${index}`, and the titles here are NOT
@@ -23,81 +23,307 @@ import { useScrollLock } from "../hooks/useScrollLock";
    `id` is presentation only. What identifies an event to the backend is still
    `title`, sent as eventTitle by handleSubmit and validated server-side, so
    adding this changes nothing about registration. */
+
 const events = [
   {
-    id: "star-night-1",
-    title: "STAR-NIGHT",
-    image: starNightImage,
-    prize: "₹45,000/-",
-    fee: "₹1399",
+    id: "rang-e-rivayat",
+    title: "RANG-E-RIVAYAT",
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/artexhibitionimage.png",
+    prizes: {
+      first: "₹10,000",
+      second: "₹8,000", 
+      third: "₹7,000",
+      total: "₹25,000"
+    },
+    fee: "Walk-in participation",
+    format: "Individual",
+    description: "A vibrant art exhibition showcasing traditional and contemporary artistic expressions through paintings, sculptures, and mixed media",
+    rules: [
+      "Walk-in event open to all fest participants",
+      "Artwork must be original and created by the participant",
+      "Multiple categories: Traditional, Contemporary, Digital Art",
+      "Judging based on creativity, technique, and originality",
+      "Art supplies to be brought by participants"
+    ],
+    eventType: "internal"
   },
   {
-    id: "battle-of-bands-1",
+    id: "andaaz-fashion-show",
+    title: "ANDAAZ",
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/fashionshowimage.png",
+    prizes: {
+      first: "₹2,500",
+      second: "₹2,500",
+      total: "₹5,000"
+    },
+    fee: "As finalized separately",
+    format: "Walk-in participation",
+    description: "The ultimate fashion and style competition celebrating creativity, confidence, and runway presence",
+    rules: [
+      "Walk-in event format",
+      "Outsiders cannot travel solely to attend Fashion Show",
+      "Outsiders already entering the fest may participate",
+      "After Round 1, 10 participants are shortlisted", 
+      "Approximately 1-hour slot duration",
+      "Original outfits and creative styling encouraged"
+    ],
+    eventType: "internal"
+  },
+  {
+    id: "raqs-e-taal",
+    title: "RAQS-E-TAAL",
+    image: getEventPosterUrl("raqs-e-taal"),
+    prizes: {
+      first: "₹20,000",
+      second: "₹15,000",
+      third: "₹10,000", 
+      total: "₹45,000"
+    },
+    fee: "₹800",
+    format: "Team (2-8 members)",
+    description: "Dance competition showcasing classical, folk, contemporary and fusion dance forms with creative choreography",
+    rules: [
+      "Team size: 2-8 members",
+      "Total performances: 14",
+      "Performance duration: approximately 10 minutes",
+      "Event slot: approximately 2.5 hours",
+      "All dance forms welcome: Classical, Folk, Contemporary, Fusion",
+      "Original choreography required",
+      "Props and costumes allowed with prior approval"
+    ],
+    eventType: "external",
+    participantCapacity: "To be finalized against final schedule"
+  },
+  {
+    id: "kalamkar",
+    title: "KALAMKAR",
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/rapimage.png",
+    prizes: {
+      first: "₹10,000",
+      second: "₹8,000",
+      third: "₹7,000",
+      total: "₹25,000"
+    },
+    fee: "₹300",
+    format: "Team/Group (1-2 members)",
+    description: "Rap and hip-hop showcase celebrating lyrical prowess, flow, and original musical composition",
+    rules: [
+      "Team size: 1-2 members",
+      "Total performances: 14",
+      "Outside performances: 5 (max 10 outside participants)",
+      "Performance time: approximately 7 minutes",
+      "Event duration: approximately 2 hours",
+      "Original compositions preferred",
+      "Backing tracks allowed",
+      "Explicit content subject to review"
+    ],
+    eventType: "external"
+  },
+  {
+    id: "battle-of-bands",
     title: "BATTLE OF BANDS",
-    image: starNightImage,
-    prize: "₹45,000/-",
-    fee: "₹1399",
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/battleofbandsimage.png",
+    prizes: {
+      first: "₹22,000",
+      second: "₹15,000",
+      third: "₹13,000",
+      total: "₹50,000"
+    },
+    fee: "₹1,200",
+    format: "Band/Team (4-10 members)",
+    description: "The ultimate musical showdown for bands to showcase their talent, originality, and stage presence",
+    rules: [
+      "Total bands: 12",
+      "Outside bands: 5 (max 50 outside participants)",
+      "Band size: 4-10 members",
+      "Performance slot: approximately 4 hours",
+      "Band performance time: 20 minutes",
+      "Sponsor/brand component: 20 minutes",
+      "Original compositions preferred",
+      "All instruments allowed"
+    ],
+    eventType: "external"
   },
   {
-    id: "dancers-den-1",
-    title: "DANCERS DEN",
-    image: starNightImage,
-    prize: "₹45,000/-",
-    fee: "₹1399",
+    id: "raag-samarpan",
+    title: "RAAG SAMARPAN",
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/raagimage.png",
+    prizes: {
+      first: "₹6,000",
+      second: "₹4,000",
+      total: "₹10,000"
+    },
+    fee: "₹500",
+    format: "Solo/Group",
+    description: "Classical music competition honoring traditional Indian musical heritage through vocal and instrumental performances",
+    rules: [
+      "Solo or group performance (max 4 members)",
+      "Performance time: 10-15 minutes",
+      "Classical instruments and vocals",
+      "Traditional ragas preferred",
+      "Fusion with classical base allowed",
+      "Accompanists allowed"
+    ],
+    eventType: "internal"
   },
   {
-    id: "rap-showcase-1",
-    title: "RAP SHOWCASE",
-    image: starNightImage,
-    prize: "₹45,000/-",
-    fee: "₹1399",
-  },
-
-  // Row 2
-  {
-    id: "star-night-2",
-    title: "STAR-NIGHT",
-    image: starNightImage,
-    prize: "₹45,000/-",
-    fee: "₹1399",
-  },
-  {
-    id: "battle-of-bands-2",
-    title: "BATTLE OF BANDS",
-    image: starNightImage,
-    prize: "₹45,000/-",
-    fee: "₹1399",
+    id: "rangmanch",
+    title: "RANGMANCH",
+    image: getEventPosterUrl("rangmanch"),
+    prizes: {
+      working: "To be announced",
+      total: "₹15,000"
+    },
+    fee: "₹600",
+    format: "Team",
+    description: "Theatre and skit competition bringing stories to life through dramatic performances and creative storytelling",
+    rules: [
+      "Team size: 5-15 members",
+      "Performance time: 15-20 minutes",
+      "Props and costumes allowed",
+      "Original scripts encouraged",
+      "Social themes preferred",
+      "Comedy and drama both welcome"
+    ],
+    eventType: "internal"
   },
   {
-    id: "dancers-den-2",
-    title: "DANCERS DEN",
-    image: starNightImage,
-    prize: "₹45,000/-",
-    fee: "₹1399",
+    id: "alfaz",
+    title: "ALFAZ",
+    image: getEventPosterUrl("alfaz"),
+    prizes: {
+      first: "₹10,000",
+      second: "₹8,000", 
+      third: "₹7,000",
+      total: "₹25,000"
+    },
+    fee: "₹300",
+    format: "Solo",
+    description: "Poetry and spoken word competition celebrating the power of language through Kavi Sammelan and Mushaira",
+    rules: [
+      "Solo participation event",
+      "Total performance slots: 12",
+      "Outside participation: 5 (max 5 outside participants)",
+      "Event structure: 30-minute Mushaira + 1.5-hour Kavi Sammelan",
+      "Performance time: 7 minutes per performance",
+      "Original compositions only",
+      "Multiple languages accepted: Hindi, Urdu, English"
+    ],
+    eventType: "external"
   },
   {
-    id: "rap-showcase-2",
-    title: "RAP SHOWCASE",
-    image: starNightImage,
-    prize: "₹45,000/-",
-    fee: "₹1399",
+    id: "ishtehaar",
+    title: "ISHTEHAAR",
+    image: getEventPosterUrl("ishtehaar"),
+    prizes: {
+      first: "₹3,000",
+      second: "₹2,000",
+      third: "₹1,000",
+      total: "₹6,000"
+    },
+    fee: "₹400",
+    format: "Team (2-5 members)",
+    description: "Creative advertising and marketing competition for innovative campaigns and brand strategies",
+    rules: [
+      "Team size: 2-5 members",
+      "Presentation time: 8 minutes",
+      "Digital submissions required",
+      "Real or fictional brands allowed",
+      "Creative concept and execution judged",
+      "Multimedia presentations encouraged"
+    ],
+    eventType: "internal"
   },
-
-  // Row 3
   {
-    id: "star-night-3",
-    title: "STAR-NIGHT",
-    image: starNightImage,
-    prize: "₹45,000/-",
-    fee: "₹1399",
+    id: "mehfil-e-mridang",
+    title: "MEHFIL-E-MRIDANG",
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788261187/qawaliimage.png",
+    prizes: {
+      working: "To be announced",
+      total: "₹20,000"
+    },
+    fee: "₹800",
+    format: "Group",
+    description: "Grand Qawwali evening featuring soulful performances and collaborative musical expressions",
+    rules: [
+      "Group participation (4-8 members)",
+      "Performance time: 12 minutes",
+      "Traditional Qawwali preferred",
+      "Fusion with Qawwali base allowed",
+      "Tabla and harmonium required",
+      "Collaborative performances encouraged"
+    ],
+    eventType: "internal"
   },
   {
-    id: "battle-of-bands-3",
-    title: "BATTLE OF BANDS",
-    image: starNightImage,
-    prize: "₹45,000/-",
-    fee: "₹1399",
+    id: "murder-mystery",
+    title: "MURDER MYSTERY",
+    image: getEventPosterUrl("murder-mystery"),
+    prizes: {
+      first: "₹2,000",
+      second: "₹1,500",
+      third: "₹1,000",
+      total: "₹4,500"
+    },
+    fee: "₹300",
+    format: "Team (3-4 members)",
+    description: "Interactive mystery-solving competition testing analytical, deductive, and collaborative problem-solving skills",
+    rules: [
+      "Team size: 3-4 members",
+      "Multiple rounds of clue-solving",
+      "Time-bound challenges",
+      "No external help or devices allowed",
+      "Logical reasoning and teamwork essential",
+      "Interactive gameplay format"
+    ],
+    eventType: "internal"
   },
+  {
+    id: "plot-twist",
+    title: "PLOT TWIST",
+    image: getEventPosterUrl("plot-twist"),
+    prizes: {
+      first: "₹2,000",
+      second: "₹1,500",
+      third: "₹1,000", 
+      total: "₹4,500"
+    },
+    fee: "₹400",
+    format: "Individual/Team (max 3)",
+    description: "Creative storytelling competition with unexpected narrative challenges and spontaneous plot elements",
+    rules: [
+      "Individual or team participation (max 3 members)",
+      "Story duration: 10 minutes",
+      "Surprise elements will be provided during competition",
+      "Adaptability and creativity are key",
+      "Improvisation skills essential",
+      "Multiple storytelling formats allowed"
+    ],
+    eventType: "internal"
+  },
+  {
+    id: "e-sports-championship",
+    title: "E-SPORTS CHAMPIONSHIP",
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/fifaimage.png",
+    prizes: {
+      first: "₹1,000",
+      second: "₹1,000",
+      third: "₹1,000",
+      total: "₹3,000"
+    },
+    fee: "₹500",
+    format: "Team (5 members per team, varies by game)",
+    description: "Ultimate gaming tournament featuring popular esports titles and competitive gaming across multiple platforms",
+    rules: [
+      "Team size: 5 members per team (varies by game)",
+      "Multiple game categories: PUBG Mobile, Valorant, CS2, FIFA",
+      "Knockout tournament format",
+      "Own devices required for mobile games",
+      "Fair play and anti-cheat policies strictly enforced",
+      "Substitutes allowed with prior registration"
+    ],
+    eventType: "internal"
+  }
 ];
 
 export default function Events() {
@@ -712,28 +938,32 @@ const closeModal = () => {
           key={event.id}
         >
 
-          <h2 className="event-card-title">
-            {event.title}
-          </h2>
-
           <img
             className="event-image"
             src={event.image}
             alt={event.title}
           />
 
+          <h2 className="event-card-title">
+            {event.title}
+          </h2>
+
           <div className="event-details">
 <div className="event-detail-row">
   <span>Prize Pool</span>
   <span className="event-dash">-</span>
-  <strong>{event.prize}</strong>
+  <strong>{event.prizes?.total || event.prize || "TBA"}</strong>
 </div>
 <div className="event-detail-row">
   <span>Registration Fee</span>
   <span className="event-dash">-</span>
  <strong className="event-fee">
-  {event.fee} /<br className="fee-break" />
-  band
+  {event.fee} {event.format && (
+    <>/<br className="fee-break" />
+    {event.format.toLowerCase().includes('team') ? 'team' : 
+     event.format.toLowerCase().includes('band') ? 'band' : 'participant'}
+    </>
+  )}
 </strong>
 </div>
 
@@ -818,9 +1048,7 @@ const closeModal = () => {
             <strong>
               {selectedEvent?.title}
             </strong>{" "}
-            is a high-energy musical showdown where bands go head-to-head,
-            competing through live performances, creativity, stage presence,
-            and musical skill to claim the title of the ultimate band.
+            {selectedEvent?.description || "Event description will be displayed here."}
           </p>
 
 
@@ -829,41 +1057,66 @@ const closeModal = () => {
           </h3>
 
           <div className="modal-prizes">
+            {selectedEvent?.prizes?.first && (
+              <div className="modal-prize-row">
+                <span>• 1st PLACE</span>
+                <span className="modal-prize-dash">-</span>
+                <strong>{selectedEvent.prizes.first}</strong>
+              </div>
+            )}
+            
+            {selectedEvent?.prizes?.second && (
+              <div className="modal-prize-row">
+                <span>• 2nd PLACE</span>
+                <span className="modal-prize-dash">-</span>
+                <strong>{selectedEvent.prizes.second}</strong>
+              </div>
+            )}
+            
+            {selectedEvent?.prizes?.third && (
+              <div className="modal-prize-row">
+                <span>• 3rd PLACE</span>
+                <span className="modal-prize-dash">-</span>
+                <strong>{selectedEvent.prizes.third}</strong>
+              </div>
+            )}
+            
+            {selectedEvent?.prizes?.working && !selectedEvent?.prizes?.first && (
+              <div className="modal-prize-row">
+                <span>• PRIZE POOL</span>
+                <span className="modal-prize-dash">-</span>
+                <strong>{selectedEvent.prizes.working}</strong>
+              </div>
+            )}
 
-            <div className="modal-prize-row">
-              <span>• FIRST</span>
+            <div className="modal-prize-row modal-prize-total">
+              <span>• TOTAL POOL</span>
               <span className="modal-prize-dash">-</span>
-              <strong>₹20,000/-</strong>
-            </div>
-
-            <div className="modal-prize-row">
-              <span>• SECOND</span>
-              <span className="modal-prize-dash">-</span>
-              <strong>₹15,000/-</strong>
-            </div>
-
-            <div className="modal-prize-row">
-              <span>• THIRD</span>
-              <span className="modal-prize-dash">-</span>
-              <strong>₹10,000/-</strong>
+              <strong>{selectedEvent?.prizes?.total || selectedEvent?.prize || "TBA"}</strong>
             </div>
 
           </div>
 
 
           <h3 className="eligibility-heading">
-            Eligibility & Rules
+            Event Details & Rules
           </h3>
 
           <div className="event-rules">
+            
+            {selectedEvent?.format && (
+              <p>• <strong>Format:</strong> {selectedEvent.format}</p>
+            )}
+            
+            <p>• <strong>Registration Fee:</strong> {selectedEvent?.fee || "TBA"}</p>
+            
+            {selectedEvent?.eventType && (
+              <p>• <strong>Event Type:</strong> {selectedEvent.eventType === 'external' ? 'External participation allowed' : 'Internal event'}</p>
+            )}
 
-            <p>• Total bands: 12.</p>
-
-            <p>• Band size: 4-10 members.</p>
-
-            <p>• Performance Timing: 20 minutes per band.</p>
-
-            <p>• Registration Fee: ₹1200/- per band.</p>
+            {selectedEvent?.rules?.map((rule, index) => (
+              <p key={index}>• {rule}</p>
+            )) || <p>• Event rules will be displayed here.</p>}
 
           </div>
 
