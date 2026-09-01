@@ -1575,9 +1575,57 @@ export default function HeroSection() {
       if (until > gestureEndsAt) gestureEndsAt = until;
     };
 
+    /* Can this wheel event scroll something it is actually pointing at?
+
+       Both wheel handlers below preventDefault whenever the shared lock is held,
+       which is what keeps the page pinned behind an overlay. The problem is that
+       an overlay can have a scrollable panel of its OWN -
+       CampusAmbassadorPopup renders inside this hero and its dialog is
+       `max-height: min(760px, 100dvh - 40px); overflow-y: auto` - so blocking
+       every wheel event also blocked scrolling within the popup. Wherever its
+       content overflowed, the wheel did nothing at all.
+
+       So before swallowing an event, walk up from its target looking for a
+       scrollable ancestor with room left to move in the wheel's direction. If
+       there is one, the event is that panel's business and is left alone. The
+       "room left" part matters: at the end of a panel's scroll the event has to
+       go back to being swallowed, or it would chain out to the page and scroll
+       the background behind the overlay.
+
+       Only consulted while the lock is held, so unlocked hero stepping keeps its
+       existing behaviour exactly. */
+    const canScrollInside = (event) => {
+      const delta = event.deltaY;
+      if (!delta) return false;
+
+      let node = event.target instanceof Element ? event.target : null;
+
+      while (node && node !== document.body && node !== document.documentElement) {
+        const overflowY = getComputedStyle(node).overflowY;
+
+        if (
+          (overflowY === "auto" || overflowY === "scroll") &&
+          node.scrollHeight > node.clientHeight
+        ) {
+          /* 1px of tolerance: scrollTop is fractional at non-integer zoom and
+             on high-DPI displays, so an exact comparison never reports "at the
+             bottom" and the last event would leak to the page. */
+          const atTop = node.scrollTop <= 0;
+          const atBottom =
+            node.scrollTop + node.clientHeight >= node.scrollHeight - 1;
+
+          if (delta < 0 ? !atTop : !atBottom) return true;
+        }
+
+        node = node.parentElement;
+      }
+
+      return false;
+    };
+
     const onWheel = (event) => {
       if (isScrollLocked()) {
-        event.preventDefault();
+        if (!canScrollInside(event)) event.preventDefault();
         return;
       }
 
@@ -1656,9 +1704,21 @@ export default function HeroSection() {
 
     /* While a step is animating, swallow any wheel event outright. Without this
        the tween and the browser can both be scrolling at once, which lands the
-       page somewhere between two stops. */
+       page somewhere between two stops.
+
+       The scroll-locked case defers to canScrollInside for the same reason as
+       onWheel above: an overlay's own scrollable panel must keep working. The
+       `animating` case does NOT - a hero tween is in flight and nothing should
+       be competing with it, and no overlay is open during one anyway. */
     const onWheelCapture = (event) => {
-      if (animating || isScrollLocked()) event.preventDefault();
+      if (animating) {
+        event.preventDefault();
+        return;
+      }
+
+      if (isScrollLocked() && !canScrollInside(event)) {
+        event.preventDefault();
+      }
     };
 
     window.addEventListener("wheel", onWheelCapture, { passive: false, capture: true });

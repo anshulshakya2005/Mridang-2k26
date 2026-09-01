@@ -1,4 +1,3 @@
-import React from "react";
 import Navbar from "../components/Navbar";
 import "./Schedule.css";
 import Footer from "../components/Footer";
@@ -145,8 +144,11 @@ function ScheduleCard({ day }) {
       <div className="schedule-divider"></div>
 
       <div className="schedule-events">
-        {day.events.map((event, index) => (
-          <div className="schedule-event" key={index}>
+        {day.events.map((event) => (
+          <div
+            className="schedule-event"
+            key={`${event.time}-${event.name}`}
+          >
             <p className="schedule-time">{event.time}</p>
 
             <p className="schedule-event-name">
@@ -166,10 +168,15 @@ function Schedule() {
 
       <main className="schedule-page">
         <div className="schedule-container">
-          {scheduleData.map((day, index) => (
+          {/* Keyed on day.day ("DAY-1".."DAY-4"), which is unique across
+              scheduleData, rather than on the array index. This list is static and
+              never filtered, so the index was not actually causing a bug - but a
+              stable key means it still won't if the schedule ever becomes
+              filterable or reorderable. */}
+          {scheduleData.map((day) => (
             <ScheduleCard
               day={day}
-              key={`${day.month}-${day.date}-${index}`}
+              key={day.day}
             />
           ))}
         </div>

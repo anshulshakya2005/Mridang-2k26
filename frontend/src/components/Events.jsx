@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -12,26 +12,41 @@ import AuthModal from "../components/AuthModal";
 import { useAuth } from "../context/AuthContext";
 import { registerForEvent } from "../lib/authApi";
 import { useScrollLock } from "../hooks/useScrollLock";
+/* Each entry carries an explicit `id`, used as the React key for the grid.
+
+   The key used to be `${event.title}-${index}`, and the titles here are NOT
+   unique - the same four events repeat across three rows as placeholder content -
+   so uniqueness rested entirely on the array index. The grid is filtered by the
+   search box, which shifts every index as the user types, so React was matching
+   a card against a different event's previous state on each keystroke.
+
+   `id` is presentation only. What identifies an event to the backend is still
+   `title`, sent as eventTitle by handleSubmit and validated server-side, so
+   adding this changes nothing about registration. */
 const events = [
   {
+    id: "star-night-1",
     title: "STAR-NIGHT",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "battle-of-bands-1",
     title: "BATTLE OF BANDS",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "dancers-den-1",
     title: "DANCERS DEN",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "rap-showcase-1",
     title: "RAP SHOWCASE",
     image: starNightImage,
     prize: "₹45,000/-",
@@ -40,24 +55,28 @@ const events = [
 
   // Row 2
   {
+    id: "star-night-2",
     title: "STAR-NIGHT",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "battle-of-bands-2",
     title: "BATTLE OF BANDS",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "dancers-den-2",
     title: "DANCERS DEN",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "rap-showcase-2",
     title: "RAP SHOWCASE",
     image: starNightImage,
     prize: "₹45,000/-",
@@ -66,12 +85,14 @@ const events = [
 
   // Row 3
   {
+    id: "star-night-3",
     title: "STAR-NIGHT",
     image: starNightImage,
     prize: "₹45,000/-",
     fee: "₹1399",
   },
   {
+    id: "battle-of-bands-3",
     title: "BATTLE OF BANDS",
     image: starNightImage,
     prize: "₹45,000/-",
@@ -644,11 +665,11 @@ const closeModal = () => {
 
     <div className="events-grid">
 
-      {filteredEvents.map((event, index) => (
+      {filteredEvents.map((event) => (
 
         <div
           className="event-card"
-          key={`${event.title}-${index}`}
+          key={event.id}
         >
 
           <h2 className="event-card-title">

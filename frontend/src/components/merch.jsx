@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { useScrollLock } from "../hooks/useScrollLock";
 import img1 from "../assets/merch/img1.png";
 import img2 from "../assets/merch/image.png";
 import shirt from "../assets/merch/shirt.png";
@@ -475,11 +476,29 @@ if (rotationTimerRef.current) {
     };
   }, []);
 
+  /* ── Page scroll lock ────────────────────────────────────────
+     The shared reference-counted lock, not a local
+     `document.body.style.overflow = "hidden"`.
+
+     This used to capture the previous overflow and restore it on close, which is
+     the exact pattern useScrollLock exists to replace. Two problems with doing it
+     locally: it only touched `body` while the shared lock sets `html` AND `body`
+     and additionally pins the scroll offset (needed because this app lets body's
+     overflow propagate to the viewport, so overflow alone does not reliably stop
+     the wheel); and because it restored a captured value, closing this modal
+     while another overlay was still open wrote back the value it happened to
+     capture, either freeing the page underneath a live overlay or leaving it
+     frozen with nothing open.
+
+     The counter handles overlap in any order: the page unlocks only once every
+     overlay has released. Both modals on this page are declared here, so the
+     payment dialog holds its own lock rather than depending on the shop sheet
+     beneath it keeping one. */
+  useScrollLock(isShopModalOpen);
+  useScrollLock(isPaymentModalOpen);
+
   useEffect(() => {
     if (!isShopModalOpen) return undefined;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -490,7 +509,6 @@ if (rotationTimerRef.current) {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isShopModalOpen]);

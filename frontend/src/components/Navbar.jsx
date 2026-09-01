@@ -80,8 +80,15 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close the profile dropdown when clicking outside it
+  /* Close the profile dropdown when clicking outside it.
+
+     Gated on isProfileMenuOpen: this used to mount on [] and so stayed attached
+     to the document for the entire page lifetime, running a ref check on every
+     mousedown anywhere on the site even though it can only ever do something
+     while the menu is open. The Escape effect above already gates this way. */
   useEffect(() => {
+    if (!isProfileMenuOpen) return undefined;
+
     const handleClickOutside = (e) => {
       if (
         profileMenuRef.current &&
@@ -94,13 +101,23 @@ export default function Navbar() {
     document.addEventListener("mousedown", handleClickOutside);
     return () =>
       document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [isProfileMenuOpen]);
 
   const handleLogout = async () => {
     setIsProfileMenuOpen(false);
 
     try {
       await logout();
+    } catch {
+      /* Swallowed deliberately. try/finally with no catch left the rejection
+         unhandled: authApi's logout throws on a failed request, and this runs
+         from a click handler, so the rejection escaped as an unhandled promise
+         rejection with nothing to catch it.
+
+         There is nothing useful to show the user either way - AuthContext has
+         already cleared local auth state, so they ARE signed out on this device,
+         and the navigate below still runs. A failed server-side logout is the
+         server's problem, not something to block the user on. */
     } finally {
       navigate("/");
     }
@@ -161,6 +178,9 @@ export default function Navbar() {
 
     try {
       await logout();
+    } catch {
+      /* Same as handleLogout above: local state is already cleared, so a failed
+         request must not surface as an unhandled rejection. */
     } finally {
       navigate("/");
     }

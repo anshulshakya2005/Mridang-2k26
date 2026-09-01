@@ -49,7 +49,12 @@ export default function CampusPortal() {
     const signOut = async () => {
         setAccount(null);
         setLogin({ username: "", password: "" });
-        try { await portalLogout(); } finally { clearPortalToken(); setAccount(null); }
+        /* The catch is required, not decorative: campusAmbassadorApi's request
+           throws on a failed response, and portalLogout re-throws after its own
+           finally. From a click handler that surfaced as an unhandled rejection.
+           Nothing to report - the token is discarded either way, so the tab holds
+           no usable session regardless of what the server said. */
+        try { await portalLogout(); } catch { /* ignored */ } finally { clearPortalToken(); setAccount(null); }
     };
 
     if (!checked) return <div className="ca-page ca-portal-page"><div className="ca-loading ca-centered">Checking portal session…</div></div>;

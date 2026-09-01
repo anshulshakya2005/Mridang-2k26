@@ -75,6 +75,27 @@ export default function AdminRegistrations({ filters, onAuthError }) {
         }
     };
 
+    /* downloadCsv is async and throws - on a 401, on a 5xx, or on a dropped
+       connection. Called bare in onClick the rejection went nowhere: the button
+       simply appeared dead, with no message and nothing in the console, which is
+       indistinguishable from a broken button. An expired session was the most
+       likely cause and the one most worth handling, since the fix is to sign in
+       again. */
+    const runExport = async () => {
+        setError("");
+
+        try {
+            await exportRegistrationsCsv({
+                event,
+                paymentStatus,
+                search: debouncedSearch,
+            });
+        } catch (err) {
+            if (err.status === 401) return onAuthError();
+            setError(err.message || "Could not generate the export.");
+        }
+    };
+
     const fullName = (r) =>
         [r.firstName, r.middleName, r.lastName].filter(Boolean).join(" ");
 
@@ -91,13 +112,7 @@ export default function AdminRegistrations({ filters, onAuthError }) {
                 <button
                     type="button"
                     className="adm-btn"
-                    onClick={() =>
-                        exportRegistrationsCsv({
-                            event,
-                            paymentStatus,
-                            search: debouncedSearch,
-                        })
-                    }
+                    onClick={runExport}
                 >
                     EXPORT CSV
                 </button>
