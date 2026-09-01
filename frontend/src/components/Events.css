@@ -1024,6 +1024,23 @@
   border-radius: 10px;
 }
 
+/* =========================================
+   ACTUAL EVENT MODAL IMAGES
+========================================= */
+
+.event-modal-image {
+  width: 100%;
+  height: 150px;
+
+  flex-shrink: 0;
+
+  object-fit: cover;
+  object-position: center;
+
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
 
 /* =========================================
    RIGHT CONTENT
@@ -1171,6 +1188,10 @@
     height: 145px;
   }
 
+  .event-modal-image {
+    height: 145px;
+  }
+
   .event-modal-content h3 {
     font-size: 18px;
   }
@@ -1199,6 +1220,10 @@
   }
 
   .event-modal-image-placeholder {
+    height: 135px;
+  }
+
+  .event-modal-image {
     height: 135px;
   }
 
@@ -2093,6 +2118,11 @@
     height: 115px;
   }
 
+  .event-modal-image {
+    width: 100%;
+    height: 115px;
+  }
+
   .event-modal-content {
     padding:
       18px
@@ -2145,6 +2175,10 @@
   }
 
   .event-modal-image-placeholder {
+    height: 145px;
+  }
+
+  .event-modal-image {
     height: 145px;
   }
 
