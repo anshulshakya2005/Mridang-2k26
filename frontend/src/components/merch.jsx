@@ -136,7 +136,7 @@ const merchItems = [
   },
   {
     id: "right-bottom",
-    image: shirt,
+    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788286190/merch1.png",
     label: "Item 3",
     depth: 13,
     delay: "-2.1s",
