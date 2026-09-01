@@ -2495,9 +2495,9 @@ export default function HeroSection() {
           transition={transitionConfig}
           style={{ pointerEvents: isMerchVertical ? "auto" : "none" }}
         >
-          {/* Mridang Logo - emerges immediately with footer */}
+          {/* Combined Logo Group (Mridang Logo + IIITU Logo - Always 1 unit on the left, slightly overlapping) */}
           <motion.div
-            className="absolute left-[14vw] bottom-[3vh] z-10"
+            className="absolute left-[2vw] bottom-[2.5vh] z-10 flex items-center shrink-0 select-none"
             initial={false}
             animate={{
               opacity: isMerchVertical ? 1 : 0,
@@ -2512,44 +2512,29 @@ export default function HeroSection() {
             <img
               src={mrImg}
               alt="Mridang"
-              className="h-[9vh] lg:h-[16vh] w-auto object-contain"
+              className="h-[9vh] lg:h-[15vh] w-auto object-contain z-10 relative"
               style={{ 
                 filter: "drop-shadow(2px 0 2px rgba(0,0,0,0.9)) drop-shadow(4px 0 4px rgba(0,0,0,0.7))"
               }}
             />
+            <img
+              src={iiituLogo}
+              alt="IIIT Una"
+              className="h-[7.5vh] lg:h-[12.5vh] w-auto object-contain -ml-[3.8vw] lg:-ml-[4.8vw] z-0"
+            />
           </motion.div>
 
-         
-
-          {/* Content Wrapper */}
+          {/* Content Wrapper - Text Centred in middle space */}
           <div
-            className="w-full flex items-center h-full"
-            style={{ paddingLeft: "14vw", paddingRight: "28vw", gap: "5vw" }}
+            className="w-full flex items-center justify-center h-full"
+            style={{
+              paddingLeft: "clamp(160px, 20vw, 240px)",
+              paddingRight: "clamp(200px, 27vw, 320px)",
+            }}
           >
-
-            {/* 1. IIITU Logo sliding in from left to right */}
-            <div className="shrink-0 flex items-center relative" style={{ width: "auto", minWidth: "35vh" }}>
-              {/* IIITU Logo - slides from left to right with fade */}
-              <motion.img
-                src={iiituLogo}
-                alt="IIIT Una"
-                className="h-[12vh] lg:h-[14.5vh] w-auto object-contain"
-                initial={false}
-                animate={{
-                  opacity: isMerchVertical ? 1 : 0
-                }}
-                transition={{
-                  duration: 0.8,
-                  delay: isMerchVertical ? 2 : 0,
-                  ease: "easeOut"
-                }}
-                style={{ minWidth: "27vh"}}
-              />
-            </div>
-
-            {/* 2. Delayed Elements (Slide in from Right) */}
+            {/* Info columns (Slide in from Right) */}
             <motion.div
-              className="flex items-start gap-[4vw] lg:gap-[6vw]"
+              className="flex items-start justify-center gap-[clamp(16px,3vw,44px)] lg:gap-[clamp(24px,4vw,60px)]"
               initial={false}
               animate={{
                 opacity: isMerchVertical ? 1 : 0,
@@ -2562,15 +2547,15 @@ export default function HeroSection() {
               }}
             >
               {/* Column A: IIIT Una Info */}
-              <div className="flex flex-col">
-                <div className="flex flex-col text-white font-serif leading-[1.3]" style={{ fontSize: "1.7vh" }}>
+              <div className="flex flex-col shrink-0">
+                <div className="flex flex-col text-white font-serif leading-[1.3]" style={{ fontSize: "clamp(10px, 1.25vw, 14px)" }}>
                   <span className="font-bold">
                     Indian Institute of<br />
                     Information Technology Una<br />
                     Himachal Pradesh 177209
                   </span>
-                  <span className="font-bold mt-[1.5vh]">Contacts</span>
-                  <div className="flex flex-col text-white/80 font-sans font-light gap-[0.2vh]" style={{ fontSize: "1.5vh" }}>
+                  <span className="font-bold mt-[1vh]">Contacts</span>
+                  <div className="flex flex-col text-white/80 font-sans font-light gap-[0.2vh]" style={{ fontSize: "clamp(9px, 1.1vw, 13px)" }}>
                     <a href="https://mail.google.com/mail/?view=cm&fs=1&to=mridang%40iiitu.ac.in" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">mridang@iiitu.ac.in</a>
                     <a href="https://www.iiitu.ac.in" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">www.iiitu.ac.in</a>
                   </div>
@@ -2578,23 +2563,22 @@ export default function HeroSection() {
               </div>
 
               {/* Column B: Navigations */}
-              <div className="flex flex-col gap-[0.8vh]">
-                <span className="font-serif font-bold text-white mb-[0.2vh]" style={{ fontSize: "1.9vh" }}>Navigations</span>
+              <div className="flex flex-col gap-[0.6vh] shrink-0">
+                <span className="font-serif font-bold text-white mb-[0.2vh]" style={{ fontSize: "clamp(11px, 1.35vw, 15px)" }}>Navigations</span>
                 {FOOTER_NAV_LINKS.map((link) => (
-                  <a key={link.label} href={link.href} className="text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "1.5vh" }}>
+                  <a key={link.label} href={link.href} className="text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "clamp(9px, 1.1vw, 13px)" }}>
                     {link.label}
                   </a>
                 ))}
               </div>
 
               {/* Column C: Socials */}
-              {/* Column C: Socials */}
-              <div className="flex flex-col gap-[1vh]">
-                <span className="font-serif font-bold text-white mb-[0.2vh]" style={{ fontSize: "1.9vh" }}>Socials</span>
+              <div className="flex flex-col gap-[0.8vh] shrink-0">
+                <span className="font-serif font-bold text-white mb-[0.2vh]" style={{ fontSize: "clamp(11px, 1.35vw, 15px)" }}>Socials</span>
 
                 {/* Instagram */}
-                <a href="https://www.instagram.com/mridang_iiitu" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "1.5vh" }}>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                <a href="https://www.instagram.com/mridang_iiitu" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "clamp(9px, 1.1vw, 13px)" }}>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                     <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                     <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
@@ -2603,8 +2587,8 @@ export default function HeroSection() {
                 </a>
 
                 {/* Mail/Website */}
-                <a href="https://mridang.iiitu.ac.in" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "1.5vh" }}>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                <a href="https://mridang.iiitu.ac.in" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "clamp(9px, 1.1vw, 13px)" }}>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                     <polyline points="22,6 12,13 2,6"></polyline>
                   </svg>
@@ -2612,8 +2596,8 @@ export default function HeroSection() {
                 </a>
 
                 {/* YouTube */}
-                <a href="https://youtube.com/@mridangiiitu?si=O-ijH4ndTtcID6if" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "1.5vh" }}>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                <a href="https://youtube.com/@mridangiiitu?si=O-ijH4ndTtcID6if" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/80 font-sans font-light hover:text-white transition-colors" style={{ fontSize: "clamp(9px, 1.1vw, 13px)" }}>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                     <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"></path>
                     <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
                   </svg>
