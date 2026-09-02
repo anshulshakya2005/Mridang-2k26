@@ -2521,7 +2521,7 @@ export default function HeroSection() {
 
           {/* ChatGPT Logo - Separate animation with footer text */}
           <motion.div
-            className="absolute left-[6.7vw] bottom-[7vh] z-10 flex items-center shrink-0 select-none"
+            className="absolute left-[6.7vw] bottom-[7vh] z-0 flex items-center shrink-0 select-none"
             initial={false}
             animate={{
               opacity: isMerchVertical ? 1 : 0,
