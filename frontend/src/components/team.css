@@ -1,0 +1,1180 @@
+@import url("https://fonts.googleapis.com/css2?family=Allura&display=swap");
+
+/* =========================================================
+   ABOUT PAGE
+========================================================= */
+
+.about-page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+
+  color: white;
+
+  overflow-x: hidden;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(72, 0, 0, 0.82) 0%,
+      rgba(48, 0, 0, 0.94) 50%,
+      rgba(34, 0, 0, 0.98) 100%
+    );
+}
+
+
+/* Optional background texture */
+
+.about-page::before {
+  content: "";
+
+  position: fixed;
+  inset: 0;
+
+  z-index: 0;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      circle at 50% 15%,
+      rgba(148, 0, 0, 0.22),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 20% 70%,
+      rgba(116, 0, 0, 0.18),
+      transparent 40%
+    );
+
+  opacity: 0.9;
+}
+
+
+.about-main {
+  position: relative;
+  z-index: 1;
+
+  width: 100%;
+  padding-top: 110px;
+}
+
+
+
+/* =========================================================
+   ABOUT IIITU
+========================================================= */
+
+.about-intro {
+  width: min(92%, 1320px);
+
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: 46% 54%;
+
+  align-items: center;
+
+  gap: 55px;
+
+  padding: 30px 0 55px;
+}
+
+
+.about-intro-content {
+  max-width: 580px;
+}
+
+
+.about-intro-content h1 {
+  margin: 0 0 24px;
+
+  color: #fff;
+
+  font-family: "Dorsa", sans-serif;
+
+  font-size: clamp(52px, 5vw, 78px);
+
+  font-weight: 400;
+
+  line-height: 0.9;
+
+  letter-spacing: 1px;
+}
+
+
+.about-intro-content p {
+  margin: 0 0 22px;
+
+  font-size: 17px;
+
+  line-height: 1.45;
+
+  font-weight: 300;
+
+  letter-spacing: 0.15px;
+
+  color: rgba(255, 255, 255, 0.88);
+}
+
+
+.about-campus-image {
+  width: 100%;
+
+  overflow: hidden;
+
+  border-radius: 18px;
+
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.18);
+}
+
+
+.about-campus-image img {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  aspect-ratio: 1.52 / 1;
+
+  object-fit: cover;
+
+  transition:
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.8s ease;
+}
+
+
+.about-campus-image:hover img {
+  transform: scale(1.035);
+
+  filter: brightness(1.06);
+}
+
+
+
+/* =========================================================
+   GENERAL SECTION TITLE
+========================================================= */
+
+.about-section-title {
+  margin: 0;
+
+  text-align: center;
+
+  font-size: 23px;
+
+  font-weight: 400;
+
+  color: rgba(255, 255, 255, 0.91);
+}
+
+
+
+/* =========================================================
+   FACULTY
+========================================================= */
+
+.faculty-section {
+  width: min(94%, 1380px);
+
+  margin: 0 auto;
+
+  padding: 0 0 55px;
+}
+
+
+.faculty-grid {
+  margin-top: 45px;
+
+  display: grid;
+
+  grid-template-columns: repeat(5, 1fr);
+
+  gap: 45px;
+
+  align-items: start;
+}
+
+
+
+/* =========================================================
+   PROFILE CARD
+========================================================= */
+
+.about-profile-card {
+  min-width: 0;
+
+  text-align: center;
+}
+
+
+/*
+  Keeps every faculty circle vertically centred on the same line,
+  even when the middle Director circle is larger.
+*/
+.profile-image-stage {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.faculty-grid .profile-image-stage {
+  height: 240px;
+}
+
+
+.about-profile-image {
+  width: min(100%, 190px);
+
+  aspect-ratio: 1;
+
+  margin: auto;
+
+  border: 2px solid rgba(255, 255, 255, 0.95);
+
+  border-radius: 50%;
+
+  overflow: hidden;
+
+  background:
+    rgba(35, 0, 0, 0.6);
+
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s ease,
+    border-color 0.45s ease;
+}
+
+
+/* Featured middle faculty member (Director) */
+.faculty-grid .featured-faculty .about-profile-image {
+  width: min(100%, 240px);
+}
+
+
+/* All faculty names stay aligned below the shared image stage. */
+.faculty-grid .about-profile-card h3 {
+  margin-top: 18px;
+}
+
+
+.faculty-grid .featured-faculty p {
+  font-size: 16px;
+}
+
+
+.about-profile-image img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  display: block;
+
+  transition: transform 0.5s ease;
+}
+
+
+.about-profile-card:hover .about-profile-image {
+  transform: translateY(-8px);
+
+  border-color: #fff;
+
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.28),
+    0 0 25px rgba(255, 255, 255, 0.08);
+}
+
+
+.about-profile-card:hover img {
+  transform: scale(1.07);
+}
+
+
+.about-profile-card h3 {
+  margin: 22px 0 5px;
+
+  color: #fff;
+
+  font-size: 17px;
+
+  font-weight: 500;
+}
+
+
+.about-profile-card p {
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.85);
+
+  font-size: 15px;
+
+  font-weight: 300;
+}
+
+
+
+/* =========================================================
+   STUDENT COORDINATORS + STUDENT TEAM
+========================================================= */
+
+.team-community-section {
+  width: min(96%, 1400px);
+  margin: 0 auto;
+  padding-bottom: 70px;
+}
+
+.team-community-card {
+  width: 100%;
+  padding: 40px 46px 54px;
+
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 38px;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(28, 0, 0, 0.78) 0%,
+      rgba(20, 0, 0, 0.88) 100%
+    );
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   STUDENT COORDINATORS
+========================================================= */
+
+.coordinators-block {
+  width: 100%;
+}
+
+.coordinators-grid {
+  margin-top: 34px;
+
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 34px;
+
+  align-items: start;
+}
+
+.coordinators-grid .profile-image-stage {
+  height: 150px;
+}
+
+.coordinators-grid .about-profile-image {
+  width: 132px;
+}
+
+.coordinators-grid .about-profile-card h3 {
+  margin-top: 12px;
+  font-size: 15px;
+}
+
+.coordinators-grid .about-profile-card p {
+  margin-top: 3px;
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   STUDENT TEAM
+========================================================= */
+
+.student-team-block {
+  width: 100%;
+  margin-top: 52px;
+}
+
+.student-team-title {
+  margin-bottom: 34px;
+}
+
+.student-team-inner-card {
+  width: 100%;
+
+  padding: 28px 22px;
+
+  border-radius: 34px;
+
+  background: rgba(123, 0, 0, 0.76);
+
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.04),
+    0 18px 38px rgba(0, 0, 0, 0.16);
+
+  box-sizing: border-box;
+}
+
+.football-layout {
+  width: 100%;
+
+  margin: auto;
+
+  display: grid;
+
+  grid-template-columns: 120px minmax(0, 1fr) 120px;
+
+  align-items: center;
+
+  gap: 16px;
+}
+
+
+
+/* =========================================================
+   SIDE MEMBERS
+========================================================= */
+
+.side-team {
+  align-self: stretch;
+
+  /* Match the taller football ground */
+  min-height: 1450px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: space-evenly;
+
+  align-items: center;
+}
+
+
+.side-team .football-player {
+  position: relative;
+
+  transform: none;
+}
+
+
+
+/* =========================================================
+   FIELD OUTER WRAPPER
+========================================================= */
+
+.football-field-wrapper {
+  padding: 0;
+
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+
+  border-radius: 28px;
+
+  background: transparent;
+
+  box-shadow: none;
+}
+
+
+
+/* =========================================================
+   FOOTBALL FIELD
+========================================================= */
+
+.football-field {
+  position: relative;
+
+  width: 100%;
+
+  /* Figma uses a much longer portrait-style playground */
+  height: 1450px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(255, 255, 255, 0.9);
+
+  border-radius: 32px;
+
+  background:
+    rgba(114, 0, 0, 0.62);
+}
+
+
+
+/* =========================================================
+   FIELD LINE
+========================================================= */
+
+.field-center-line {
+  position: absolute;
+
+  z-index: 1;
+
+  top: 50%;
+  left: 0;
+
+  width: 100%;
+  height: 1px;
+
+  background:
+    rgba(255, 255, 255, 0.88);
+}
+
+
+.field-center-circle {
+  position: absolute;
+
+  z-index: 1;
+
+  width: 115px;
+  height: 115px;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  border: 1px solid rgba(255, 255, 255, 0.9);
+
+  border-radius: 50%;
+}
+
+
+
+/* =========================================================
+   TOP PENALTY AREA
+========================================================= */
+
+.top-penalty-box {
+  position: absolute;
+
+  z-index: 1;
+
+  width: 55%;
+  height: 160px;
+
+  top: 0;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  border-left: 1px solid rgba(255, 255, 255, 0.85);
+  border-right: 1px solid rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+
+.top-goal-box {
+  position: absolute;
+
+  z-index: 1;
+
+  width: 22%;
+  height: 55px;
+
+  top: 0;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  border-left: 1px solid rgba(255, 255, 255, 0.85);
+  border-right: 1px solid rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+
+  border-radius: 0 0 4px 4px;
+}
+
+
+
+/* =========================================================
+   BOTTOM PENALTY AREA
+========================================================= */
+
+.bottom-penalty-box {
+  position: absolute;
+
+  z-index: 1;
+
+  width: 55%;
+  height: 160px;
+
+  bottom: 0;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  border-left: 1px solid rgba(255, 255, 255, 0.85);
+  border-right: 1px solid rgba(255, 255, 255, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+
+.bottom-goal-box {
+  position: absolute;
+
+  z-index: 1;
+
+  width: 22%;
+  height: 55px;
+
+  bottom: 0;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  border-left: 1px solid rgba(255, 255, 255, 0.85);
+  border-right: 1px solid rgba(255, 255, 255, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.85);
+
+  border-radius: 4px 4px 0 0;
+}
+
+
+
+/* =========================================================
+   FOOTBALL PLAYER
+========================================================= */
+
+.football-player {
+  position: absolute;
+
+  z-index: 3;
+
+  width: 150px;
+
+  text-align: center;
+
+  transform: translate(-50%, -50%);
+}
+
+
+.football-player-image {
+  width: 78px;
+  height: 78px;
+
+  margin: auto;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(255, 255, 255, 0.95);
+
+  border-radius: 16px;
+
+  background: #300;
+
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s ease;
+}
+
+
+.football-player-image img {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+
+  transition: transform 0.5s ease;
+}
+
+
+.football-player p {
+  margin: 10px 0 0;
+
+  white-space: nowrap;
+
+  color: #fff;
+
+  font-size: 18px;
+
+  font-weight: 400;
+}
+
+
+.football-player:hover .football-player-image {
+  transform: translateY(-5px) scale(1.06);
+
+  box-shadow:
+    0 12px 25px rgba(0, 0, 0, 0.35);
+}
+
+
+.football-player:hover img {
+  transform: scale(1.08);
+}
+
+
+
+/* =========================================================
+   FOOTBALL POSITIONS
+   Figma formation:
+   1 / 3 / 4 / 3 / centre line / 2 / 4 / 4 / 1
+========================================================= */
+
+/* Goalkeeper / top */
+.player-top {
+  top: 9%;
+  left: 50%;
+}
+
+
+/* Row 2: 3 players */
+.player-row2-1 {
+  top: 21%;
+  left: 25%;
+}
+
+.player-row2-2 {
+  top: 21%;
+  left: 50%;
+}
+
+.player-row2-3 {
+  top: 21%;
+  left: 75%;
+}
+
+
+/* Row 3: 4 players */
+.player-row3-1 {
+  top: 34%;
+  left: 15%;
+}
+
+.player-row3-2 {
+  top: 34%;
+  left: 38%;
+}
+
+.player-row3-3 {
+  top: 34%;
+  left: 62%;
+}
+
+.player-row3-4 {
+  top: 34%;
+  left: 85%;
+}
+
+
+/* Row 4: 3 players — present in the Figma above the centre line */
+.player-upper-mid-1 {
+  top: 45%;
+  left: 30%;
+}
+
+.player-upper-mid-2 {
+  top: 45%;
+  left: 50%;
+}
+
+.player-upper-mid-3 {
+  top: 45%;
+  left: 70%;
+}
+
+
+/* Below centre line: 2 players */
+.player-mid-1 {
+  top: 59%;
+  left: 40%;
+}
+
+.player-mid-2 {
+  top: 59%;
+  left: 60%;
+}
+
+
+/* Lower row 1: 4 players */
+.player-row4-1 {
+  top: 71%;
+  left: 15%;
+}
+
+.player-row4-2 {
+  top: 71%;
+  left: 38%;
+}
+
+.player-row4-3 {
+  top: 71%;
+  left: 62%;
+}
+
+.player-row4-4 {
+  top: 71%;
+  left: 85%;
+}
+
+
+/* Lower row 2: 4 players */
+.player-row5-1 {
+  top: 84%;
+  left: 15%;
+}
+
+.player-row5-2 {
+  top: 84%;
+  left: 38%;
+}
+
+.player-row5-3 {
+  top: 84%;
+  left: 62%;
+}
+
+.player-row5-4 {
+  top: 84%;
+  left: 85%;
+}
+
+
+/* Goalkeeper / bottom */
+.player-bottom {
+  top: 95%;
+  left: 50%;
+}
+
+
+
+/* =========================================================
+   ENDING TEXT
+========================================================= */
+
+.team-ending-text {
+  width: min(92%, 1300px);
+
+  margin: 58px auto 0;
+
+  text-align: center;
+
+  color: rgba(255, 255, 255, 0.92);
+
+  /* Figma-like thin handwritten script */
+  font-family: "Allura", "Segoe Script", "Brush Script MT", cursive;
+  font-size: clamp(25px, 2vw, 31px);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.15;
+  letter-spacing: 0.15px;
+
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1150px) {
+
+  .about-intro {
+    gap: 35px;
+  }
+
+  .faculty-grid,
+  .coordinators-grid {
+    gap: 28px;
+  }
+
+  .football-layout {
+    grid-template-columns: 90px minmax(0, 1fr) 90px;
+  }
+
+  .side-team {
+    min-height: 1320px;
+  }
+
+  .football-field {
+    height: 1320px;
+  }
+
+  .team-community-card {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .coordinators-grid {
+    gap: 24px;
+  }
+
+  .football-player {
+    width: 125px;
+  }
+
+  .football-player-image {
+    width: 66px;
+    height: 66px;
+
+    border-radius: 14px;
+  }
+
+  .football-player p {
+    font-size: 15px;
+  }
+}
+
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+
+  .about-main {
+    padding-top: 90px;
+  }
+
+  .about-intro {
+    grid-template-columns: 1fr;
+
+    padding-top: 20px;
+  }
+
+  .about-intro-content {
+    max-width: 100%;
+  }
+
+  .about-campus-image {
+    max-width: 700px;
+
+    margin: auto;
+  }
+
+
+  .faculty-grid,
+  .coordinators-grid {
+    grid-template-columns: repeat(3, 1fr);
+
+    row-gap: 42px;
+  }
+
+
+  .faculty-grid .profile-image-stage {
+    height: 210px;
+  }
+
+  .faculty-grid .featured-faculty .about-profile-image {
+    width: min(100%, 210px);
+  }
+
+
+  .team-community-section {
+    width: 94%;
+  }
+
+  .team-community-card {
+    padding: 32px 24px 42px;
+    border-radius: 28px;
+  }
+
+  .student-team-block {
+    margin-top: 42px;
+  }
+
+  .student-team-inner-card {
+    padding: 18px;
+    border-radius: 26px;
+  }
+
+  .football-layout {
+    grid-template-columns: 1fr;
+
+    width: 100%;
+  }
+
+
+  .side-team {
+    display: none;
+  }
+
+
+  .football-field {
+    height: 1120px;
+  }
+
+
+  .football-player-image {
+    width: 62px;
+    height: 62px;
+  }
+
+
+  .football-player p {
+    font-size: 14px;
+  }
+}
+
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+
+  .about-main {
+    padding-top: 80px;
+  }
+
+
+  .about-intro {
+    width: 88%;
+
+    padding-bottom: 45px;
+  }
+
+
+  .about-intro-content h1 {
+    font-size: 58px;
+  }
+
+
+  .about-intro-content p {
+    font-size: 14px;
+
+    line-height: 1.55;
+  }
+
+
+  .about-campus-image {
+    border-radius: 12px;
+  }
+
+
+  .faculty-section {
+    width: 90%;
+  }
+
+
+  .faculty-grid,
+  .coordinators-grid {
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 38px 25px;
+  }
+
+
+  .about-profile-image {
+    width: 125px;
+  }
+
+
+  .faculty-grid .profile-image-stage {
+    height: 150px;
+  }
+
+  .faculty-grid .featured-faculty .about-profile-image {
+    width: 150px;
+  }
+
+
+  .about-profile-card h3 {
+    margin-top: 14px;
+
+    font-size: 14px;
+  }
+
+
+  .about-profile-card p {
+    font-size: 12px;
+  }
+
+
+  .team-community-section {
+    width: 94%;
+  }
+
+  .team-community-card {
+    padding: 28px 16px 34px;
+    border-radius: 24px;
+  }
+
+  .coordinators-grid .profile-image-stage {
+    height: 125px;
+  }
+
+  .coordinators-grid .about-profile-image {
+    width: 112px;
+  }
+
+  .student-team-block {
+    margin-top: 36px;
+  }
+
+  .student-team-title {
+    margin-bottom: 26px;
+  }
+
+  .student-team-inner-card {
+    padding: 12px;
+    border-radius: 22px;
+  }
+
+  .football-field-wrapper {
+    padding: 0;
+
+    border-radius: 20px;
+  }
+
+
+  .football-field {
+    height: 980px;
+
+    border-radius: 20px;
+  }
+
+
+  .football-player {
+    width: 90px;
+  }
+
+
+  .football-player-image {
+    width: 48px;
+    height: 48px;
+
+    border-radius: 10px;
+  }
+
+
+  .football-player p {
+    margin-top: 7px;
+
+    font-size: 10px;
+  }
+
+
+  .field-center-circle {
+    width: 80px;
+    height: 80px;
+  }
+
+
+  .top-penalty-box,
+  .bottom-penalty-box {
+    height: 125px;
+  }
+
+
+  .top-goal-box,
+  .bottom-goal-box {
+    height: 42px;
+  }
+
+
+  .team-ending-text {
+    margin-top: 42px;
+    font-size: 24px;
+    line-height: 1.15;
+  }
+}
