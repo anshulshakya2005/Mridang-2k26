@@ -2497,7 +2497,7 @@ export default function HeroSection() {
         >
           {/* Combined Logo Group (Mridang Logo + IIITU Logo - Always 1 unit on the left, slightly overlapping) */}
           <motion.div
-            className="absolute left-[2vw] bottom-[2.5vh] z-10 flex items-center shrink-0 select-none"
+            className="absolute left-[8vw] bottom-[6vh] z-10 flex items-center shrink-0 select-none"
             initial={false}
             animate={{
               opacity: isMerchVertical ? 1 : 0,
@@ -2517,6 +2517,23 @@ export default function HeroSection() {
                 filter: "drop-shadow(2px 0 2px rgba(0,0,0,0.9)) drop-shadow(4px 0 4px rgba(0,0,0,0.7))"
               }}
             />
+          </motion.div>
+
+          {/* ChatGPT Logo - Separate animation with footer text */}
+          <motion.div
+            className="absolute left-[6.7vw] bottom-[7vh] z-0 flex items-center shrink-0 select-none"
+            initial={false}
+            animate={{
+              opacity: isMerchVertical ? 1 : 0,
+              x: isMerchVertical ? 0 : -10
+            }}
+            transition={{
+              duration: 0.8,
+              delay: isMerchVertical ? 2 : 0,
+              ease: "easeOut"
+            }}
+          >
+            <div style={{ width: 'calc(9vh * 1.2)', height: '9vh' }}></div>
             <img
               src={iiituLogo}
               alt="IIIT Una"

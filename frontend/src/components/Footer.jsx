@@ -474,8 +474,10 @@ function FooterDesktop() {
 function FooterDesktopBand() {
     return (
         <div className="absolute bottom-0 left-0 w-full h-[22vh] z-[38] bg-gradient-to-r from-[#5E0000] to-[#36070A]/0 pointer-events-auto flex items-center overflow-hidden">
-            {/* Combined Logo Group (Mridang Logo + IIITU Logo - Always 1 unit on the left, slightly overlapping) */}
-            <div className="absolute left-[2vw] bottom-[2.5vh] z-10 flex items-center shrink-0 select-none">
+            {/* Mridang Logo - comes early */}
+            <div 
+                className="absolute left-[10vw] bottom-[6vh] z-10 flex items-center shrink-0 select-none"
+            >
                 <img
                     src={mrImg}
                     alt="Mridang"
@@ -489,8 +491,11 @@ function FooterDesktopBand() {
                     src={iiituLogo}
                     alt="IIIT Una"
                     className="h-[7.5vh] lg:h-[12.5vh] w-auto object-contain -ml-[4vw] lg:-ml-[4.8vw] z-0"
+                    style={{ transform: 'translateX(-1vw)' }}
                 />
             </div>
+            
+            {/* Note: On homepage (HeroSection.jsx), ChatGPT logo is animated separately */}
 
             {/* Content Wrapper - Text Centred in middle space */}
             <div

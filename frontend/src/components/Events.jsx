@@ -51,6 +51,11 @@ const events = [
     id: "andaaz-fashion-show",
     title: "ANDAAZ",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/fashionshowimage.png",
+    modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788285530/fashion1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788285530/fashion2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788285531/fashion3.png"
+    ],
     prizes: {
       mrMridang: "₹2,500",
       mrsMridang: "₹2,500",
@@ -98,6 +103,11 @@ const events = [
     id: "kalamkar",
     title: "KALAMKAR",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/rapimage.png",
+    modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788286323/rap11.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788286322/rap12.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788286318/rap13.png"
+    ],
     prizes: {
       first: "₹10,000",
       second: "₹8,000",
@@ -148,6 +158,11 @@ const events = [
     id: "raag-samarpan",
     title: "RAAG SAMARPAN",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/raagimage.png",
+    modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287244/raag11.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287244/raag12.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287244/raag13.png"
+    ],
     prizes: {
       first: "₹6,000",
       second: "₹4,000",
@@ -1029,11 +1044,22 @@ const closeModal = () => {
 
         <div className="event-modal-images">
 
-          <div className="event-modal-image-placeholder"></div>
-
-          <div className="event-modal-image-placeholder"></div>
-
-          <div className="event-modal-image-placeholder"></div>
+          {selectedEvent?.modalImages ? (
+            selectedEvent.modalImages.map((imageUrl, index) => (
+              <img 
+                key={index}
+                src={imageUrl}
+                alt={`${selectedEvent.title} image ${index + 1}`}
+                className="event-modal-image"
+              />
+            ))
+          ) : (
+            <>
+              <div className="event-modal-image-placeholder"></div>
+              <div className="event-modal-image-placeholder"></div>
+              <div className="event-modal-image-placeholder"></div>
+            </>
+          )}
 
         </div>
 
