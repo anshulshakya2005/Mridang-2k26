@@ -475,7 +475,7 @@ function FooterDesktopBand() {
     return (
         <div className="absolute bottom-0 left-0 w-full h-[22vh] z-[38] bg-gradient-to-r from-[#5E0000] to-[#36070A]/0 pointer-events-auto flex items-center overflow-hidden">
             {/* Combined Logo Group (Mridang Logo + IIITU Logo - Always 1 unit on the left, slightly overlapping) */}
-            <div className="absolute left-[2vw] bottom-[2.5vh] z-10 flex items-center shrink-0 select-none">
+            <div className="absolute left-[10vw] bottom-[6vh] z-10 flex items-center shrink-0 select-none">
                 <img
                     src={mrImg}
                     alt="Mridang"
