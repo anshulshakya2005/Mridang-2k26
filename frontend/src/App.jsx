@@ -13,7 +13,7 @@ import CampusPortal from "./pages/CampusPortal";
 import Sponsors from "./components/Sponsors";
 import ComingSoon from "./components/ComingSoon";
 import { featureFlags } from "./lib/featureFlags";
-
+import Team from "./components/team";
 export default function App() {
   return (
     <>
@@ -76,6 +76,7 @@ export default function App() {
           path="/sponsors"
           element={featureFlags.sponsors ? <Sponsors /> : <ComingSoon sectionName="Sponsors" />}
         />
+          <Route path="/teams" element={<Team />} />
       </Routes>
     </>
   );
