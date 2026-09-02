@@ -25,7 +25,7 @@ const NAV_LINKS = [
   { label: "Sponsors", target: "sponsors",isRoute:true },
   { label: "Merch", target: "merch", isRoute: true },
   { label: "Accommodation", target: "accommodation", isRoute: true },
-  { label: "Our Team", target: "teams" },
+  { label: "Our Team", target: "teams",isRoute:true },
 ];
 
 export default function Navbar() {
