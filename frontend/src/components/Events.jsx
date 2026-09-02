@@ -158,6 +158,11 @@ const events = [
     id: "raag-samarpan",
     title: "RAAG SAMARPAN",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/raagimage.png",
+    modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287244/raag11.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287244/raag12.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287244/raag13.png"
+    ],
     prizes: {
       first: "₹6,000",
       second: "₹4,000",
