@@ -78,6 +78,11 @@ const events = [
     id: "raqs-e-taal",
     title: "RAQS-E-TAAL",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277834/dancerdenimage.png",
+    modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/dance1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/dance2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/dance3.png"
+    ],
     prizes: {
       first: "₹20,000",
       second: "₹15,000",
@@ -133,6 +138,11 @@ const events = [
     id: "battle-of-bands",
     title: "BATTLE OF BANDS",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/battleofbandsimage.png",
+     modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423374/bob1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/bob2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/bob3.png"
+    ],
     prizes: {
       first: "₹22,000",
       second: "₹15,000",
@@ -206,6 +216,11 @@ const events = [
     id: "alfaz",
     title: "ALFAZ",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277870/mushairaimage.jpg",
+     modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/kavi1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/kavi2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/kavi3.png"
+    ],
     prizes: {
       first: "₹10,000",
       second: "₹8,000", 
@@ -274,6 +289,11 @@ const events = [
     id: "murder-mystery",
     title: "ANTARDHAAN",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277572/murdermysteryimage_1.png",
+     modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/mm1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/mm2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/mm3.png"
+    ],
     prizes: {
       first: "₹2,000",
       second: "₹1,500",
@@ -297,6 +317,11 @@ const events = [
     id: "plot-twist",
     title: "PLOT TWIST",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277469/plottwist.png",
+     modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/pt1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/pt2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/pt3.png"
+    ],
     prizes: {
       first: "₹2,000",
       second: "₹1,500",
@@ -320,6 +345,11 @@ const events = [
     id: "e-sports-championship",
     title: "E-SPORTS CHAMPIONSHIP",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/fifaimage.png",
+     modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/game1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/game2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/game3.png"
+    ],
     prizes: {
       first: "₹1,000",
       second: "₹1,000",
