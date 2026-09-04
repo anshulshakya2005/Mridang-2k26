@@ -38,7 +38,7 @@ import "./merch.css";
 const OFFICIAL_MERCH_DETAILS = {
   title: "OFFICIAL MERCHANDISE",
   description:
-    "Lorem ipsum dolor sit amet, consectetur temporadipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua.",
+    "Wear the rhythm. Carry the legacy. A little heritage, a little attitude, and a whole lot of Mridang. Made to live beyond the fest.",
 
   defaultSize: "M",
 
@@ -799,11 +799,15 @@ if (rotationTimerRef.current) {
             </div>
 
             <p>
-              Lorem ipsum dolor sit amet, consectetur
+              Wear the rhythm. Carry the legacy.
               <br className="mr-merch-desktop-break" />
-              adipiscing elit. Sed do eiusmod tempor incididunt
+              A little heritage, a little attitude, and a whole lot of Mridang.
               <br className="mr-merch-desktop-break" />
-              ut labore et dolore magna aliqua.
+              Made to live beyond the fest.
+              <br className="mr-merch-desktop-break" />
+              <span style={{ fontWeight: 'bold', marginTop: '0.5rem', display: 'block' }}>
+                Old roots. New threads. Same soul.
+              </span>
             </p>
 
             <button
