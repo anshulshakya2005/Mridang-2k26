@@ -78,6 +78,11 @@ const events = [
     id: "raqs-e-taal",
     title: "RAQS-E-TAAL",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277834/dancerdenimage.png",
+    modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/dance1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/dance2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/dance3.png"
+    ],
     prizes: {
       first: "₹20,000",
       second: "₹15,000",
@@ -133,6 +138,11 @@ const events = [
     id: "battle-of-bands",
     title: "BATTLE OF BANDS",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/battleofbandsimage.png",
+     modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423374/bob1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/bob2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/bob3.png"
+    ],
     prizes: {
       first: "₹22,000",
       second: "₹15,000",
@@ -182,30 +192,14 @@ const events = [
     eventType: "internal"
   },
   {
-    id: "rangmanch",
-    title: "RANGMANCH",
-    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277469/skitimage.png",
-    prizes: {
-      working: "To be announced",
-      total: "₹15,000"
-    },
-    fee: "₹600",
-    format: "Team",
-    description: "Theatre and skit competition bringing stories to life through dramatic performances and creative storytelling",
-    rules: [
-      "Team size: 5-15 members",
-      "Performance time: 15-20 minutes",
-      "Props and costumes allowed",
-      "Original scripts encouraged",
-      "Social themes preferred",
-      "Comedy and drama both welcome"
-    ],
-    eventType: "internal"
-  },
-  {
     id: "alfaz",
     title: "ALFAZ",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277870/mushairaimage.jpg",
+     modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/kavi1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/kavi2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/kavi3.png"
+    ],
     prizes: {
       first: "₹10,000",
       second: "₹8,000", 
@@ -250,30 +244,14 @@ const events = [
     eventType: "internal"
   },
   {
-    id: "mehfil-e-mridang",
-    title: "MEHFIL-E-MRIDANG",
-    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788261187/qawaliimage.png",
-    prizes: {
-      working: "To be announced",
-      total: "₹20,000"
-    },
-    fee: "₹800",
-    format: "Group",
-    description: "Grand Qawwali evening featuring soulful performances and collaborative musical expressions",
-    rules: [
-      "Group participation (4-8 members)",
-      "Performance time: 12 minutes",
-      "Traditional Qawwali preferred",
-      "Fusion with Qawwali base allowed",
-      "Tabla and harmonium required",
-      "Collaborative performances encouraged"
-    ],
-    eventType: "internal"
-  },
-  {
     id: "murder-mystery",
     title: "ANTARDHAAN",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277572/murdermysteryimage_1.png",
+     modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/mm1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/mm2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/mm3.png"
+    ],
     prizes: {
       first: "₹2,000",
       second: "₹1,500",
@@ -297,6 +275,11 @@ const events = [
     id: "plot-twist",
     title: "PLOT TWIST",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277469/plottwist.png",
+     modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/pt1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/pt2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/pt3.png"
+    ],
     prizes: {
       first: "₹2,000",
       second: "₹1,500",
@@ -320,6 +303,11 @@ const events = [
     id: "e-sports-championship",
     title: "E-SPORTS CHAMPIONSHIP",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/fifaimage.png",
+     modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/game1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/game2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/game3.png"
+    ],
     prizes: {
       first: "₹1,000",
       second: "₹1,000",
@@ -427,6 +415,54 @@ useEffect(() => {
   };
 }, [isModalOpen, isRegistering]);
 
+// Allow Arrow Up / Arrow Down keys to scroll the active modal screen
+useEffect(() => {
+  if (!isModalOpen) return;
+
+  const handleArrowScroll = (event) => {
+  
+    const target = event.target;
+    const tagName = target?.tagName?.toLowerCase();
+
+    if (
+      tagName === "input" ||
+      tagName === "textarea" ||
+      tagName === "select"
+    ) {
+      return;
+    }
+
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp"
+    ) {
+      return;
+    }
+
+    const scrollContainer = isRegistering
+      ? registrationScreenRef.current
+      : modalRef.current?.querySelector(".event-modal-body");
+
+    if (!scrollContainer) return;
+
+    event.preventDefault();
+
+    const scrollAmount = 80;
+
+    scrollContainer.scrollBy({
+      top: event.key === "ArrowDown"
+        ? scrollAmount
+        : -scrollAmount,
+      behavior: "smooth",
+    });
+  };
+
+  document.addEventListener("keydown", handleArrowScroll);
+
+  return () => {
+    document.removeEventListener("keydown", handleArrowScroll);
+  };
+}, [isModalOpen, isRegistering]);
 
 const handleFormChange = (e) => {
   const { name, value } = e.target;
@@ -1362,7 +1398,7 @@ const closeModal = () => {
             required
           >
             <option value="" disabled>
-              Choose the total number of members in your band
+              Choose the total number of members in your team
             </option>
             <option value="1">1</option>
             <option value="2">2</option>

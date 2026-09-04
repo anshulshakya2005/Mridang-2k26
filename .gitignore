@@ -5,6 +5,8 @@ node_modules
 frontend/dist/
 .idea/
 
+.env
+
 # Local-only working context file (not team documentation)
 PROJECT_CONTEXT.md
 SECURITY_DECISIONS.md
@@ -13,3 +15,5 @@ SECURITY_REVIEW.md
 # Local IDE MCP server config - points at a port on one developer's
 # machine, so it is meaningless (and misleading) to anyone else.
 .mcp.json
+*.pem
+*.key
