@@ -10,6 +10,7 @@ const RESEND_COOLDOWN_SECONDS = 30;
 const emptyForm = {
   fullName: '',
   rollNo: '',
+  collegeType: '', // 'iiit-una' or 'other'
   college: '',
   email: '',
   phone: '',
@@ -71,7 +72,25 @@ export default function Signup() {
 
   const handleFieldChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    
+    // When collegeType changes, update college accordingly
+    if (name === 'collegeType') {
+      if (value === 'iiit-una') {
+        setForm((prev) => ({ 
+          ...prev, 
+          collegeType: value,
+          college: 'Indian Institute of Information Technology, Una'
+        }));
+      } else {
+        setForm((prev) => ({ 
+          ...prev, 
+          collegeType: value,
+          college: ''
+        }));
+      }
+    } else {
+      setForm((prev) => ({ ...prev, [name]: value }));
+    }
   };
 
   const handleSignupSubmit = async (e) => {
@@ -201,15 +220,35 @@ export default function Signup() {
               {/* Row 2: College Name */}
               <div className="flex flex-col gap-1.5">
                 <label className="text-white/90 text-[15px] font-[650]">College Name</label>
-                <input
-                  type="text"
-                  name="college"
-                  value={form.college}
+                <select
+                  name="collegeType"
+                  value={form.collegeType}
                   onChange={handleFieldChange}
-                  placeholder="Indian Institute of Information Technology, Una"
                   required
-                  className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
-                />
+                  className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors appearance-none cursor-pointer"
+                  style={{
+                    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='rgba(255,255,255,0.6)' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
+                    backgroundRepeat: 'no-repeat',
+                    backgroundPosition: 'right 12px center',
+                    paddingRight: '36px'
+                  }}
+                >
+                  <option value="" disabled>Select your college</option>
+                  <option value="iiit-una">Indian Institute of Information Technology, Una</option>
+                  <option value="other">Other</option>
+                </select>
+                
+                {form.collegeType === 'other' && (
+                  <input
+                    type="text"
+                    name="college"
+                    value={form.college}
+                    onChange={handleFieldChange}
+                    placeholder="Enter your college name"
+                    required
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors mt-2"
+                  />
+                )}
               </div>
 
               {/* Row 3: Email & Phone No */}
