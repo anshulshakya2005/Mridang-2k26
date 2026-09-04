@@ -457,6 +457,54 @@ useEffect(() => {
   };
 }, [isModalOpen, isRegistering]);
 
+// Allow Arrow Up / Arrow Down keys to scroll the active modal screen
+useEffect(() => {
+  if (!isModalOpen) return;
+
+  const handleArrowScroll = (event) => {
+  
+    const target = event.target;
+    const tagName = target?.tagName?.toLowerCase();
+
+    if (
+      tagName === "input" ||
+      tagName === "textarea" ||
+      tagName === "select"
+    ) {
+      return;
+    }
+
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp"
+    ) {
+      return;
+    }
+
+    const scrollContainer = isRegistering
+      ? registrationScreenRef.current
+      : modalRef.current?.querySelector(".event-modal-body");
+
+    if (!scrollContainer) return;
+
+    event.preventDefault();
+
+    const scrollAmount = 80;
+
+    scrollContainer.scrollBy({
+      top: event.key === "ArrowDown"
+        ? scrollAmount
+        : -scrollAmount,
+      behavior: "smooth",
+    });
+  };
+
+  document.addEventListener("keydown", handleArrowScroll);
+
+  return () => {
+    document.removeEventListener("keydown", handleArrowScroll);
+  };
+}, [isModalOpen, isRegistering]);
 
 const handleFormChange = (e) => {
   const { name, value } = e.target;
