@@ -26,29 +26,7 @@ import { getEventPosterUrl } from "../utils/cloudinary";
    adding this changes nothing about registration. */
 
 const events = [
-  {
-    id: "rang-e-rivayat",
-    title: "RANG-E-RIVAYAT",
-    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/artexhibitionimage.png",
-    prizes: {
-      first: "₹10,000",
-      second: "₹8,000", 
-      third: "₹7,000",
-      total: "₹25,000"
-    },
-    fee: "",
-    format: "Individual",
-    maxMembers: 1,
-    description: "A vibrant art exhibition showcasing traditional and contemporary artistic expressions through paintings, sculptures, and mixed media",
-    rules: [
-      "Walk-in event open to all fest participants",
-      "Artwork must be original and created by the participant",
-      "Multiple categories: Traditional, Contemporary, Digital Art",
-      "Judging based on creativity, technique, and originality",
-      "Art supplies to be brought by participants"
-    ],
-    eventType: "internal"
-  },
+  
   {
     id: "andaaz-fashion-show",
     title: "ANDAAZ",
@@ -58,12 +36,13 @@ const events = [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788285530/fashion2.png",
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788285531/fashion3.png"
     ],
-    prizes: {
-      mrMridang: "₹2,500",
-      mrsMridang: "₹2,500",
-      total: "₹5,000"
-    },
-    fee: "₹300",
+prizes: {
+  first: "₹5,000",
+  second: "₹5,000",
+  total: "₹10,000"
+},
+fee: "₹500",
+     
     format: "",
     maxMembers: 1,
     description: "The ultimate fashion and style competition celebrating creativity, confidence, and runway presence",
@@ -92,14 +71,14 @@ const events = [
       third: "₹10,000", 
       total: "₹45,000"
     },
-    fee: "₹800",
-    format: "Team (1-20 members)",
-    requiresTeamName: true,
-    minMembers: 1,
-    maxMembers: 20,
+fee: "₹1,000",
+format: "Team (2-20 members)",
+requiresTeamName: true,
+minMembers: 2,
+maxMembers: 20,
     description: "Dance competition showcasing classical, folk, contemporary and fusion dance forms with creative choreography",
     rules: [
-      "Team size: 1-20 members",
+      "Team size: 2-20 members",
       "Total performances: 14",
       "Performance duration: approximately 10 minutes",
       "Event slot: approximately 2.5 hours",
@@ -125,7 +104,7 @@ const events = [
       third: "₹7,000",
       total: "₹25,000"
     },
-    fee: "₹300",
+    fee: "₹500",
     format: "Team/Group (1-2 members)",
     maxMembers: 2,
     requiresTeamName: true,
@@ -151,22 +130,24 @@ const events = [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/bob2.png",
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/bob3.png"
     ],
-    prizes: {
-      first: "₹22,000",
-      second: "₹15,000",
-      third: "₹13,000",
-      total: "₹50,000"
-    },
-    fee: "₹1,200",
-    format: "Band/Team (4-10 members)",
-    requiresTeamName: true,
-    minMembers: 4,
-    maxMembers: 10,
+prizes: {
+  first: "₹20,000",
+  second: "₹16,000",
+  third: "₹12,000",
+  total: "₹48,000"
+},
+
+fee: "₹1,500",
+format: "Band/Team (4-12 members)",
+requiresTeamName: true,
+minMembers: 4,
+maxMembers: 12,
+  
     description: "The ultimate musical showdown for bands to showcase their talent, originality, and stage presence",
     rules: [
       "Total bands: 12",
       "Outside bands: 5 (max 50 outside participants)",
-      "Band size: 4-10 members",
+      "Band size: 4-12 members",
       "Performance slot: approximately 4 hours",
       "Band performance time: 20 minutes",
       "Sponsor/brand component: 20 minutes",
@@ -175,34 +156,7 @@ const events = [
     ],
     eventType: "external"
   },
-  {
-    id: "raag-samarpan",
-    title: "RAAG SAMARPAN",
-    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/raagimage.png",
-    modalImages: [
-      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287244/raag11.png",
-      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287244/raag12.png",
-      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287244/raag13.png"
-    ],
-    prizes: {
-      first: "₹6,000",
-      second: "₹4,000",
-      total: "₹10,000"
-    },
-    fee: "₹500",
-    format: "Solo/Group",
-    maxMembers: 2,
-    description: "Classical music competition honoring traditional Indian musical heritage through vocal and instrumental performances",
-    rules: [
-      "Solo or group performance (max 4 members)",
-      "Performance time: 10-15 minutes",
-      "Classical instruments and vocals",
-      "Traditional ragas preferred",
-      "Fusion with classical base allowed",
-      "Accompanists allowed"
-    ],
-    eventType: "internal"
-  },
+  
   {
     id: "alfaz",
     title: "ALFAZ",
@@ -218,7 +172,7 @@ const events = [
       third: "₹7,000",
       total: "₹25,000"
     },
-    fee: "₹300",
+    fee: "₹500",
     format: "Solo",
     maxMembers: 1,
     description: "Poetry and spoken word competition celebrating the power of language through Kavi Sammelan and Mushaira",
@@ -242,13 +196,14 @@ const events = [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/ad2.png",
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/ad3.png"
     ],
-    prizes: {
-      first: "₹3,000",
-      second: "₹2,000",
-      third: "₹1,000",
-      total: "₹6,000"
-    },
-    fee: "₹400",
+prizes: {
+  first: "₹8,000",
+  second: "₹7,000",
+  third: "₹6,000",
+  total: "₹21,000"
+},
+
+fee: "₹500",
     format: "Team (2-5 members)",
     requiresTeamName: true,
     minMembers: 2,
@@ -273,13 +228,14 @@ const events = [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/mm2.png",
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/mm3.png"
     ],
-    prizes: {
-      first: "₹2,000",
-      second: "₹1,500",
-      third: "₹1,000",
-      total: "₹4,500"
-    },
-    fee: "₹300",
+prizes: {
+  first: "₹7,000",
+  second: "₹6,500",
+  third: "₹6,000",
+  total: "₹19,500"
+},
+
+fee: "₹500",
     format: "Team (2-4 members)",
     requiresTeamName: true,
     minMembers: 2,
@@ -310,7 +266,7 @@ const events = [
       third: "₹1,000", 
       total: "₹4,500"
     },
-    fee: "₹400",
+    fee: "₹200",
     format: "Team (3 members)",
     requiresTeamName: true,
     fixedMembers: 3,
@@ -325,34 +281,7 @@ const events = [
     ],
     eventType: "internal"
   },
-  {
-    id: "e-sports-championship",
-    title: "E-SPORTS CHAMPIONSHIP",
-    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/fifaimage.png",
-     modalImages: [
-      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/game1.png",
-      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/game2.png",
-      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/game3.png"
-    ],
-    prizes: {
-      first: "₹1,000",
-      second: "₹1,000",
-      third: "₹1,000",
-      total: "₹3,000"
-    },
-    fee: "₹500",
-    format: "Team (5 members per team, varies by game)",
-    description: "Ultimate gaming tournament featuring popular esports titles and competitive gaming across multiple platforms",
-    rules: [
-      "Team size: 5 members per team (varies by game)",
-      "Multiple game categories: PUBG Mobile, Valorant, CS2, FIFA",
-      "Knockout tournament format",
-      "Own devices required for mobile games",
-      "Fair play and anti-cheat policies strictly enforced",
-      "Substitutes allowed with prior registration"
-    ],
-    eventType: "internal"
-  }
+   
 ];
 
 export default function Events() {
