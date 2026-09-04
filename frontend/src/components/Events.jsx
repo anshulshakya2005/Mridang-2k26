@@ -1440,7 +1440,7 @@ const closeModal = () => {
             required
           >
             <option value="" disabled>
-              Choose the total number of members in your band
+              Choose the total number of members in your team
             </option>
             <option value="1">1</option>
             <option value="2">2</option>
