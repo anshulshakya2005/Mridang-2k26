@@ -2151,7 +2151,7 @@ export default function HeroSection() {
             className="flex flex-wrap items-center"
             style={{ gap: "clamp(12px, 1.6vw, 24px)", marginTop: "clamp(16px, 2.6vh, 40px)" }}
           >
-            <Button variant="explore" onClick={() => navigate("/schedule")}>EXPLORE</Button>
+            <Button variant="explore" onClick={() => navigate("/teams")}>EXPLORE</Button>
             <Button variant="register" onClick={() => navigate("/events")}>REGISTER</Button>
           </div>
         </motion.div>
