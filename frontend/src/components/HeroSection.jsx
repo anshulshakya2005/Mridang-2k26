@@ -1338,17 +1338,17 @@ const COLLAGE_TILES = [
    slicing its edges off. Contain scales the image down until it fits, so it
    renders slightly smaller with a little empty frame around it. */
 const STAR_NIGHT_SLIDES = [
-  { src: starNightImg, title: "STAR NIGHT" },
-  { src: kaviSammelanImg, title: "KAVI SAMMELAN" },
-  { src: dancerDenImg, title: "DANCER'S DEN" },
-  { src: fashionShowImg, title: "FASHION SHOW" },
-  { src: battleOfBandsImg, title: "BATTLE OF BANDS" },
-  { src: qawwaliImg, title: "QAWWALI" },
-  { src: rapShowcaseImg, title: "RAP SHOWCASE" },
-  { src: flashMobImg, title: "FLASH MOB" },
-  { src: skitImg, title: "SKIT" },
-  { src: djNightImg, title: "DJ NIGHT" },
-  { src: artExhibitionImg, title: "ART EXHIBITION", fit: "contain" },
+  { src: starNightImg, title: "STAR NIGHT", eventId: null },
+  { src: kaviSammelanImg, title: "KAVI SAMMELAN", eventId: "alfaz" },
+  { src: dancerDenImg, title: "DANCER'S DEN", eventId: "raqs-e-taal" },
+  { src: fashionShowImg, title: "FASHION SHOW", eventId: "andaaz-fashion-show" },
+  { src: battleOfBandsImg, title: "BATTLE OF BANDS", eventId: "battle-of-bands" },
+  { src: qawwaliImg, title: "QAWWALI", eventId: "mehfil-e-mridang" },
+  { src: rapShowcaseImg, title: "RAP SHOWCASE", eventId: "kalamkar" },
+  { src: flashMobImg, title: "FLASH MOB", eventId: null },
+  { src: skitImg, title: "SKIT", eventId: "rangmanch" },
+  { src: djNightImg, title: "DJ NIGHT", eventId: null },
+  { src: artExhibitionImg, title: "ART EXHIBITION", fit: "contain", eventId: "rang-e-rivayat" },
 ];
 
 /* Kept as a derived list so the existing image-only lookups (neighbour frames,
@@ -2151,7 +2151,7 @@ export default function HeroSection() {
             className="flex flex-wrap items-center"
             style={{ gap: "clamp(12px, 1.6vw, 24px)", marginTop: "clamp(16px, 2.6vh, 40px)" }}
           >
-            <Button variant="explore" onClick={() => navigate("/schedule")}>EXPLORE</Button>
+            <Button variant="explore" onClick={() => navigate("/teams")}>EXPLORE</Button>
             <Button variant="register" onClick={() => navigate("/events")}>REGISTER</Button>
           </div>
         </motion.div>
@@ -2343,9 +2343,14 @@ export default function HeroSection() {
                           />
                         </>
                       )}
-                      {isCentre && (
+                      {isCentre && slide.eventId && (
                         <div className="absolute inset-0 z-10 flex items-center justify-center opacity-0 transition-opacity duration-400 group-hover:opacity-100">
-                          <button className="view-event-btn">
+                          <button 
+                            className="view-event-btn"
+                            onClick={() => {
+                              navigate(`/events?event=${slide.eventId}`);
+                            }}
+                          >
                             <span>View Event</span>
                           </button>
                         </div>
