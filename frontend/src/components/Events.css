@@ -968,21 +968,27 @@
 /* =========================================
    BODY
 ========================================= */
-
 .event-modal-body {
   height: calc(100% - 76px);
 
   display: grid;
-
   grid-template-columns: 39% 61%;
 
-  padding: 20px 27px 0 28px;
+  padding: 20px 27px 30px 28px;
 
   box-sizing: border-box;
 
-  overflow: hidden;
-}
+  overflow-y: auto;
+  overflow-x: hidden;
 
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color:
+    rgba(255, 255, 255, 0.62)
+    rgba(255, 255, 255, 0.08);
+}
 
 /* =========================================
    LEFT IMAGE COLUMN
@@ -1378,10 +1384,9 @@
 /* =========================================
    ACTUAL REGISTRATION SCREEN
 ========================================= */
-
 .registration-screen {
   position: absolute;
-  
+
   /* Position to match inner boundary */
   top: 10px;
   left: 10px;
@@ -1397,7 +1402,16 @@
 
   box-sizing: border-box;
 
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: hidden;
+
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color:
+    rgba(255, 255, 255, 0.62)
+    rgba(255, 255, 255, 0.08);
 
   background:
     linear-gradient(
@@ -1410,11 +1424,13 @@
   border-radius: 18px 18px 0px 0px;
 
   visibility: hidden;
-
   pointer-events: none;
 }
 
-
+.registration-screen.registration-open {
+  visibility: visible;
+  pointer-events: auto;
+}
 .registration-screen.registration-open {
   visibility: visible;
 
