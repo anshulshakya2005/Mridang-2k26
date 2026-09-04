@@ -19,9 +19,16 @@ const eventRegistrationSchema = new Schema(
             trim: true,
         },
 
+        // Team events use teamName; individual events use first/middle/last.
+        teamName: {
+            type: String,
+            default: "",
+            trim: true,
+        },
+
         firstName: {
             type: String,
-            required: true,
+            default: "",
             trim: true,
         },
 
@@ -33,7 +40,7 @@ const eventRegistrationSchema = new Schema(
 
         lastName: {
             type: String,
-            required: true,
+            default: "",
             trim: true,
         },
 

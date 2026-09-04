@@ -37,6 +37,7 @@ const events = [
     },
     fee: "",
     format: "Individual",
+    maxMembers: 1,
     description: "A vibrant art exhibition showcasing traditional and contemporary artistic expressions through paintings, sculptures, and mixed media",
     rules: [
       "Walk-in event open to all fest participants",
@@ -63,6 +64,7 @@ const events = [
     },
     fee: "₹300",
     format: "",
+    maxMembers: 1,
     description: "The ultimate fashion and style competition celebrating creativity, confidence, and runway presence",
     rules: [
       "Walk-in event format",
@@ -90,10 +92,13 @@ const events = [
       total: "₹45,000"
     },
     fee: "₹800",
-    format: "Team (2-8 members)",
+    format: "Team (1-20 members)",
+    requiresTeamName: true,
+    minMembers: 1,
+    maxMembers: 20,
     description: "Dance competition showcasing classical, folk, contemporary and fusion dance forms with creative choreography",
     rules: [
-      "Team size: 2-8 members",
+      "Team size: 1-20 members",
       "Total performances: 14",
       "Performance duration: approximately 10 minutes",
       "Event slot: approximately 2.5 hours",
@@ -121,6 +126,8 @@ const events = [
     },
     fee: "₹300",
     format: "Team/Group (1-2 members)",
+    maxMembers: 2,
+    requiresTeamName: true,
     description: "Rap and hip-hop showcase celebrating lyrical prowess, flow, and original musical composition",
     rules: [
       "Team size: 1-2 members",
@@ -151,6 +158,9 @@ const events = [
     },
     fee: "₹1,200",
     format: "Band/Team (4-10 members)",
+    requiresTeamName: true,
+    minMembers: 4,
+    maxMembers: 10,
     description: "The ultimate musical showdown for bands to showcase their talent, originality, and stage presence",
     rules: [
       "Total bands: 12",
@@ -180,6 +190,7 @@ const events = [
     },
     fee: "₹500",
     format: "Solo/Group",
+    maxMembers: 2,
     description: "Classical music competition honoring traditional Indian musical heritage through vocal and instrumental performances",
     rules: [
       "Solo or group performance (max 4 members)",
@@ -208,6 +219,7 @@ const events = [
     },
     fee: "₹300",
     format: "Solo",
+    maxMembers: 1,
     description: "Poetry and spoken word competition celebrating the power of language through Kavi Sammelan and Mushaira",
     rules: [
       "Solo participation event",
@@ -224,6 +236,11 @@ const events = [
     id: "ishtehaar",
     title: "ISHTEHAAR",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788282642/ishtehaarimage.jpg",
+    modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/ad1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/ad2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/ad3.png"
+    ],
     prizes: {
       first: "₹3,000",
       second: "₹2,000",
@@ -232,6 +249,9 @@ const events = [
     },
     fee: "₹400",
     format: "Team (2-5 members)",
+    requiresTeamName: true,
+    minMembers: 2,
+    maxMembers: 5,
     description: "Creative advertising and marketing competition for innovative campaigns and brand strategies",
     rules: [
       "Team size: 2-5 members",
@@ -259,10 +279,13 @@ const events = [
       total: "₹4,500"
     },
     fee: "₹300",
-    format: "Team (3-4 members)",
+    format: "Team (2-4 members)",
+    requiresTeamName: true,
+    minMembers: 2,
+    maxMembers: 4,
     description: "Interactive mystery-solving competition testing analytical, deductive, and collaborative problem-solving skills",
     rules: [
-      "Team size: 3-4 members",
+      "Team size: 2-4 members",
       "Multiple rounds of clue-solving",
       "Time-bound challenges",
       "No external help or devices allowed",
@@ -287,10 +310,12 @@ const events = [
       total: "₹4,500"
     },
     fee: "₹400",
-    format: "Individual/Team (max 3)",
+    format: "Team (3 members)",
+    requiresTeamName: true,
+    fixedMembers: 3,
     description: "Creative storytelling competition with unexpected narrative challenges and spontaneous plot elements",
     rules: [
-      "Individual or team participation (max 3 members)",
+      "Team size: 3 members (fixed)",
       "Story duration: 10 minutes",
       "Surprise elements will be provided during competition",
       "Adaptability and creativity are key",
@@ -340,6 +365,7 @@ const [isAnimating, setIsAnimating] = useState(false);
 const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
 const [formData, setFormData] = useState({
+  teamName: "",
   firstName: "",
   middleName: "",
   lastName: "",
@@ -475,6 +501,7 @@ const handleFormChange = (e) => {
 
 const resetRegistrationForm = () => {
   setFormData({
+    teamName: "",
     firstName: "",
     middleName: "",
     lastName: "",
@@ -499,12 +526,22 @@ const handleSubmit = async (e) => {
   // the backend always fills those from the authenticated session.
   const payload = {
     eventTitle: selectedEvent?.title || "",
-    firstName: formData.firstName,
-    middleName: formData.middleName,
-    lastName: formData.lastName,
-    numberOfMembers: formData.numberOfMembers
-      ? Number(formData.numberOfMembers)
-      : 0,
+    // For team events, send teamName; for individual events, send name fields
+    ...(selectedEvent?.requiresTeamName
+      ? { teamName: formData.teamName }
+      : {
+          firstName: formData.firstName,
+          middleName: formData.middleName,
+          lastName: formData.lastName,
+        }),
+    // Handle different member scenarios
+    numberOfMembers: selectedEvent?.fixedMembers
+      ? selectedEvent.fixedMembers
+      : selectedEvent?.maxMembers === 1
+      ? 1
+      : (formData.numberOfMembers
+          ? Number(formData.numberOfMembers)
+          : 0),
     performanceLink: formData.performanceLink,
     referralCode: formData.referralCode,
     message: formData.message,
@@ -630,10 +667,22 @@ const openRegistrationForm = () => {
   setFormError("");
   setFormData((prev) => ({
     ...prev,
+    teamName: "",
+    firstName: "",
+    middleName: "",
+    lastName: "",
     email: user.email || "",
     phone: user.phone || "",
     institution: user.college || "",
     rollNumber: user.rollNo || "",
+    // Pre-fill numberOfMembers based on event type
+    numberOfMembers: selectedEvent?.fixedMembers 
+      ? String(selectedEvent.fixedMembers)
+      : selectedEvent?.maxMembers === 1 
+      ? "1" 
+      : selectedEvent?.minMembers
+      ? String(selectedEvent.minMembers)
+      : "",
   }));
 
   const morph = registrationMorphRef.current;
@@ -1253,55 +1302,71 @@ const closeModal = () => {
           <p className="registration-error-message">{formError}</p>
         )}
 
-        {/* ROW 1 */}
-        <div className="registration-row registration-three-columns">
-
-          <div className="registration-field">
-            <label htmlFor="event-reg-firstName">First Name</label>
+        {/* TEAM NAME OR INDIVIDUAL NAME */}
+        {selectedEvent?.requiresTeamName ? (
+          <div className="registration-field registration-full-row">
+            <label htmlFor="event-reg-teamName">Team Name</label>
 
             <input
-              id="event-reg-firstName"
+              id="event-reg-teamName"
               type="text"
-              name="firstName"
-              placeholder="Eg Neil"
-              value={formData.firstName}
+              name="teamName"
+              placeholder="Enter your team name"
+              value={formData.teamName}
               onChange={handleFormChange}
               required
             />
           </div>
+        ) : (
+          <div className="registration-row registration-three-columns">
+
+            <div className="registration-field">
+              <label htmlFor="event-reg-firstName">First Name</label>
+
+              <input
+                id="event-reg-firstName"
+                type="text"
+                name="firstName"
+                placeholder="Eg Neil"
+                value={formData.firstName}
+                onChange={handleFormChange}
+                required
+              />
+            </div>
 
 
-          <div className="registration-field">
-            <label htmlFor="event-reg-middleName">
-              Middle Name <span className="optional-text">(optional)</span>
-            </label>
+            <div className="registration-field">
+              <label htmlFor="event-reg-middleName">
+                Middle Name <span className="optional-text">(optional)</span>
+              </label>
 
-            <input
-              id="event-reg-middleName"
-              type="text"
-              name="middleName"
-              placeholder="Eg Nitin"
-              value={formData.middleName}
-              onChange={handleFormChange}
-            />
+              <input
+                id="event-reg-middleName"
+                type="text"
+                name="middleName"
+                placeholder="Eg Nitin"
+                value={formData.middleName}
+                onChange={handleFormChange}
+              />
+            </div>
+
+
+            <div className="registration-field">
+              <label htmlFor="event-reg-lastName">Last Name</label>
+
+              <input
+                id="event-reg-lastName"
+                type="text"
+                name="lastName"
+                placeholder="Eg Mukesh"
+                value={formData.lastName}
+                onChange={handleFormChange}
+                required
+              />
+            </div>
+
           </div>
-
-
-          <div className="registration-field">
-            <label htmlFor="event-reg-lastName">Last Name</label>
-
-            <input
-              id="event-reg-lastName"
-              type="text"
-              name="lastName"
-              placeholder="Eg Mukesh"
-              value={formData.lastName}
-              onChange={handleFormChange}
-              required
-            />
-          </div>
-
-        </div>
+        )}
 
 
         {/* ROW 2 */}
@@ -1387,31 +1452,106 @@ const closeModal = () => {
 
 
         {/* NO. OF MEMBERS */}
-        <div className="registration-field registration-full-row">
-          <label htmlFor="event-reg-numberOfMembers">No. of Members</label>
+        {selectedEvent?.maxMembers !== 1 && !selectedEvent?.fixedMembers && (
+          <div className="registration-field registration-full-row">
+            <label htmlFor="event-reg-numberOfMembers">No. of Members</label>
 
-          <select
-            id="event-reg-numberOfMembers"
+            {selectedEvent?.maxMembers === 2 ? (
+              <select
+                id="event-reg-numberOfMembers"
+                name="numberOfMembers"
+                value={formData.numberOfMembers}
+                onChange={handleFormChange}
+                required
+              >
+                <option value="" disabled>
+                  Choose Solo or Duo
+                </option>
+                <option value="1">1 (Solo)</option>
+                <option value="2">2 (Duo)</option>
+              </select>
+            ) : (
+              <div className="number-stepper">
+                <button
+                  type="button"
+                  className="stepper-btn stepper-minus"
+                  onClick={() => {
+                    const min = selectedEvent?.minMembers || 1;
+                    const current = Number(formData.numberOfMembers) || min;
+                    if (current > min) {
+                      setFormData(prev => ({ 
+                        ...prev, 
+                        numberOfMembers: String(current - 1) 
+                      }));
+                    }
+                  }}
+                  disabled={
+                    !formData.numberOfMembers || 
+                    Number(formData.numberOfMembers) <= (selectedEvent?.minMembers || 1)
+                  }
+                  aria-label="Decrease number of members"
+                >
+                  −
+                </button>
+                
+                <input
+                  id="event-reg-numberOfMembers"
+                  type="number"
+                  name="numberOfMembers"
+                  value={formData.numberOfMembers}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    const min = selectedEvent?.minMembers || 1;
+                    const max = selectedEvent?.maxMembers || 10;
+                    const num = Number(value);
+                    
+                    // Allow empty for typing, or valid range
+                    if (value === '' || (num >= min && num <= max)) {
+                      handleFormChange(e);
+                    }
+                  }}
+                  min={selectedEvent?.minMembers || 1}
+                  max={selectedEvent?.maxMembers || 10}
+                  placeholder={`${selectedEvent?.minMembers || 1}-${selectedEvent?.maxMembers || 10}`}
+                  required
+                  className="stepper-input"
+                  aria-label="Number of team members"
+                />
+                
+                <button
+                  type="button"
+                  className="stepper-btn stepper-plus"
+                  onClick={() => {
+                    const max = selectedEvent?.maxMembers || 10;
+                    const current = Number(formData.numberOfMembers) || (selectedEvent?.minMembers || 1) - 1;
+                    if (current < max) {
+                      setFormData(prev => ({ 
+                        ...prev, 
+                        numberOfMembers: String(current + 1) 
+                      }));
+                    }
+                  }}
+                  disabled={
+                    formData.numberOfMembers && 
+                    Number(formData.numberOfMembers) >= (selectedEvent?.maxMembers || 10)
+                  }
+                  aria-label="Increase number of members"
+                >
+                  +
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        
+        {/* FIXED MEMBERS - Hidden field for Plot Twist */}
+        {selectedEvent?.fixedMembers && (
+          <input
+            type="hidden"
             name="numberOfMembers"
-            value={formData.numberOfMembers}
-            onChange={handleFormChange}
-            required
-          >
-            <option value="" disabled>
-              Choose the total number of members in your team
-            </option>
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-            <option value="6">6</option>
-            <option value="7">7</option>
-            <option value="8">8</option>
-            <option value="9">9</option>
-            <option value="10">10</option>
-          </select>
-        </div>
+            value={selectedEvent.fixedMembers}
+          />
+        )}
 
 
         {/* PERFORMANCE LINK */}
