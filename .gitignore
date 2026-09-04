@@ -5,6 +5,8 @@ node_modules
 frontend/dist/
 .idea/
 
+.env
+
 # Local-only working context file (not team documentation)
 PROJECT_CONTEXT.md
 SECURITY_DECISIONS.md
