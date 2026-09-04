@@ -65,9 +65,9 @@ function FooterMobile({ showCountdown = true }) {
     return (
         /* Height comes from the ring + band in normal flow, and nothing is
            clipped: the mandala is absolute, so it overflows upward over
-           the page content rather than reserving space for itself. z-20
+           the page content rather than reserving space for itself. z-5
            puts the footer above page content but below the modals. */
-        <div className="relative z-20 w-full">
+        <div className="relative z-[5] w-full">
             {/* Clip box. Bottom-anchored to the footer's bottom edge and
                 exactly as tall as the visible arc, so:
                   - everything below the page's last pixel is cut off. That
@@ -82,7 +82,7 @@ function FooterMobile({ showCountdown = true }) {
                 Height = 58% of 135vw: the disc is shifted down 42%, so
                 58% of it sits above the bottom edge. */}
             <div
-                className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden select-none"
+                className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden select-none z-[1]"
                 style={{ height: "78.3vw" }}
             >
                 <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[42%]">
@@ -104,7 +104,7 @@ function FooterMobile({ showCountdown = true }) {
                 it's the footer's backdrop, not part of the clock. */}
             {showCountdown && (
                 <div
-                    className="relative z-10 flex w-full shrink-0 justify-center"
+                    className="relative z-[2] flex w-full shrink-0 justify-center"
                     /* vw, not vh. vh changes when the mobile URL bar hides,
                        which resized the footer mid-scroll and drove the
                        up/down drift. vw is unaffected by the toolbar and
@@ -181,7 +181,7 @@ function FooterMobile({ showCountdown = true }) {
 function FooterMobileBand() {
     return (
         <div
-            className="hero-m-panel relative z-10 w-full"
+            className="hero-m-panel relative z-[2] w-full"
             style={{
                 background:
                     "linear-gradient(105deg, #5E0000 0%, rgba(94,0,0,0.55) 45%, rgba(54,7,10,0) 100%)",
@@ -356,13 +356,12 @@ function FooterDesktop() {
        exactly how the hero does it. Reserving height for the disc
        instead just opened a dead gap above the footer.
 
-       z-20 lifts the whole footer above the page content (Events.css and
-       Schedule.css top out at z-index 10-11) while staying far below the
-       event modal (9999) and the auth modal (10000), which must still
-       cover the footer. Horizontal overflow is absorbed by the
-       overflow-x: hidden already on body, so no sideways scrollbar. */
+       z-5 keeps the footer above page content but below the event modal
+       (9999) and the auth modal (10000), which must cover the footer.
+       Horizontal overflow is absorbed by the overflow-x: hidden already
+       on body, so no sideways scrollbar. */
     return (
-        <div className="relative z-20 w-full" style={{ height: "22vh" }}>
+        <div className="relative z-[5] w-full" style={{ height: "22vh" }}>
             {/* Clip box - same purpose as the mobile one: cut the disc off
                 at the footer's bottom edge so it stops extending (and,
                 because it rotates, continuously changing) the page's
@@ -394,7 +393,7 @@ function FooterDesktop() {
             </div>
 
             {/* ── Countdown Clock ── */}
-            <div className="absolute z-[40]" style={{ left: "75%", bottom: "2vh" }}>
+            <div className="absolute z-[4]" style={{ left: "75%", bottom: "2vh" }}>
                 <div className="flex flex-col items-center">
                     <div
                         className="gradient-ring flex flex-col items-center justify-center rounded-[2.04vh] bg-black/10 shadow-[0_0_8px_7px_rgba(0,0,0,0.5)] z-10 overflow-hidden relative"
@@ -473,7 +472,7 @@ function FooterDesktop() {
 
 function FooterDesktopBand() {
     return (
-        <div className="absolute bottom-0 left-0 w-full h-[22vh] z-[38] bg-gradient-to-r from-[#5E0000] to-[#36070A]/0 pointer-events-auto flex items-center overflow-hidden">
+        <div className="absolute bottom-0 left-0 w-full h-[22vh] z-[3] bg-gradient-to-r from-[#5E0000] to-[#36070A]/0 pointer-events-auto flex items-center overflow-hidden">
             {/* Mridang Logo - comes early */}
             <div 
                 className="absolute left-[10vw] bottom-[6vh] z-10 flex items-center shrink-0 select-none"
