@@ -193,27 +193,6 @@ const events = [
     eventType: "internal"
   },
   {
-    id: "rangmanch",
-    title: "RANGMANCH",
-    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277469/skitimage.png",
-    prizes: {
-      working: "To be announced",
-      total: "₹15,000"
-    },
-    fee: "₹600",
-    format: "Team",
-    description: "Theatre and skit competition bringing stories to life through dramatic performances and creative storytelling",
-    rules: [
-      "Team size: 5-15 members",
-      "Performance time: 15-20 minutes",
-      "Props and costumes allowed",
-      "Original scripts encouraged",
-      "Social themes preferred",
-      "Comedy and drama both welcome"
-    ],
-    eventType: "internal"
-  },
-  {
     id: "alfaz",
     title: "ALFAZ",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277870/mushairaimage.jpg",
@@ -262,27 +241,6 @@ const events = [
       "Real or fictional brands allowed",
       "Creative concept and execution judged",
       "Multimedia presentations encouraged"
-    ],
-    eventType: "internal"
-  },
-  {
-    id: "mehfil-e-mridang",
-    title: "MEHFIL-E-MRIDANG",
-    image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788261187/qawaliimage.png",
-    prizes: {
-      working: "To be announced",
-      total: "₹20,000"
-    },
-    fee: "₹800",
-    format: "Group",
-    description: "Grand Qawwali evening featuring soulful performances and collaborative musical expressions",
-    rules: [
-      "Group participation (4-8 members)",
-      "Performance time: 12 minutes",
-      "Traditional Qawwali preferred",
-      "Fusion with Qawwali base allowed",
-      "Tabla and harmonium required",
-      "Collaborative performances encouraged"
     ],
     eventType: "internal"
   },
@@ -1458,7 +1416,7 @@ const closeModal = () => {
             required
           >
             <option value="" disabled>
-              Choose the total number of members in your band
+              Choose the total number of members in your team
             </option>
             <option value="1">1</option>
             <option value="2">2</option>

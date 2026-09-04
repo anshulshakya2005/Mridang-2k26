@@ -15,3 +15,5 @@ SECURITY_REVIEW.md
 # Local IDE MCP server config - points at a port on one developer's
 # machine, so it is meaningless (and misleading) to anyone else.
 .mcp.json
+*.pem
+*.key
