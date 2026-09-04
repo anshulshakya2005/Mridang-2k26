@@ -47,6 +47,7 @@ const registerForEvent = asyncHandler(async (req, res) => {
         registration = await createRegistration({
             user: req.user._id,
             eventTitle,
+            teamName: text(req.body.teamName),
             firstName: text(req.body.firstName),
             middleName: text(req.body.middleName),
             lastName: text(req.body.lastName),

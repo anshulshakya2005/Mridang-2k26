@@ -18,6 +18,7 @@ const RESEND_COOLDOWN_SECONDS = 30;
 const emptySignupForm = {
   fullName: '',
   rollNo: '',
+  collegeType: '', // 'iiit-una' or 'other'
   college: '',
   email: '',
   phone: '',
@@ -139,7 +140,25 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
 
   const handleSignupFieldChange = (e) => {
     const { name, value } = e.target;
-    setSignupForm((prev) => ({ ...prev, [name]: value }));
+    
+    // When collegeType changes, update college accordingly
+    if (name === 'collegeType') {
+      if (value === 'iiit-una') {
+        setSignupForm((prev) => ({ 
+          ...prev, 
+          collegeType: value,
+          college: 'Indian Institute of Information Technology, Una'
+        }));
+      } else {
+        setSignupForm((prev) => ({ 
+          ...prev, 
+          collegeType: value,
+          college: ''
+        }));
+      }
+    } else {
+      setSignupForm((prev) => ({ ...prev, [name]: value }));
+    }
   };
 
   const handleLoginFieldChange = (e) => {
@@ -464,16 +483,36 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signup' }) {
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="signup-college" className="text-white/90 text-[15px] font-[650]">College Name</label>
-                <input
+                <select
                   id="signup-college"
-                  type="text"
-                  name="college"
-                  value={signupForm.college}
+                  name="collegeType"
+                  value={signupForm.collegeType}
                   onChange={handleSignupFieldChange}
-                  placeholder="Indian Institute of Information Technology, Una"
                   required
-                  className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors"
-                />
+                  className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors appearance-none cursor-pointer"
+                  style={{
+                    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='rgba(255,255,255,0.6)' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
+                    backgroundRepeat: 'no-repeat',
+                    backgroundPosition: 'right 12px center',
+                    paddingRight: '36px'
+                  }}
+                >
+                  <option value="" disabled>Select your college</option>
+                  <option value="iiit-una">Indian Institute of Information Technology, Una</option>
+                  <option value="other">Other</option>
+                </select>
+                
+                {signupForm.collegeType === 'other' && (
+                  <input
+                    type="text"
+                    name="college"
+                    value={signupForm.college}
+                    onChange={handleSignupFieldChange}
+                    placeholder="Enter your college name"
+                    required
+                    className="w-full h-[45px] bg-[#380b12]/80 border border-white/50 rounded-[6px] !px-2 text-white/90 text-[15px] font-[500] placeholder:text-white/40 focus:outline-none focus:border-white transition-colors mt-2"
+                  />
+                )}
               </div>
 
               <div className="flex flex-col md:flex-row gap-5 md:gap-[24px]">

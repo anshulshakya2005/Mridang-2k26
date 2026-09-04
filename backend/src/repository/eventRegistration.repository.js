@@ -92,6 +92,7 @@ const findRegistrations = async ({
         const rx = new RegExp(escaped, "i");
 
         filter.$or = [
+            { teamName: rx },
             { firstName: rx },
             { lastName: rx },
             { email: rx },
