@@ -644,11 +644,6 @@ const PASS_COLUMNS = [
     { key: "college", header: "College" },
     { key: "rollNo", header: "Roll No" },
     {
-        key: "eventsParticipated",
-        header: "Events Participated",
-        map: (p) => p.eventsParticipated || "",
-    },
-    {
         key: "referralCode",
         header: "Referral Code",
         map: (p) => p.referralCode || "",

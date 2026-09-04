@@ -37,21 +37,6 @@ const PASS_FAMILIES = {
 const GENDERS = ["MALE", "FEMALE", "OTHER"];
 
 /*
- * Answers allowed for "how many events have you participated in" at pass
- * checkout.
- *
- * Fixed buckets rather than a free-text number so the responses stay
- * countable in the admin dashboard, and "3+" collapses the long tail.
- * Starts at 1: buying a pass implies taking part, so a zero option was
- * never a meaningful answer here.
- *
- * Defined here because the model, the validator and the checkout form all
- * need the SAME list - duplicating it would let the dropdown drift out of
- * step with what the server accepts.
- */
-const EVENTS_PARTICIPATED_OPTIONS = ["1", "2", "3+"];
-
-/*
  * Ten is the ceiling because the composite tiers stop at 8-10. A larger
  * group has no advertised rate, so it places two orders rather than
  * being silently charged the 8-10 price for fifteen people.
@@ -320,7 +305,6 @@ const getPassesPageUrl = () => {
 export {
     PASS_FAMILIES,
     GENDERS,
-    EVENTS_PARTICIPATED_OPTIONS,
     MAX_MEMBERS,
     MEMBER_BANDS,
     getPass,

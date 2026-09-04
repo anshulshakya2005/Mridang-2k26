@@ -29,6 +29,11 @@ const events = [
   {
     id: "rang-e-rivayat",
     title: "RANG-E-RIVAYAT",
+    dateTime: "Oct 1 · 10:00 AM",
+    venue: "IIIT Una Campus",
+    participationType: "Only for IIIT Una Students",
+    teamSize: "Individual",
+    internalOnly: true,
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/artexhibitionimage.png",
     prizes: {
       first: "₹10,000",
@@ -52,6 +57,10 @@ const events = [
   {
     id: "andaaz-fashion-show",
     title: "ANDAAZ",
+    dateTime: "Oct 1 · 8:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All Fest Participants",
+    teamSize: "Individual",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/fashionshowimage.png",
     modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788285530/fashion1.png",
@@ -80,6 +89,10 @@ const events = [
   {
     id: "raqs-e-taal",
     title: "RAQS-E-TAAL",
+    dateTime: "Oct 2 · 5:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All",
+    teamSize: "1-20 members",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277834/dancerdenimage.png",
     modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/dance1.png",
@@ -113,6 +126,10 @@ const events = [
   {
     id: "kalamkar",
     title: "KALAMKAR",
+    dateTime: "Oct 1 · 5:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All",
+    teamSize: "1-2 members",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/rapimage.png",
     modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788286323/rap11.png",
@@ -145,6 +162,10 @@ const events = [
   {
     id: "battle-of-bands",
     title: "BATTLE OF BANDS",
+    dateTime: "Sep 30 · 7:30 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All",
+    teamSize: "4-10 members",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/battleofbandsimage.png",
      modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423374/bob1.png",
@@ -178,6 +199,11 @@ const events = [
   {
     id: "raag-samarpan",
     title: "RAAG SAMARPAN",
+    dateTime: "Oct 3 · 5:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Only for IIIT Una Students",
+    teamSize: "Solo/Duo",
+    internalOnly: true,
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/raagimage.png",
     modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287244/raag11.png",
@@ -206,6 +232,10 @@ const events = [
   {
     id: "alfaz",
     title: "ALFAZ",
+    dateTime: "Oct 2 · 7:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All",
+    teamSize: "Individual",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277870/mushairaimage.jpg",
      modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/kavi1.png",
@@ -236,6 +266,10 @@ const events = [
   {
     id: "ishtehaar",
     title: "ISHTEHAAR",
+    dateTime: "Oct 3 · 4:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All Fest Participants",
+    teamSize: "2-5 members",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788282642/ishtehaarimage.jpg",
     modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/ad1.png",
@@ -267,6 +301,10 @@ const events = [
   {
     id: "murder-mystery",
     title: "ANTARDHAAN",
+    dateTime: "Oct 2 · 10:00 AM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All Fest Participants",
+    teamSize: "2-4 members",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277572/murdermysteryimage_1.png",
      modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/mm1.png",
@@ -298,6 +336,10 @@ const events = [
   {
     id: "plot-twist",
     title: "PLOT TWIST",
+    dateTime: "Oct 2 · 2:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All Fest Participants",
+    teamSize: "3 members (fixed)",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277469/plottwist.png",
      modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/pt1.png",
@@ -328,6 +370,11 @@ const events = [
   {
     id: "e-sports-championship",
     title: "E-SPORTS CHAMPIONSHIP",
+    dateTime: "Oct 3 · 2:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Only for IIIT Una Students",
+    teamSize: "Team (varies by game)",
+    internalOnly: true,
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/fifaimage.png",
      modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/game1.png",
@@ -1003,9 +1050,29 @@ const closeModal = () => {
     registrationMorphRef.current.style.visibility = "hidden";
   }
 };
-  const filteredEvents = events.filter((event) =>
-    event.title.toLowerCase().includes(search.toLowerCase())
-  );
+  /* Display order: the IIIT Una-only events sit at the END of the grid,
+     in this exact order. Everything else keeps the array order above.
+     filter() returns a fresh array, so sorting it cannot disturb `events`. */
+  const internalOnlyOrder = [
+    "e-sports-championship",
+    "raag-samarpan",
+    "rang-e-rivayat",
+  ];
+
+  const filteredEvents = events
+    .filter((event) =>
+      event.title.toLowerCase().includes(search.toLowerCase())
+    )
+    .sort((a, b) => {
+      const aIndex = internalOnlyOrder.indexOf(a.id);
+      const bIndex = internalOnlyOrder.indexOf(b.id);
+
+      if (aIndex === -1 && bIndex === -1) return 0;
+      if (aIndex === -1) return -1;
+      if (bIndex === -1) return 1;
+
+      return aIndex - bIndex;
+    });
 
  return (
     <>
@@ -1062,6 +1129,12 @@ const closeModal = () => {
             alt={event.title}
           />
 
+          {event.internalOnly && (
+            <span className="event-card-badge">
+              IIIT Una Students Only
+            </span>
+          )}
+
           <h2 className="event-card-title">
             {event.title}
           </h2>
@@ -1075,14 +1148,20 @@ const closeModal = () => {
 <div className="event-detail-row">
   <span>Registration Fee</span>
   <span className="event-dash">-</span>
- <strong className="event-fee">
-  {event.fee} {event.format && (
-    <>/<br className="fee-break" />
-    {event.format.toLowerCase().includes('team') ? 'team' : 
-     event.format.toLowerCase().includes('band') ? 'band' : 'participant'}
-    </>
-  )}
-</strong>
+  <strong className="event-fee">
+    {event.fee ? (
+      <>
+        {event.fee}/<br className="fee-break" />
+        {event.format?.toLowerCase().includes("band")
+          ? "band"
+          : event.format?.toLowerCase().includes("team")
+          ? "team"
+          : "participant"}
+      </>
+    ) : (
+      "Free"
+    )}
+  </strong>
 </div>
 
           </div>
@@ -1099,6 +1178,18 @@ const closeModal = () => {
       ))}
 
     </div>
+
+    <div className="events-page-notes">
+      <p className="events-note">
+        In case of composite pass, fees are not applicable.
+      </p>
+
+      <p className="events-note events-note-internal">
+        E-Sports Championship, Raag Samarpan &amp; Rang-e-Rivayat are only for
+        IIIT Una students.
+      </p>
+    </div>
+
 <div
   className={`event-modal-overlay ${isModalOpen ? "show" : ""}`}
   onClick={closeModal}
@@ -1182,6 +1273,61 @@ const closeModal = () => {
 
 
           <h3>
+            Event Information
+          </h3>
+
+          <div className="event-facts">
+            <div className="event-fact">
+              <span className="event-fact-label">Entry Fee</span>
+
+              <span className="event-fact-value">
+                {selectedEvent?.fee || "Free"}
+              </span>
+            </div>
+
+            <div className="event-fact event-fact-prize">
+              <span className="event-fact-label">Total Prize Pool</span>
+
+              <span className="event-fact-value">
+                {selectedEvent?.prizes?.total || "TBA"}
+              </span>
+            </div>
+
+            <div className="event-fact">
+              <span className="event-fact-label">Date &amp; Time</span>
+
+              <span className="event-fact-value">
+                {selectedEvent?.dateTime || "TBA"}
+              </span>
+            </div>
+
+            <div className="event-fact">
+              <span className="event-fact-label">Venue</span>
+
+              <span className="event-fact-value">
+                {selectedEvent?.venue || "IIIT Una Campus"}
+              </span>
+            </div>
+
+            <div className="event-fact">
+              <span className="event-fact-label">Participation</span>
+
+              <span className="event-fact-value">
+                {selectedEvent?.participationType || "Open to All"}
+              </span>
+            </div>
+
+            <div className="event-fact">
+              <span className="event-fact-label">Team Size</span>
+
+              <span className="event-fact-value">
+                {selectedEvent?.teamSize || "Individual"}
+              </span>
+            </div>
+          </div>
+
+
+          <h3>
             PRIZES
           </h3>
 
@@ -1234,12 +1380,6 @@ const closeModal = () => {
               </div>
             )}
 
-            <div className="modal-prize-row modal-prize-total">
-              <span>• TOTAL POOL</span>
-              <span className="modal-prize-dash">-</span>
-              <strong>{selectedEvent?.prizes?.total || selectedEvent?.prize || "TBA"}</strong>
-            </div>
-
           </div>
 
 
@@ -1248,16 +1388,6 @@ const closeModal = () => {
           </h3>
 
           <div className="event-rules">
-            
-            {selectedEvent?.format && (
-              <p>• <strong>Format:</strong> {selectedEvent.format}</p>
-            )}
-            
-            <p>• <strong>Registration Fee:</strong> {selectedEvent?.fee || "TBA"}</p>
-            
-            {selectedEvent?.eventType && (
-              <p>• <strong>Event Type:</strong> {selectedEvent.eventType === 'external' ? 'External participation allowed' : 'Internal event'}</p>
-            )}
 
             {selectedEvent?.rules?.map((rule, index) => (
               <p key={index}>• {rule}</p>
