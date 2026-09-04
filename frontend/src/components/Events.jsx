@@ -1,5 +1,6 @@
 import { useRef, useState,useEffect } from "react";
 import { flushSync } from "react-dom";
+import { useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import  EVENT from "../assets/events/EVENTS.png";
@@ -331,6 +332,7 @@ const events = [
 
 export default function Events() {
   const { user } = useAuth();
+  const location = useLocation();
 
   const [search, setSearch] = useState("");
 const [selectedEvent, setSelectedEvent] = useState(null);
@@ -378,6 +380,22 @@ const previouslyFocusedRef = useRef(null);
    directly used to fight the auth modal and the nav drawer, since whichever
    cleanup ran last decided the page's final scroll state. */
 useScrollLock(isModalOpen);
+
+// Handle deep linking - auto-open event from URL parameter
+useEffect(() => {
+  const searchParams = new URLSearchParams(location.search);
+  const eventId = searchParams.get('event');
+  
+  if (eventId && !isModalOpen) {
+    const event = events.find(e => e.id === eventId);
+    if (event) {
+      // Small delay to ensure the page is fully rendered
+      setTimeout(() => {
+        openModal(event);
+      }, 100);
+    }
+  }
+}, [location.search]);
 
 // Handle Escape key and focus management
 useEffect(() => {
