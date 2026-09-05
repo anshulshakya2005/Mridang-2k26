@@ -1,6 +1,5 @@
 import {
     GENDERS,
-    EVENTS_PARTICIPATED_OPTIONS,
     MAX_MEMBERS,
     getPass,
     resolveMemberBand,
@@ -189,21 +188,6 @@ const validatePassOrderInput = (body = {}) => {
     } else if (!REFERRAL_CODE_PATTERN.test(referralCode)) {
         errors.push(
             "Referral code may only contain letters, numbers, dots, underscores and hyphens"
-        );
-    }
-
-    /* Mandatory, and restricted to the shared bucket list so a direct API
-       call cannot store an arbitrary string in a field the admin view
-       counts. */
-    const eventsParticipated = body.eventsParticipated?.trim();
-
-    if (!eventsParticipated) {
-        errors.push("Number of events participated in is required");
-    } else if (!EVENTS_PARTICIPATED_OPTIONS.includes(eventsParticipated)) {
-        errors.push(
-            `Number of events participated in must be one of ${EVENTS_PARTICIPATED_OPTIONS.join(
-                ", "
-            )}`
         );
     }
 

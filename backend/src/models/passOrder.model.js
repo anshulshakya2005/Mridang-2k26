@@ -3,7 +3,6 @@ import mongoose, { Schema } from "mongoose";
 import {
     PASS_FAMILIES,
     GENDERS,
-    EVENTS_PARTICIPATED_OPTIONS,
     MAX_MEMBERS,
 } from "../config/passCatalogue.js";
 
@@ -326,18 +325,6 @@ const passOrderSchema = new Schema(
             trim: true,
             uppercase: true,
             maxlength: 40,
-        },
-
-        /*
-         * How many Mridang events the buyer has participated in.
-         * Mandatory at checkout, and a fixed set of buckets rather than a
-         * free number so the answers stay countable in the admin view.
-         * "3+" is a bucket, hence String rather than Number.
-         */
-        eventsParticipated: {
-            type: String,
-            required: true,
-            enum: EVENTS_PARTICIPATED_OPTIONS,
         },
 
         // Same enum as merchOrder.model.js and
