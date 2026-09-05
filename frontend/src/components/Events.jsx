@@ -35,6 +35,11 @@ const events = [
     teamSize: "Individual",
     internalOnly: true,
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/artexhibitionimage.png",
+    modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788614681/art1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788614681/art2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788614681/art3.png"
+    ],
     prizes: {
       first: "₹10,000",
       second: "₹8,000", 
