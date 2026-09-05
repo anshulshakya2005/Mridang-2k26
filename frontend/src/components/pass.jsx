@@ -332,6 +332,38 @@ function Passes() {
             <div className="passes-heading-line" />
           </div>
 
+          <div
+            role="note"
+            aria-label="Day 4 pass availability"
+            style={{
+              maxWidth: "760px",
+              margin: "4px auto 28px",
+              padding: "14px 20px",
+              border: "1px solid rgba(255,255,255,0.55)",
+              borderRadius: "14px",
+              background:
+                "linear-gradient(135deg, rgba(76, 8, 8, 0.92), rgba(35, 3, 3, 0.82))",
+              boxShadow: "0 8px 28px rgba(0,0,0,0.22)",
+              textAlign: "center",
+              color: "#fff",
+              backdropFilter: "blur(8px)",
+            }}
+          >
+            <strong
+              style={{
+                display: "block",
+                marginBottom: "4px",
+                letterSpacing: "0.08em",
+              }}
+            >
+              DAY 4 PASS NOTICE
+            </strong>
+            <span style={{ opacity: 0.92 }}>
+              Individual Day 4 pass is not available. Please choose the 4-Day
+              Composite Pass for Day 4 access.
+            </span>
+          </div>
+
           {/* Sits ABOVE the cards, not at the foot of the composite section
               where it used to live. The day cards are the first thing on the
               page and the first thing anyone clicks, so an explanation for why

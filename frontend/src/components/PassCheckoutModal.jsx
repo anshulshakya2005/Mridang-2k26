@@ -1,24 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 
-import paymentQr from "../assets/payment-qr.png";
-
-import {
-    createPassProofUploadSignature,
-    uploadPaymentProof,
-    placePassOrder,
-} from "../lib/authApi";
+import { placePassOrder } from "../lib/authApi";
 
 import "./passCheckout.css";
 
-const ACCEPTED_PROOF_TYPES = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/heic",
-    "application/pdf",
-];
-
-const MAX_PROOF_MB = 10;
+/* Must match EVENTS_PARTICIPATED_OPTIONS in backend
+   config/passCatalogue.js — the server rejects anything outside this list. */
+const EVENTS_PARTICIPATED_OPTIONS = ["1", "2", "3+"];
 
 const AADHAAR_DIGITS = 12;
 
@@ -48,11 +36,11 @@ const resizeMembers = (members, count) => {
 /**
  * Checkout for a fest pass.
  *
- * Deliberately its own dialog rather than a reuse of the merch payment
+ * Deliberately its own dialog rather than a reuse of the merch booking
  * popup: this form has a variable-length member list, which is a
- * different shape from a fixed item/size/quantity summary. It follows the
- * same three-step flow though - sign, upload straight to Cloudinary, then
- * book - so the file never passes through our server.
+ * different shape from a fixed item/size/quantity summary. The old QR and
+ * payment-proof upload flow has been removed; submitting now creates the
+ * booking directly.
  */
 export default function PassCheckoutModal({
     isOpen,
@@ -64,8 +52,10 @@ export default function PassCheckoutModal({
     const [memberCount, setMemberCount] = useState(1);
     const [members, setMembers] = useState([{ name: "", gender: "" }]);
     const [aadhaar, setAadhaar] = useState("");
-    const [proofFile, setProofFile] = useState(null);
-    /* Optional, so it starts blank. */
+    /* Optional, so it starts blank. Mandatory `eventsParticipated` also
+       starts blank rather than defaulting to "0" — a pre-selected answer
+       would be recorded as a real response from someone who never looked
+       at the field. */
     const [referralCode, setReferralCode] = useState("");
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -143,7 +133,6 @@ export default function PassCheckoutModal({
             resizeMembers([{ name: buyerName || "", gender: "" }], first)
         );
         setAadhaar("");
-        setProofFile(null);
         setReferralCode("");
         setError("");
         setIsSubmitting(false);
@@ -203,34 +192,6 @@ export default function PassCheckoutModal({
 
     const aadhaarDigits = aadhaar.replace(/\D/g, "");
 
-    const handleProofFileChange = (event) => {
-        const file = event.target.files?.[0] || null;
-
-        setError("");
-
-        if (!file) {
-            setProofFile(null);
-            return;
-        }
-
-        /* Checked here only to save the buyer a pointless upload - the
-           server re-checks against Cloudinary's own metadata afterwards. */
-        if (!ACCEPTED_PROOF_TYPES.includes(file.type)) {
-            setProofFile(null);
-            setError(
-                "Attach a JPG, PNG, WEBP, HEIC or PDF of your payment."
-            );
-            return;
-        }
-
-        if (file.size > MAX_PROOF_MB * 1024 * 1024) {
-            setProofFile(null);
-            setError(`Screenshot must be under ${MAX_PROOF_MB}MB.`);
-            return;
-        }
-
-        setProofFile(file);
-    };
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -239,10 +200,8 @@ export default function PassCheckoutModal({
 
         setError("");
 
-        /* Checked before spending an upload. The server validates all of
-           this again and is the actual authority; this is just so the
-           buyer is not told "member 4 needs a gender" only after their
-           screenshot has gone up. */
+        /* Validate member details before submitting so the buyer gets
+           immediate feedback instead of waiting for the request to fail. */
         const incomplete = members.findIndex(
             (member) => !member.name.trim() || !member.gender
         );
@@ -266,24 +225,20 @@ export default function PassCheckoutModal({
             return;
         }
 
-        if (!proofFile) {
-            setError("Attach a screenshot of your payment.");
+
+        /* Checked before submission so the buyer gets immediate feedback. */
+        if (!eventsParticipated) {
+            setError(
+                "Select how many events you have participated in."
+            );
             return;
         }
 
         setIsSubmitting(true);
 
         try {
-            const signatureResponse =
-                await createPassProofUploadSignature();
-
-            const signature = signatureResponse.data;
-
-            await uploadPaymentProof(signature, proofFile);
-
             /* No price and no band sent: the server derives both from
-               memberCount. No paymentReference either - the screenshot is
-               the proof, and its content hash is what prevents reuse. */
+               memberCount. Payment proof is no longer part of this flow. */
             const response = await placePassOrder({
                 passId: pass.passId,
                 memberCount,
@@ -292,7 +247,6 @@ export default function PassCheckoutModal({
                     gender: member.gender,
                 })),
                 aadhaar: aadhaarDigits,
-                proofPublicId: signature.publicId,
                 referralCode,
             });
 
@@ -319,62 +273,34 @@ export default function PassCheckoutModal({
                 className="ps-pay-dialog"
                 role="dialog"
                 aria-modal="true"
-                aria-label="Complete your pass payment"
+                aria-label="Complete your pass booking"
                 onClick={(event) => event.stopPropagation()}
             >
                 <header className="ps-pay-head">
                     <h2>
-                        {bookedPass ? "PASS BOOKED" : "COMPLETE PAYMENT"}
+                        {bookedPass ? "BOOKING SUCCESSFUL" : "COMPLETE BOOKING"}
                     </h2>
 
                     <button
                         type="button"
                         className="ps-pay-close"
                         onClick={handleOverlayClose}
-                        aria-label="Close payment"
+                        aria-label="Close booking"
                     >
                         ×
                     </button>
                 </header>
 
                 {bookedPass ? (
-                    /* Booked but NOT verified - saying "confirmed" would be
-                       wrong, an organiser still has to check the payment. */
                     <div className="ps-pay-body">
-                        <p className="ps-pay-note">
-                            Your pass code is{" "}
-                            <strong>{bookedPass.passCode}</strong>. We&apos;ll
-                            verify your payment and confirm by email. Show this
-                            code at the gate — the member names will be checked
-                            before wristbands are handed out.
+                        <p
+                            className="ps-pay-note"
+                            style={{ textAlign: "center", lineHeight: 1.6 }}
+                        >
+                            <strong>Your booking is successful.</strong>
+                            <br />
+                            You will be contacted by the team in a short time.
                         </p>
-
-                        <dl className="ps-pay-summary">
-                            <div>
-                                <dt>Pass</dt>
-                                <dd>{bookedPass.pass?.label}</dd>
-                            </div>
-                            <div>
-                                <dt>Members</dt>
-                                <dd>{bookedPass.memberCount}</dd>
-                            </div>
-                            <div>
-                                <dt>Amount</dt>
-                                <dd>₹{bookedPass.totalAmount}/-</dd>
-                            </div>
-                            <div>
-                                <dt>Verification</dt>
-                                <dd>{bookedPass.paymentStatus}</dd>
-                            </div>
-                        </dl>
-
-                        <ol className="ps-pay-booked-members">
-                            {bookedPass.members?.map((member, index) => (
-                                <li key={`${member.name}-${index}`}>
-                                    {member.name}
-                                </li>
-                            ))}
-                        </ol>
 
                         <button
                             type="button"
@@ -387,13 +313,6 @@ export default function PassCheckoutModal({
                 ) : (
                     <form className="ps-pay-body" onSubmit={handleSubmit}>
                         <div className="ps-pay-row">
-                            <div className="ps-pay-qr">
-                                <img
-                                    src={paymentQr}
-                                    alt="Scan this UPI QR code to pay"
-                                />
-                            </div>
-
                             <div className="ps-pay-count">
                                 <label htmlFor="pass-member-count" className="ps-pay-label">
                                     Number of members
@@ -446,10 +365,6 @@ export default function PassCheckoutModal({
                             </div>
                         </div>
 
-                        <p className="ps-pay-amount">
-                            Scan &amp; pay <strong>₹{total}/-</strong>
-                        </p>
-
                         <dl className="ps-pay-summary">
                             <div>
                                 <dt>Pass</dt>
@@ -458,6 +373,10 @@ export default function PassCheckoutModal({
                             <div>
                                 <dt>Per person</dt>
                                 <dd>₹{pricePerPerson}/-</dd>
+                            </div>
+                            <div>
+                                <dt>Total</dt>
+                                <dd>₹{total}/-</dd>
                             </div>
                             <div>
                                 <dt>Stay</dt>
@@ -576,26 +495,30 @@ export default function PassCheckoutModal({
                             </p>
                         </div>
 
+                        {/* Mandatory. `required` on a select whose first option
+                            has an empty value is what makes the browser block
+                            submission until something is chosen. */}
                         <div className="ps-pay-field">
-                            <label htmlFor="pass-payment-proof" className="ps-pay-label">
-                                Payment screenshot
+                            <label htmlFor="pass-events-participated" className="ps-pay-label">
+                                Events participated in
                             </label>
 
-                            <input
-                                id="pass-payment-proof"
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"
-                                onChange={handleProofFileChange}
-                                className="ps-pay-file"
+                            <select
+                                id="pass-events-participated"
+                                className="ps-pay-select"
+                                value={eventsParticipated}
+                                onChange={(e) =>
+                                    setEventsParticipated(e.target.value)
+                                }
                                 required
-                                aria-label="Upload payment screenshot"
-                            />
-
-                            {proofFile && (
-                                <p className="ps-pay-hint">
-                                    Attached: {proofFile.name}
-                                </p>
-                            )}
+                            >
+                                <option value="">Select an option</option>
+                                {EVENTS_PARTICIPATED_OPTIONS.map((option) => (
+                                    <option key={option} value={option}>
+                                        {option === "3+" ? "3 or more" : option}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
 
                         <div className="ps-pay-field">
@@ -623,7 +546,7 @@ export default function PassCheckoutModal({
                             className="ps-pay-submit"
                             disabled={isSubmitting}
                         >
-                            {isSubmitting ? "SUBMITTING..." : "BOOK PASS"}
+                            {isSubmitting ? "BOOKING..." : "COMPLETE BOOKING"}
                         </button>
                     </form>
                 )}
