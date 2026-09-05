@@ -628,7 +628,7 @@ function Passes() {
         initialMode="login"
       />
 
-      <Footer />
+      <Footer showCountdown={false} />
     </>
   );
 }

@@ -516,7 +516,7 @@ const Team = () => {
 
       {/* Existing footer */}
 
-      <Footer />
+      <Footer showCountdown={false} />
 
     </div>
   );
