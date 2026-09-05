@@ -413,7 +413,8 @@
 
 /* desktop adjustment */
 .event-fee {
-  transform: translateX(-8px);
+  transform: none;
+  margin: 0;
 }
 /* =========================================
    EVENT CARD REGISTER BUTTON
