@@ -81,7 +81,7 @@ fee: "₹500",
       "Walk-in event format",
       "Outsiders cannot travel solely to attend Fashion Show",
       "Outsiders already entering the fest may participate",
-      "After Round 1, 10 participants are shortlisted", 
+      "After Round 1, participants are shortlisted  for the next rounds", 
       "Approximately 1-hour slot duration",
       "Original outfits and creative styling encouraged"
     ],
@@ -114,9 +114,7 @@ maxMembers: 20,
     description: "Dance competition showcasing classical, folk, contemporary and fusion dance forms with creative choreography",
     rules: [
       "Team size: 2-20 members",
-      "Total performances: 14",
       "Performance duration: approximately 10 minutes",
-      "Event slot: approximately 2.5 hours",
       "All dance forms welcome: Classical, Folk, Contemporary, Fusion",
       "Original choreography required",
       "Props and costumes allowed with prior approval"
@@ -150,10 +148,7 @@ maxMembers: 20,
     description: "Rap and hip-hop showcase celebrating lyrical prowess, flow, and original musical composition",
     rules: [
       "Team size: 1-2 members",
-      "Total performances: 14",
-      "Outside performances: 5 (max 10 outside participants)",
-      "Performance time: approximately 7 minutes",
-      "Event duration: approximately 2 hours",
+      "Performance time: 5-7 minutes",
       "Original compositions preferred",
       "Backing tracks allowed",
       "Explicit content subject to review"
@@ -188,14 +183,9 @@ maxMembers: 12,
   
     description: "The ultimate musical showdown for bands to showcase their talent, originality, and stage presence",
     rules: [
-      "Total bands: 12",
-      "Outside bands: 5 (max 50 outside participants)",
       "Band size: 4-12 members",
-      "Performance slot: approximately 4 hours",
       "Band performance time: 20 minutes",
-      "Sponsor/brand component: 20 minutes",
       "Original compositions preferred",
-      "All instruments allowed"
     ],
     eventType: "external"
   },
@@ -223,12 +213,11 @@ maxMembers: 12,
     maxMembers: 2,
     description: "Classical music competition honoring traditional Indian musical heritage through vocal and instrumental performances",
     rules: [
-      "Solo or group performance (max 4 members)",
-      "Performance time: 10-15 minutes",
-      "Classical instruments and vocals",
-      "Traditional ragas preferred",
-      "Fusion with classical base allowed",
-      "Accompanists allowed"
+      "Solo or Duo performance",
+      "Solo performer is allowed to have only 1 instrumentalist",
+      "Duo performances are also allowed to have only 1 instrumentalist making a group of 3 in total",
+      "Performance time: 3-5 minutes",
+    
     ],
     eventType: "internal"
   },
@@ -257,12 +246,9 @@ maxMembers: 12,
     description: "Poetry and spoken word competition celebrating the power of language through Kavi Sammelan and Mushaira",
     rules: [
       "Solo participation event",
-      "Total performance slots: 12",
-      "Outside participation: 5 (max 5 outside participants)",
-      "Event structure: 30-minute Mushaira + 1.5-hour Kavi Sammelan",
-      "Performance time: 7 minutes per performance",
-      "Original compositions only",
-      "Multiple languages accepted: Hindi, Urdu, English"
+      
+      "Performance time: 3-4 minutes",
+      "Participants may present an original or self-composed poem on any theme of their choice"
     ],
     eventType: "external"
   },
@@ -364,11 +350,8 @@ fee: "₹500",
     description: "Creative storytelling competition with unexpected narrative challenges and spontaneous plot elements",
     rules: [
       "Team size: 3 members (fixed)",
-      "Story duration: 10 minutes",
-      "Surprise elements will be provided during competition",
-      "Adaptability and creativity are key",
-      "Improvisation skills essential",
-      "Multiple storytelling formats allowed"
+      "Round 1(Clip Auction): Teams will participate in an auction to bid for a selection of video clips. Each team will be provided with a pre-decided virtual purse to place their bids. The clips won during the auction will form the primary content for the final submission.",
+      "Round 2(Story Creation): Teams will be given one day to edit their allotted clips into a short, coherent, and creative story. The final edited videos will then be presented before the judges for evaluation."
     ],
     eventType: "internal"
   },
