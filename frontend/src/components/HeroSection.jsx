@@ -1643,6 +1643,11 @@ export default function HeroSection() {
     };
 
     const onWheel = (event) => {
+      // Allow browser zoom (Ctrl+wheel or pinch-to-zoom)
+      if (event.ctrlKey || event.metaKey) {
+        return; // Don't interfere with zoom
+      }
+
       if (isScrollLocked()) {
         if (!canScrollInside(event)) event.preventDefault();
         return;
