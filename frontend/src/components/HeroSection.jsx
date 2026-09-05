@@ -1362,7 +1362,7 @@ const STAR_NIGHT_SLIDES = [
   { src: dancerDenImg, title: "DANCER'S DEN", eventId: "raqs-e-taal" },
   { src: fashionShowImg, title: "FASHION SHOW", eventId: "andaaz-fashion-show" },
   { src: battleOfBandsImg, title: "BATTLE OF BANDS", eventId: "battle-of-bands" },
-  { src: qawwaliImg, title: "QAWWALI", eventId: "mehfil-e-mridang" },
+  { src: qawwaliImg, title: "QAWWALI", eventId: null },
   { src: rapShowcaseImg, title: "RAP SHOWCASE", eventId: "kalamkar" },
   { src: flashMobImg, title: "FLASH MOB", eventId: null },
   { src: skitImg, title: "SKIT", eventId: "rangmanch" },
