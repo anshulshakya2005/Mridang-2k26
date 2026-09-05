@@ -5,6 +5,7 @@ import radioImg from "../assets/Radio.webp";
 import radioControl from "../assets/radio-control.webp";
 import mandala from "../assets/mandala.svg";
 import mrImg from "../assets/mr.webp";
+import titleImg from "../assets/titles.svg";
 import jacketImg from "../assets/jacket.png";
 import jacket2Img from "../assets/jacket2.png";
 import bandanaImg from "../assets/bandana.png";
@@ -315,6 +316,24 @@ function HeroSectionMobile() {
           the clock and any extra title height extends upward. No vh margins,
           which cancel against flex-1 siblings. */}
       <div className="hero-m-panel hero-m-hero-bottom hero-m-screen relative flex w-full flex-col overflow-hidden pt-[104px]">
+        
+        {/* Mobile Header with Purely You Logo */}
+        <div className="absolute top-10 left-15 z-30">
+          <a
+            href="https://www.bepurelyyou.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-transform duration-200 hover:scale-105 active:scale-95"
+          >
+            <img
+              src={titleImg}
+              alt="Titles"
+              className="h-5 w-auto object-contain"
+              draggable="false"
+            />
+          </a>
+        </div>
+
         <CampusAmbassadorPopup mobile />
         {/* Mandala — anchored bottom-centre, half of it below the fold */}
         <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[42%] select-none">
@@ -1343,7 +1362,7 @@ const STAR_NIGHT_SLIDES = [
   { src: dancerDenImg, title: "DANCER'S DEN", eventId: "raqs-e-taal" },
   { src: fashionShowImg, title: "FASHION SHOW", eventId: "andaaz-fashion-show" },
   { src: battleOfBandsImg, title: "BATTLE OF BANDS", eventId: "battle-of-bands" },
-  { src: qawwaliImg, title: "QAWWALI", eventId: "mehfil-e-mridang" },
+  { src: qawwaliImg, title: "QAWWALI", eventId: null },
   { src: rapShowcaseImg, title: "RAP SHOWCASE", eventId: "kalamkar" },
   { src: flashMobImg, title: "FLASH MOB", eventId: null },
   { src: skitImg, title: "SKIT", eventId: "rangmanch" },
