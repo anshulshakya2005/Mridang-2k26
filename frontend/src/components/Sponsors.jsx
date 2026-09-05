@@ -194,11 +194,18 @@ function Sponsors() {
         <div className="summit-figma-content">
 
           {/* actual logo image */}
-          <img
-            src={purelyYouLogo}
-            alt="Be Purely You"
-            className="summit-figma-logo"
-          />
+          <a
+            href="https://www.bepurelyyou.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="summit-figma-logo-link"
+          >
+            <img
+              src={purelyYouLogo}
+              alt="Be Purely You"
+              className="summit-figma-logo"
+            />
+          </a>
 
 
           <p className="summit-figma-description">
