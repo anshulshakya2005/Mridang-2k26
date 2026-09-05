@@ -29,6 +29,11 @@ const events = [
   {
     id: "rang-e-rivayat",
     title: "RANG-E-RIVAYAT",
+    dateTime: "Oct 1 · 10:00 AM",
+    venue: "IIIT Una Campus",
+    participationType: "Only for IIIT Una Students",
+    teamSize: "Individual",
+    internalOnly: true,
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/artexhibitionimage.png",
     prizes: {
       first: "₹10,000",
@@ -38,6 +43,7 @@ const events = [
     },
     fee: "",
     format: "Individual",
+    maxMembers: 1,
     description: "A vibrant art exhibition showcasing traditional and contemporary artistic expressions through paintings, sculptures, and mixed media",
     rules: [
       "Walk-in event open to all fest participants",
@@ -51,19 +57,25 @@ const events = [
   {
     id: "andaaz-fashion-show",
     title: "ANDAAZ",
+    dateTime: "Oct 1 · 8:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All Fest Participants",
+    teamSize: "Individual",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/fashionshowimage.png",
     modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788285530/fashion1.png",
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788285530/fashion2.png",
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788285531/fashion3.png"
     ],
-    prizes: {
-      mrMridang: "₹2,500",
-      mrsMridang: "₹2,500",
-      total: "₹5,000"
-    },
-    fee: "₹300",
+prizes: {
+  first: "₹5,000",
+  second: "₹5,000",
+  total: "₹10,000"
+},
+fee: "₹500",
+     
     format: "",
+    maxMembers: 1,
     description: "The ultimate fashion and style competition celebrating creativity, confidence, and runway presence",
     rules: [
       "Walk-in event format",
@@ -78,6 +90,10 @@ const events = [
   {
     id: "raqs-e-taal",
     title: "RAQS-E-TAAL",
+    dateTime: "Oct 2 · 5:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All",
+    teamSize: "1-20 members",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277834/dancerdenimage.png",
     modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/dance1.png",
@@ -90,11 +106,14 @@ const events = [
       third: "₹10,000", 
       total: "₹45,000"
     },
-    fee: "₹800",
-    format: "Team (2-8 members)",
+fee: "₹1,000",
+format: "Team (2-20 members)",
+requiresTeamName: true,
+minMembers: 2,
+maxMembers: 20,
     description: "Dance competition showcasing classical, folk, contemporary and fusion dance forms with creative choreography",
     rules: [
-      "Team size: 2-8 members",
+      "Team size: 2-20 members",
       "Total performances: 14",
       "Performance duration: approximately 10 minutes",
       "Event slot: approximately 2.5 hours",
@@ -108,6 +127,10 @@ const events = [
   {
     id: "kalamkar",
     title: "KALAMKAR",
+    dateTime: "Oct 1 · 5:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All",
+    teamSize: "1-2 members",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/rapimage.png",
     modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788286323/rap11.png",
@@ -120,8 +143,10 @@ const events = [
       third: "₹7,000",
       total: "₹25,000"
     },
-    fee: "₹300",
+    fee: "₹500",
     format: "Team/Group (1-2 members)",
+    maxMembers: 2,
+    requiresTeamName: true,
     description: "Rap and hip-hop showcase celebrating lyrical prowess, flow, and original musical composition",
     rules: [
       "Team size: 1-2 members",
@@ -138,25 +163,34 @@ const events = [
   {
     id: "battle-of-bands",
     title: "BATTLE OF BANDS",
+    dateTime: "Sep 30 · 7:30 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All",
+    teamSize: "4-10 members",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/battleofbandsimage.png",
      modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423374/bob1.png",
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/bob2.png",
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/bob3.png"
     ],
-    prizes: {
-      first: "₹22,000",
-      second: "₹15,000",
-      third: "₹13,000",
-      total: "₹50,000"
-    },
-    fee: "₹1,200",
-    format: "Band/Team (4-10 members)",
+prizes: {
+  first: "₹20,000",
+  second: "₹16,000",
+  third: "₹12,000",
+  total: "₹48,000"
+},
+
+fee: "₹1,500",
+format: "Band/Team (4-12 members)",
+requiresTeamName: true,
+minMembers: 4,
+maxMembers: 12,
+  
     description: "The ultimate musical showdown for bands to showcase their talent, originality, and stage presence",
     rules: [
       "Total bands: 12",
       "Outside bands: 5 (max 50 outside participants)",
-      "Band size: 4-10 members",
+      "Band size: 4-12 members",
       "Performance slot: approximately 4 hours",
       "Band performance time: 20 minutes",
       "Sponsor/brand component: 20 minutes",
@@ -168,6 +202,11 @@ const events = [
   {
     id: "raag-samarpan",
     title: "RAAG SAMARPAN",
+    dateTime: "Oct 3 · 5:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Only for IIIT Una Students",
+    teamSize: "Solo/Duo",
+    internalOnly: true,
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/raagimage.png",
     modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287244/raag11.png",
@@ -181,6 +220,7 @@ const events = [
     },
     fee: "₹500",
     format: "Solo/Group",
+    maxMembers: 2,
     description: "Classical music competition honoring traditional Indian musical heritage through vocal and instrumental performances",
     rules: [
       "Solo or group performance (max 4 members)",
@@ -195,6 +235,10 @@ const events = [
   {
     id: "alfaz",
     title: "ALFAZ",
+    dateTime: "Oct 2 · 7:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All",
+    teamSize: "Individual",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277870/mushairaimage.jpg",
      modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/kavi1.png",
@@ -207,8 +251,9 @@ const events = [
       third: "₹7,000",
       total: "₹25,000"
     },
-    fee: "₹300",
+    fee: "₹500",
     format: "Solo",
+    maxMembers: 1,
     description: "Poetry and spoken word competition celebrating the power of language through Kavi Sammelan and Mushaira",
     rules: [
       "Solo participation event",
@@ -224,15 +269,28 @@ const events = [
   {
     id: "ishtehaar",
     title: "ISHTEHAAR",
+    dateTime: "Oct 3 · 4:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All Fest Participants",
+    teamSize: "2-5 members",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788282642/ishtehaarimage.jpg",
-    prizes: {
-      first: "₹3,000",
-      second: "₹2,000",
-      third: "₹1,000",
-      total: "₹6,000"
-    },
-    fee: "₹400",
+    modalImages: [
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788423372/ad1.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/ad2.png",
+      "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/ad3.png"
+    ],
+prizes: {
+  first: "₹8,000",
+  second: "₹7,000",
+  third: "₹6,000",
+  total: "₹21,000"
+},
+
+fee: "₹500",
     format: "Team (2-5 members)",
+    requiresTeamName: true,
+    minMembers: 2,
+    maxMembers: 5,
     description: "Creative advertising and marketing competition for innovative campaigns and brand strategies",
     rules: [
       "Team size: 2-5 members",
@@ -247,23 +305,31 @@ const events = [
   {
     id: "murder-mystery",
     title: "ANTARDHAAN",
+    dateTime: "Oct 2 · 10:00 AM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All Fest Participants",
+    teamSize: "2-4 members",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277572/murdermysteryimage_1.png",
      modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/mm1.png",
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/mm2.png",
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287495/mm3.png"
     ],
-    prizes: {
-      first: "₹2,000",
-      second: "₹1,500",
-      third: "₹1,000",
-      total: "₹4,500"
-    },
-    fee: "₹300",
-    format: "Team (3-4 members)",
+prizes: {
+  first: "₹7,000",
+  second: "₹6,500",
+  third: "₹6,000",
+  total: "₹19,500"
+},
+
+fee: "₹500",
+    format: "Team (2-4 members)",
+    requiresTeamName: true,
+    minMembers: 2,
+    maxMembers: 4,
     description: "Interactive mystery-solving competition testing analytical, deductive, and collaborative problem-solving skills",
     rules: [
-      "Team size: 3-4 members",
+      "Team size: 2-4 members",
       "Multiple rounds of clue-solving",
       "Time-bound challenges",
       "No external help or devices allowed",
@@ -275,6 +341,10 @@ const events = [
   {
     id: "plot-twist",
     title: "PLOT TWIST",
+    dateTime: "Oct 2 · 2:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Open to All Fest Participants",
+    teamSize: "3 members (fixed)",
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788277469/plottwist.png",
      modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/pt1.png",
@@ -287,11 +357,13 @@ const events = [
       third: "₹1,000", 
       total: "₹4,500"
     },
-    fee: "₹400",
-    format: "Individual/Team (max 3)",
+    fee: "₹200",
+    format: "Team (3 members)",
+    requiresTeamName: true,
+    fixedMembers: 3,
     description: "Creative storytelling competition with unexpected narrative challenges and spontaneous plot elements",
     rules: [
-      "Individual or team participation (max 3 members)",
+      "Team size: 3 members (fixed)",
       "Story duration: 10 minutes",
       "Surprise elements will be provided during competition",
       "Adaptability and creativity are key",
@@ -303,6 +375,11 @@ const events = [
   {
     id: "e-sports-championship",
     title: "E-SPORTS CHAMPIONSHIP",
+    dateTime: "Oct 3 · 2:00 PM",
+    venue: "IIIT Una Campus",
+    participationType: "Only for IIIT Una Students",
+    teamSize: "Team (varies by game)",
+    internalOnly: true,
     image: "https://res.cloudinary.com/uyzjt43r/image/upload/v1788258359/fifaimage.png",
      modalImages: [
       "https://res.cloudinary.com/uyzjt43r/image/upload/v1788287496/game1.png",
@@ -342,6 +419,7 @@ const [isAnimating, setIsAnimating] = useState(false);
 const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
 const [formData, setFormData] = useState({
+  teamName: "",
   firstName: "",
   middleName: "",
   lastName: "",
@@ -493,6 +571,7 @@ const handleFormChange = (e) => {
 
 const resetRegistrationForm = () => {
   setFormData({
+    teamName: "",
     firstName: "",
     middleName: "",
     lastName: "",
@@ -517,12 +596,22 @@ const handleSubmit = async (e) => {
   // the backend always fills those from the authenticated session.
   const payload = {
     eventTitle: selectedEvent?.title || "",
-    firstName: formData.firstName,
-    middleName: formData.middleName,
-    lastName: formData.lastName,
-    numberOfMembers: formData.numberOfMembers
-      ? Number(formData.numberOfMembers)
-      : 0,
+    // For team events, send teamName; for individual events, send name fields
+    ...(selectedEvent?.requiresTeamName
+      ? { teamName: formData.teamName }
+      : {
+          firstName: formData.firstName,
+          middleName: formData.middleName,
+          lastName: formData.lastName,
+        }),
+    // Handle different member scenarios
+    numberOfMembers: selectedEvent?.fixedMembers
+      ? selectedEvent.fixedMembers
+      : selectedEvent?.maxMembers === 1
+      ? 1
+      : (formData.numberOfMembers
+          ? Number(formData.numberOfMembers)
+          : 0),
     performanceLink: formData.performanceLink,
     referralCode: formData.referralCode,
     message: formData.message,
@@ -648,10 +737,22 @@ const openRegistrationForm = () => {
   setFormError("");
   setFormData((prev) => ({
     ...prev,
+    teamName: "",
+    firstName: "",
+    middleName: "",
+    lastName: "",
     email: user.email || "",
     phone: user.phone || "",
     institution: user.college || "",
     rollNumber: user.rollNo || "",
+    // Pre-fill numberOfMembers based on event type
+    numberOfMembers: selectedEvent?.fixedMembers 
+      ? String(selectedEvent.fixedMembers)
+      : selectedEvent?.maxMembers === 1 
+      ? "1" 
+      : selectedEvent?.minMembers
+      ? String(selectedEvent.minMembers)
+      : "",
   }));
 
   const morph = registrationMorphRef.current;
@@ -954,9 +1055,29 @@ const closeModal = () => {
     registrationMorphRef.current.style.visibility = "hidden";
   }
 };
-  const filteredEvents = events.filter((event) =>
-    event.title.toLowerCase().includes(search.toLowerCase())
-  );
+  /* Display order: the IIIT Una-only events sit at the END of the grid,
+     in this exact order. Everything else keeps the array order above.
+     filter() returns a fresh array, so sorting it cannot disturb `events`. */
+  const internalOnlyOrder = [
+    "e-sports-championship",
+    "raag-samarpan",
+    "rang-e-rivayat",
+  ];
+
+  const filteredEvents = events
+    .filter((event) =>
+      event.title.toLowerCase().includes(search.toLowerCase())
+    )
+    .sort((a, b) => {
+      const aIndex = internalOnlyOrder.indexOf(a.id);
+      const bIndex = internalOnlyOrder.indexOf(b.id);
+
+      if (aIndex === -1 && bIndex === -1) return 0;
+      if (aIndex === -1) return -1;
+      if (bIndex === -1) return 1;
+
+      return aIndex - bIndex;
+    });
 
  return (
     <>
@@ -1013,6 +1134,12 @@ const closeModal = () => {
             alt={event.title}
           />
 
+          {event.internalOnly && (
+            <span className="event-card-badge">
+              IIIT Una Students Only
+            </span>
+          )}
+
           <h2 className="event-card-title">
             {event.title}
           </h2>
@@ -1026,14 +1153,20 @@ const closeModal = () => {
 <div className="event-detail-row">
   <span>Registration Fee</span>
   <span className="event-dash">-</span>
- <strong className="event-fee">
-  {event.fee} {event.format && (
-    <>/<br className="fee-break" />
-    {event.format.toLowerCase().includes('team') ? 'team' : 
-     event.format.toLowerCase().includes('band') ? 'band' : 'participant'}
-    </>
-  )}
-</strong>
+  <strong className="event-fee">
+    {event.fee ? (
+      <>
+        {event.fee}/<br className="fee-break" />
+        {event.format?.toLowerCase().includes("band")
+          ? "band"
+          : event.format?.toLowerCase().includes("team")
+          ? "team"
+          : "participant"}
+      </>
+    ) : (
+      "Free"
+    )}
+  </strong>
 </div>
 
           </div>
@@ -1050,6 +1183,18 @@ const closeModal = () => {
       ))}
 
     </div>
+
+    <div className="events-page-notes">
+      <p className="events-note">
+        In case of composite pass, fees are not applicable.
+      </p>
+
+      <p className="events-note events-note-internal">
+        E-Sports Championship, Raag Samarpan &amp; Rang-e-Rivayat are only for
+        IIIT Una students.
+      </p>
+    </div>
+
 <div
   className={`event-modal-overlay ${isModalOpen ? "show" : ""}`}
   onClick={closeModal}
@@ -1133,6 +1278,61 @@ const closeModal = () => {
 
 
           <h3>
+            Event Information
+          </h3>
+
+          <div className="event-facts">
+            <div className="event-fact">
+              <span className="event-fact-label">Entry Fee</span>
+
+              <span className="event-fact-value">
+                {selectedEvent?.fee || "Free"}
+              </span>
+            </div>
+
+            <div className="event-fact event-fact-prize">
+              <span className="event-fact-label">Total Prize Pool</span>
+
+              <span className="event-fact-value">
+                {selectedEvent?.prizes?.total || "TBA"}
+              </span>
+            </div>
+
+            <div className="event-fact">
+              <span className="event-fact-label">Date &amp; Time</span>
+
+              <span className="event-fact-value">
+                {selectedEvent?.dateTime || "TBA"}
+              </span>
+            </div>
+
+            <div className="event-fact">
+              <span className="event-fact-label">Venue</span>
+
+              <span className="event-fact-value">
+                {selectedEvent?.venue || "IIIT Una Campus"}
+              </span>
+            </div>
+
+            <div className="event-fact">
+              <span className="event-fact-label">Participation</span>
+
+              <span className="event-fact-value">
+                {selectedEvent?.participationType || "Open to All"}
+              </span>
+            </div>
+
+            <div className="event-fact">
+              <span className="event-fact-label">Team Size</span>
+
+              <span className="event-fact-value">
+                {selectedEvent?.teamSize || "Individual"}
+              </span>
+            </div>
+          </div>
+
+
+          <h3>
             PRIZES
           </h3>
 
@@ -1185,12 +1385,6 @@ const closeModal = () => {
               </div>
             )}
 
-            <div className="modal-prize-row modal-prize-total">
-              <span>• TOTAL POOL</span>
-              <span className="modal-prize-dash">-</span>
-              <strong>{selectedEvent?.prizes?.total || selectedEvent?.prize || "TBA"}</strong>
-            </div>
-
           </div>
 
 
@@ -1199,16 +1393,6 @@ const closeModal = () => {
           </h3>
 
           <div className="event-rules">
-            
-            {selectedEvent?.format && (
-              <p>• <strong>Format:</strong> {selectedEvent.format}</p>
-            )}
-            
-            <p>• <strong>Registration Fee:</strong> {selectedEvent?.fee || "TBA"}</p>
-            
-            {selectedEvent?.eventType && (
-              <p>• <strong>Event Type:</strong> {selectedEvent.eventType === 'external' ? 'External participation allowed' : 'Internal event'}</p>
-            )}
 
             {selectedEvent?.rules?.map((rule, index) => (
               <p key={index}>• {rule}</p>
@@ -1271,55 +1455,71 @@ const closeModal = () => {
           <p className="registration-error-message">{formError}</p>
         )}
 
-        {/* ROW 1 */}
-        <div className="registration-row registration-three-columns">
-
-          <div className="registration-field">
-            <label htmlFor="event-reg-firstName">First Name</label>
+        {/* TEAM NAME OR INDIVIDUAL NAME */}
+        {selectedEvent?.requiresTeamName ? (
+          <div className="registration-field registration-full-row">
+            <label htmlFor="event-reg-teamName">Team Name</label>
 
             <input
-              id="event-reg-firstName"
+              id="event-reg-teamName"
               type="text"
-              name="firstName"
-              placeholder="Eg Neil"
-              value={formData.firstName}
+              name="teamName"
+              placeholder="Enter your team name"
+              value={formData.teamName}
               onChange={handleFormChange}
               required
             />
           </div>
+        ) : (
+          <div className="registration-row registration-three-columns">
+
+            <div className="registration-field">
+              <label htmlFor="event-reg-firstName">First Name</label>
+
+              <input
+                id="event-reg-firstName"
+                type="text"
+                name="firstName"
+                placeholder="Eg Neil"
+                value={formData.firstName}
+                onChange={handleFormChange}
+                required
+              />
+            </div>
 
 
-          <div className="registration-field">
-            <label htmlFor="event-reg-middleName">
-              Middle Name <span className="optional-text">(optional)</span>
-            </label>
+            <div className="registration-field">
+              <label htmlFor="event-reg-middleName">
+                Middle Name <span className="optional-text">(optional)</span>
+              </label>
 
-            <input
-              id="event-reg-middleName"
-              type="text"
-              name="middleName"
-              placeholder="Eg Nitin"
-              value={formData.middleName}
-              onChange={handleFormChange}
-            />
+              <input
+                id="event-reg-middleName"
+                type="text"
+                name="middleName"
+                placeholder="Eg Nitin"
+                value={formData.middleName}
+                onChange={handleFormChange}
+              />
+            </div>
+
+
+            <div className="registration-field">
+              <label htmlFor="event-reg-lastName">Last Name</label>
+
+              <input
+                id="event-reg-lastName"
+                type="text"
+                name="lastName"
+                placeholder="Eg Mukesh"
+                value={formData.lastName}
+                onChange={handleFormChange}
+                required
+              />
+            </div>
+
           </div>
-
-
-          <div className="registration-field">
-            <label htmlFor="event-reg-lastName">Last Name</label>
-
-            <input
-              id="event-reg-lastName"
-              type="text"
-              name="lastName"
-              placeholder="Eg Mukesh"
-              value={formData.lastName}
-              onChange={handleFormChange}
-              required
-            />
-          </div>
-
-        </div>
+        )}
 
 
         {/* ROW 2 */}
@@ -1405,31 +1605,106 @@ const closeModal = () => {
 
 
         {/* NO. OF MEMBERS */}
-        <div className="registration-field registration-full-row">
-          <label htmlFor="event-reg-numberOfMembers">No. of Members</label>
+        {selectedEvent?.maxMembers !== 1 && !selectedEvent?.fixedMembers && (
+          <div className="registration-field registration-full-row">
+            <label htmlFor="event-reg-numberOfMembers">No. of Members</label>
 
-          <select
-            id="event-reg-numberOfMembers"
+            {selectedEvent?.maxMembers === 2 ? (
+              <select
+                id="event-reg-numberOfMembers"
+                name="numberOfMembers"
+                value={formData.numberOfMembers}
+                onChange={handleFormChange}
+                required
+              >
+                <option value="" disabled>
+                  Choose Solo or Duo
+                </option>
+                <option value="1">1 (Solo)</option>
+                <option value="2">2 (Duo)</option>
+              </select>
+            ) : (
+              <div className="number-stepper">
+                <button
+                  type="button"
+                  className="stepper-btn stepper-minus"
+                  onClick={() => {
+                    const min = selectedEvent?.minMembers || 1;
+                    const current = Number(formData.numberOfMembers) || min;
+                    if (current > min) {
+                      setFormData(prev => ({ 
+                        ...prev, 
+                        numberOfMembers: String(current - 1) 
+                      }));
+                    }
+                  }}
+                  disabled={
+                    !formData.numberOfMembers || 
+                    Number(formData.numberOfMembers) <= (selectedEvent?.minMembers || 1)
+                  }
+                  aria-label="Decrease number of members"
+                >
+                  −
+                </button>
+                
+                <input
+                  id="event-reg-numberOfMembers"
+                  type="number"
+                  name="numberOfMembers"
+                  value={formData.numberOfMembers}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    const min = selectedEvent?.minMembers || 1;
+                    const max = selectedEvent?.maxMembers || 10;
+                    const num = Number(value);
+                    
+                    // Allow empty for typing, or valid range
+                    if (value === '' || (num >= min && num <= max)) {
+                      handleFormChange(e);
+                    }
+                  }}
+                  min={selectedEvent?.minMembers || 1}
+                  max={selectedEvent?.maxMembers || 10}
+                  placeholder={`${selectedEvent?.minMembers || 1}-${selectedEvent?.maxMembers || 10}`}
+                  required
+                  className="stepper-input"
+                  aria-label="Number of team members"
+                />
+                
+                <button
+                  type="button"
+                  className="stepper-btn stepper-plus"
+                  onClick={() => {
+                    const max = selectedEvent?.maxMembers || 10;
+                    const current = Number(formData.numberOfMembers) || (selectedEvent?.minMembers || 1) - 1;
+                    if (current < max) {
+                      setFormData(prev => ({ 
+                        ...prev, 
+                        numberOfMembers: String(current + 1) 
+                      }));
+                    }
+                  }}
+                  disabled={
+                    formData.numberOfMembers && 
+                    Number(formData.numberOfMembers) >= (selectedEvent?.maxMembers || 10)
+                  }
+                  aria-label="Increase number of members"
+                >
+                  +
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        
+        {/* FIXED MEMBERS - Hidden field for Plot Twist */}
+        {selectedEvent?.fixedMembers && (
+          <input
+            type="hidden"
             name="numberOfMembers"
-            value={formData.numberOfMembers}
-            onChange={handleFormChange}
-            required
-          >
-            <option value="" disabled>
-              Choose the total number of members in your team
-            </option>
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-            <option value="6">6</option>
-            <option value="7">7</option>
-            <option value="8">8</option>
-            <option value="9">9</option>
-            <option value="10">10</option>
-          </select>
-        </div>
+            value={selectedEvent.fixedMembers}
+          />
+        )}
 
 
         {/* PERFORMANCE LINK */}

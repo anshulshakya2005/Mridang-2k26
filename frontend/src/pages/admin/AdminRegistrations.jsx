@@ -96,8 +96,13 @@ export default function AdminRegistrations({ filters, onAuthError }) {
         }
     };
 
-    const fullName = (r) =>
-        [r.firstName, r.middleName, r.lastName].filter(Boolean).join(" ");
+    const fullName = (r) => {
+        // If team name exists, use it; otherwise construct full name from individual fields
+        if (r.teamName) {
+            return r.teamName;
+        }
+        return [r.firstName, r.middleName, r.lastName].filter(Boolean).join(" ");
+    };
 
     return (
         <div className="adm-view">
@@ -234,6 +239,17 @@ export default function AdminRegistrations({ filters, onAuthError }) {
 
                     <div className="adm-detail-body">
                         <DetailRow label="Event" value={selected.eventTitle} />
+                        {selected.teamName ? (
+                            <DetailRow label="Team Name" value={selected.teamName} />
+                        ) : (
+                            <>
+                                <DetailRow label="First Name" value={selected.firstName} />
+                                {selected.middleName && (
+                                    <DetailRow label="Middle Name" value={selected.middleName} />
+                                )}
+                                <DetailRow label="Last Name" value={selected.lastName} />
+                            </>
+                        )}
                         <DetailRow label="Email" value={selected.email} />
                         <DetailRow label="Phone" value={selected.phone} />
                         <DetailRow label="College" value={selected.college} />

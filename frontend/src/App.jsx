@@ -76,7 +76,10 @@ export default function App() {
           path="/sponsors"
           element={featureFlags.sponsors ? <Sponsors /> : <ComingSoon sectionName="Sponsors" />}
         />
-          <Route path="/teams" element={<Team />} />
+        <Route 
+          path="/teams" 
+          element={featureFlags.teams ? <Team /> : <ComingSoon sectionName="Teams" />} 
+        />
       </Routes>
     </>
   );

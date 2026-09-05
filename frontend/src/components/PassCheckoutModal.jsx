@@ -20,10 +20,6 @@ const ACCEPTED_PROOF_TYPES = [
 
 const MAX_PROOF_MB = 10;
 
-/* Must match EVENTS_PARTICIPATED_OPTIONS in backend
-   config/passCatalogue.js — the server rejects anything outside this list. */
-
-
 const AADHAAR_DIGITS = 12;
 
 const GENDER_OPTIONS = [

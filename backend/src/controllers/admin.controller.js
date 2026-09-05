@@ -275,11 +275,16 @@ const REGISTRATION_COLUMNS = [
     { key: "eventTitle", header: "Event" },
     {
         key: "name",
-        header: "Name",
-        map: (r) =>
-            [r.firstName, r.middleName, r.lastName]
+        header: "Team/Participant Name",
+        map: (r) => {
+            // If team name exists, use it; otherwise construct full name
+            if (r.teamName) {
+                return r.teamName;
+            }
+            return [r.firstName, r.middleName, r.lastName]
                 .filter(Boolean)
-                .join(" "),
+                .join(" ");
+        },
     },
     { key: "email", header: "Email" },
     { key: "phone", header: "Phone" },
@@ -638,11 +643,6 @@ const PASS_COLUMNS = [
     { key: "phone", header: "Phone" },
     { key: "college", header: "College" },
     { key: "rollNo", header: "Roll No" },
-    {
-        key: "eventsParticipated",
-        header: "Events Participated",
-        map: (p) => p.eventsParticipated || "",
-    },
     {
         key: "referralCode",
         header: "Referral Code",

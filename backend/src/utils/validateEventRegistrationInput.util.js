@@ -41,6 +41,10 @@ const REFERRAL_CODE_PATTERN = /^[A-Za-z0-9._-]+$/;
  * always taken from the authenticated user, never from the
  * client, so there is nothing to validate here.
  *
+ * Team events require teamName; individual events require
+ * firstName and lastName. The frontend determines which to send
+ * based on the event's `requiresTeamName` flag.
+ *
  * Fields go through `text` rather than `?.trim()`: optional chaining
  * does not guard against a wrong type, so {"eventTitle": 99} used to
  * throw a TypeError out of this function and surface as a 500.
@@ -49,6 +53,7 @@ const validateEventRegistrationInput = (body = {}) => {
     const errors = [];
 
     const eventTitle = text(body.eventTitle);
+    const teamName = text(body.teamName);
     const firstName = text(body.firstName);
     const lastName = text(body.lastName);
     const middleName = text(body.middleName);
@@ -66,17 +71,27 @@ const validateEventRegistrationInput = (body = {}) => {
         );
     }
 
-    if (!firstName) {
-        errors.push("First name is required");
-    } else if (firstName.length > MAX_NAME_LENGTH) {
+    // Either teamName OR (firstName + lastName) must be present
+    const hasTeamName = !!teamName;
+    const hasIndividualName = !!firstName && !!lastName;
+
+    if (!hasTeamName && !hasIndividualName) {
+        errors.push("Either team name or participant name (first and last) is required");
+    }
+
+    if (teamName && teamName.length > MAX_NAME_LENGTH) {
+        errors.push(
+            `Team name must be at most ${MAX_NAME_LENGTH} characters`
+        );
+    }
+
+    if (firstName && firstName.length > MAX_NAME_LENGTH) {
         errors.push(
             `First name must be at most ${MAX_NAME_LENGTH} characters`
         );
     }
 
-    if (!lastName) {
-        errors.push("Last name is required");
-    } else if (lastName.length > MAX_NAME_LENGTH) {
+    if (lastName && lastName.length > MAX_NAME_LENGTH) {
         errors.push(
             `Last name must be at most ${MAX_NAME_LENGTH} characters`
         );

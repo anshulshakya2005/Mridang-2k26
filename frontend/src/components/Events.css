@@ -413,7 +413,8 @@
 
 /* desktop adjustment */
 .event-fee {
-  transform: translateX(-8px);
+  transform: none;
+  margin: 0;
 }
 /* =========================================
    EVENT CARD REGISTER BUTTON
@@ -1686,6 +1687,90 @@
   color: white;
 }
 
+/* Number Stepper Styles */
+.number-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.stepper-btn {
+  width: 35px;
+  height: 35px;
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  background: rgba(110, 35, 35, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 5px;
+  
+  color: white;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  
+  cursor: pointer;
+  
+  transition: all 0.2s ease;
+  
+  flex-shrink: 0;
+}
+
+.stepper-btn:hover:not(:disabled) {
+  background: rgba(110, 35, 35, 0.9);
+  border-color: rgba(255, 255, 255, 0.7);
+  transform: scale(1.05);
+}
+
+.stepper-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.stepper-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: rgba(110, 35, 35, 0.3);
+}
+
+.stepper-input {
+  flex: 1;
+  height: 35px;
+  
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  
+  background: rgba(56, 11, 18, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 5px;
+  
+  color: white;
+  
+  /* Hide number input arrows */
+  -moz-appearance: textfield;
+}
+
+.stepper-input::-webkit-outer-spin-button,
+.stepper-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.stepper-input:focus {
+  border-color: rgba(255, 255, 255, 0.98);
+  background: rgba(92, 0, 4, 0.82);
+  outline: none;
+}
+
+.stepper-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+  font-weight: 500;
+  font-size: 14px;
+}
+
 .registration-field textarea {
   min-height: 30px !important;
   max-height: 30px !important;
@@ -2224,6 +2309,156 @@
   }
 
   .registration-field label {
+    font-size: 12px;
+  }
+}
+
+
+/* =========================================
+   IIIT UNA ONLY BADGE (event cards)
+========================================= */
+
+.event-card-badge {
+  position: absolute;
+
+  top: 32px;
+  left: 32px;
+  z-index: 6;
+
+  padding: 4px 10px;
+
+  background: rgba(30, 0, 1, 0.82);
+
+  border: 1px solid rgba(255, 215, 0, 0.75);
+  border-radius: 999px;
+
+  color: #ffd700;
+
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .event-card-badge {
+    top: 24px;
+    left: 24px;
+
+    font-size: 8px;
+  }
+}
+
+
+/* =========================================
+   EVENT INFORMATION GRID (event modal)
+========================================= */
+
+.event-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+
+  margin-bottom: 26px;
+}
+
+.event-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 0;
+  padding: 10px 14px;
+
+  background: rgba(255, 255, 255, 0.06);
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+
+  box-sizing: border-box;
+}
+
+.event-fact-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.event-fact-value {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+
+  color: rgba(255, 255, 255, 0.96);
+}
+
+/* Prize pool cell gets the same gold used by the old total row. */
+.event-fact-prize .event-fact-value {
+  color: #ffd700;
+  font-weight: 800;
+}
+
+@media (max-width: 1200px) {
+  .event-fact {
+    padding: 9px 12px;
+  }
+
+  .event-fact-value {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 600px) {
+  .event-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .event-fact-value {
+    font-size: 12px;
+  }
+}
+
+
+/* =========================================
+   BOTTOM NOTES (events page)
+========================================= */
+
+.events-page-notes {
+  max-width: 1350px;
+  margin: 26px auto 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+
+  text-align: center;
+}
+
+.events-note {
+  margin: 0;
+
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.4px;
+
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.events-note-internal {
+  color: #ffd700;
+}
+
+@media (max-width: 600px) {
+  .events-note {
     font-size: 12px;
   }
 }

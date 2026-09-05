@@ -27,4 +27,5 @@ export const featureFlags = {
   signup:            isEnabled("VITE_ENABLE_SIGNUP"),
   login:             isEnabled("VITE_ENABLE_LOGIN"),
   campusAmbassador:  isEnabled("VITE_ENABLE_CAMPUS_AMBASSADOR"),
+  teams:             isEnabled("VITE_ENABLE_TEAMS"),
 };
