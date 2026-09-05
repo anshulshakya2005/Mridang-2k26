@@ -1407,7 +1407,7 @@
   box-sizing: border-box;
 
   overflow-x: hidden;
-  overflow-y: auto;
+  overflow-y: hidden;
 
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;

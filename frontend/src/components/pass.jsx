@@ -100,7 +100,7 @@ const memberOptions = [
   { id: "1-2", label: "1-2", min: 1, max: 2 },
   { id: "3-4", label: "3-4", min: 3, max: 4 },
   { id: "5-7", label: "5-7", min: 5, max: 7 },
-  { id: "8-10", label: "8-10", min: 8, max: 10 },
+  { id: "8-10", label: "8+", min: 8, max: 10 },
 ];
 
 const compositePasses = [
@@ -127,7 +127,8 @@ const compositePasses = [
         text: "Free Entry to any no. of eligible events",
         available: true,
       },
-      { text: "Bollywood Star Night(Concert)", available: false },
+      { text: "Bollywood Star Night 1(Concert)", available: true },
+      { text: "Bollywood Star Night 2(Concert)", available: false },
     ],
 
     memberConfigs: {
@@ -159,7 +160,8 @@ const compositePasses = [
         text: "Free Entry to any no. of eligible events",
         available: true,
       },
-      { text: "Bollywood Star Night(Concert)", available: true },
+     { text: "Bollywood Star Night 1(Concert)", available: true },
+     { text: "Bollywood Star Night 2(Concert)", available: true },
     ],
 
     memberConfigs: {

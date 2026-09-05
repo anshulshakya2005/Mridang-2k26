@@ -4,6 +4,7 @@ import {
   Award,
   CheckCircle2,
   ChevronRight,
+  ChevronDown,
   Clock3,
   ExternalLink,
   LogOut,
@@ -396,7 +397,7 @@ export default function Navbar() {
                 </span>
                 <span className="nav-profile-trigger-name">{user.name}</span>
                 {ambassadorStatus === "APPROVED" && <Award size={14} className="nav-profile-trigger-award" />}
-                <span className="nav-profile-chevron" aria-hidden="true">⌄</span>
+                <ChevronDown size={16} className="nav-profile-chevron" strokeWidth={2.5} aria-hidden="true" />
               </button>
 
               {isProfileMenuOpen && (

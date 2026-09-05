@@ -3106,13 +3106,16 @@ button.nav-burger:focus-visible {
 .nav-profile-trigger-award { color: #f2c767; }
 .nav-profile-chevron {
   margin-left: auto;
-  color: rgba(255, 255, 255, 0.62);
-  font-size: 16px;
-  line-height: 1;
-  transform: translateY(-2px);
-  transition: transform 200ms ease;
+  color: rgba(255, 255, 255, 0.7);
+  transition: transform 200ms ease, color 200ms ease;
 }
-.nav-profile-trigger.is-open .nav-profile-chevron { transform: translateY(2px) rotate(180deg); }
+.nav-profile-trigger:hover .nav-profile-chevron {
+  color: rgba(255, 255, 255, 0.9);
+}
+.nav-profile-trigger.is-open .nav-profile-chevron { 
+  transform: rotate(180deg);
+  color: rgba(255, 255, 255, 0.9);
+}
 
 .nav-profile-menu {
   position: absolute;
@@ -3234,8 +3237,16 @@ button.nav-burger:focus-visible {
 .nav-profile-action-copy { display: flex; min-width: 0; flex-direction: column; }
 .nav-profile-action-copy strong { font-size: 12px; font-weight: 750; }
 .nav-profile-action-copy small { overflow: hidden; margin-top: 2px; color: rgba(255,255,255,.46); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.nav-profile-action-arrow { display: grid; place-items: center; color: rgba(255,255,255,.42); transition: color 240ms ease, transform 240ms ease; }
-.nav-profile-action:hover .nav-profile-action-arrow { color: #efc466; transform: translateX(1px); }
+.nav-profile-action-arrow { 
+  display: grid; 
+  place-items: center; 
+  color: rgba(255, 255, 255, 0.35); 
+  transition: color 240ms ease, transform 240ms ease; 
+}
+.nav-profile-action:hover .nav-profile-action-arrow { 
+  color: rgba(255, 255, 255, 0.9); 
+  transform: translateX(2px); 
+}
 
 .nav-profile-logout-wrap { padding: 9px 10px 11px; border-top: 1px solid rgba(255,255,255,.08); }
 .nav-profile-logout,

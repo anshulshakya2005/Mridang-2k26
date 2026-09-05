@@ -98,7 +98,16 @@ export default function PassCheckoutModal({
 
     const allowedCounts = useMemo(() => {
         if (isComposite) {
-            return activeBand?.counts || [1];
+            const counts = activeBand?.counts || [1];
+            // Check if this is an "8+" band (contains numbers >= 8)
+            const hasEightPlus = counts.some(count => count >= 8);
+            
+            if (hasEightPlus) {
+                // Return a special marker for custom input
+                return "custom";
+            }
+            
+            return counts;
         }
 
         // Day passes have a flat rate, so any size up to the cap is fine
@@ -121,7 +130,13 @@ export default function PassCheckoutModal({
             return;
         }
 
-        const first = allowedCounts[0] || 1;
+        let first;
+        if (allowedCounts === "custom") {
+            // For 8+ bands, start with 8 members
+            first = 8;
+        } else {
+            first = allowedCounts[0] || 1;
+        }
 
         setMemberCount(first);
         setMembers(
@@ -384,25 +399,43 @@ export default function PassCheckoutModal({
                                     Number of members
                                 </label>
 
-                                <div className="ps-pay-count-options" role="radiogroup" aria-labelledby="pass-member-count">
-                                    {allowedCounts.map((count) => (
-                                        <button
-                                            key={count}
-                                            type="button"
-                                            className={`ps-pay-count-btn ${
-                                                memberCount === count
-                                                    ? "is-active"
-                                                    : ""
-                                            }`}
-                                            onClick={() => changeCount(count)}
-                                            role="radio"
-                                            aria-checked={memberCount === count}
-                                            aria-label={`${count} member${count === 1 ? '' : 's'}`}
-                                        >
-                                            {count}
-                                        </button>
-                                    ))}
-                                </div>
+                                {allowedCounts === "custom" ? (
+                                    <input
+                                        id="pass-member-count"
+                                        type="number"
+                                        min="8"
+                                        max="800"
+                                        value={memberCount}
+                                        onChange={(e) => {
+                                            const value = parseInt(e.target.value) || 8;
+                                            const capped = Math.min(Math.max(value, 8), 800);
+                                            changeCount(capped);
+                                        }}
+                                        className="ps-pay-input ps-pay-count-input"
+                                        placeholder="Enter number of members (8-800)"
+                                        required
+                                    />
+                                ) : (
+                                    <div className="ps-pay-count-options" role="radiogroup" aria-labelledby="pass-member-count">
+                                        {allowedCounts.map((count) => (
+                                            <button
+                                                key={count}
+                                                type="button"
+                                                className={`ps-pay-count-btn ${
+                                                    memberCount === count
+                                                        ? "is-active"
+                                                        : ""
+                                                }`}
+                                                onClick={() => changeCount(count)}
+                                                role="radio"
+                                                aria-checked={memberCount === count}
+                                                aria-label={`${count} member${count === 1 ? '' : 's'}`}
+                                            >
+                                                {count}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
 
                                 {isComposite && activeBand && (
                                     <span className="ps-pay-count-cap">
