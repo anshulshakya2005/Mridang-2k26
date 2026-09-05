@@ -22,7 +22,7 @@ const MAX_PROOF_MB = 10;
 
 /* Must match EVENTS_PARTICIPATED_OPTIONS in backend
    config/passCatalogue.js — the server rejects anything outside this list. */
-const EVENTS_PARTICIPATED_OPTIONS = ["1", "2", "3+"];
+
 
 const AADHAAR_DIGITS = 12;
 
@@ -69,12 +69,8 @@ export default function PassCheckoutModal({
     const [members, setMembers] = useState([{ name: "", gender: "" }]);
     const [aadhaar, setAadhaar] = useState("");
     const [proofFile, setProofFile] = useState(null);
-    /* Optional, so it starts blank. Mandatory `eventsParticipated` also
-       starts blank rather than defaulting to "0" — a pre-selected answer
-       would be recorded as a real response from someone who never looked
-       at the field. */
+    /* Optional, so it starts blank. */
     const [referralCode, setReferralCode] = useState("");
-    const [eventsParticipated, setEventsParticipated] = useState("");
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [bookedPass, setBookedPass] = useState(null);
@@ -106,7 +102,16 @@ export default function PassCheckoutModal({
 
     const allowedCounts = useMemo(() => {
         if (isComposite) {
-            return activeBand?.counts || [1];
+            const counts = activeBand?.counts || [1];
+            // Check if this is an "8+" band (contains numbers >= 8)
+            const hasEightPlus = counts.some(count => count >= 8);
+            
+            if (hasEightPlus) {
+                // Return a special marker for custom input
+                return "custom";
+            }
+            
+            return counts;
         }
 
         // Day passes have a flat rate, so any size up to the cap is fine
@@ -129,7 +134,13 @@ export default function PassCheckoutModal({
             return;
         }
 
-        const first = allowedCounts[0] || 1;
+        let first;
+        if (allowedCounts === "custom") {
+            // For 8+ bands, start with 8 members
+            first = 8;
+        } else {
+            first = allowedCounts[0] || 1;
+        }
 
         setMemberCount(first);
         setMembers(
@@ -138,7 +149,6 @@ export default function PassCheckoutModal({
         setAadhaar("");
         setProofFile(null);
         setReferralCode("");
-        setEventsParticipated("");
         setError("");
         setIsSubmitting(false);
         setBookedPass(null);
@@ -265,16 +275,6 @@ export default function PassCheckoutModal({
             return;
         }
 
-        /* Checked before the upload starts, so a missing answer does not
-           cost the buyer a wasted Cloudinary upload before the server
-           rejects the order. */
-        if (!eventsParticipated) {
-            setError(
-                "Select how many events you have participated in."
-            );
-            return;
-        }
-
         setIsSubmitting(true);
 
         try {
@@ -298,7 +298,6 @@ export default function PassCheckoutModal({
                 aadhaar: aadhaarDigits,
                 proofPublicId: signature.publicId,
                 referralCode,
-                eventsParticipated,
             });
 
             setBookedPass(response.data);
@@ -404,25 +403,43 @@ export default function PassCheckoutModal({
                                     Number of members
                                 </label>
 
-                                <div className="ps-pay-count-options" role="radiogroup" aria-labelledby="pass-member-count">
-                                    {allowedCounts.map((count) => (
-                                        <button
-                                            key={count}
-                                            type="button"
-                                            className={`ps-pay-count-btn ${
-                                                memberCount === count
-                                                    ? "is-active"
-                                                    : ""
-                                            }`}
-                                            onClick={() => changeCount(count)}
-                                            role="radio"
-                                            aria-checked={memberCount === count}
-                                            aria-label={`${count} member${count === 1 ? '' : 's'}`}
-                                        >
-                                            {count}
-                                        </button>
-                                    ))}
-                                </div>
+                                {allowedCounts === "custom" ? (
+                                    <input
+                                        id="pass-member-count"
+                                        type="number"
+                                        min="8"
+                                        max="800"
+                                        value={memberCount}
+                                        onChange={(e) => {
+                                            const value = parseInt(e.target.value) || 8;
+                                            const capped = Math.min(Math.max(value, 8), 800);
+                                            changeCount(capped);
+                                        }}
+                                        className="ps-pay-input ps-pay-count-input"
+                                        placeholder="Enter number of members (8-800)"
+                                        required
+                                    />
+                                ) : (
+                                    <div className="ps-pay-count-options" role="radiogroup" aria-labelledby="pass-member-count">
+                                        {allowedCounts.map((count) => (
+                                            <button
+                                                key={count}
+                                                type="button"
+                                                className={`ps-pay-count-btn ${
+                                                    memberCount === count
+                                                        ? "is-active"
+                                                        : ""
+                                                }`}
+                                                onClick={() => changeCount(count)}
+                                                role="radio"
+                                                aria-checked={memberCount === count}
+                                                aria-label={`${count} member${count === 1 ? '' : 's'}`}
+                                            >
+                                                {count}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
 
                                 {isComposite && activeBand && (
                                     <span className="ps-pay-count-cap">
@@ -583,32 +600,6 @@ export default function PassCheckoutModal({
                                     Attached: {proofFile.name}
                                 </p>
                             )}
-                        </div>
-
-                        {/* Mandatory. `required` on a select whose first option
-                            has an empty value is what makes the browser block
-                            submission until something is chosen. */}
-                        <div className="ps-pay-field">
-                            <label htmlFor="pass-events-participated" className="ps-pay-label">
-                                Events participated in
-                            </label>
-
-                            <select
-                                id="pass-events-participated"
-                                className="ps-pay-select"
-                                value={eventsParticipated}
-                                onChange={(e) =>
-                                    setEventsParticipated(e.target.value)
-                                }
-                                required
-                            >
-                                <option value="">Select an option</option>
-                                {EVENTS_PARTICIPATED_OPTIONS.map((option) => (
-                                    <option key={option} value={option}>
-                                        {option === "3+" ? "3 or more" : option}
-                                    </option>
-                                ))}
-                            </select>
                         </div>
 
                         <div className="ps-pay-field">
