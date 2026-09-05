@@ -337,9 +337,10 @@ export default function Navbar() {
                 draggable="false"
               />
             </Link>
-            <Link
-              to="/"
-              onClick={handleBrandClick}
+            <a
+              href="https://www.bepurelyyou.com/"
+              target="_blank"
+              rel="noopener noreferrer"
               className="pointer-events-auto transition-transform duration-200 hover:scale-105 active:scale-95"
             >
               <img
@@ -348,7 +349,7 @@ export default function Navbar() {
                 className="h-6 lg:h-8 w-auto object-contain mt-1 hidden sm:block"
                 draggable="false"
               />
-            </Link>
+            </a>
         </div>
 
         {/* ── Center: Nav links in bordered pill ── */}
@@ -483,12 +484,27 @@ export default function Navbar() {
         {...(!isDrawerOpen && { inert: "" })}
       >
         <div className="nav-drawer-head">
-          <img
-            src={logoImg}
-            alt="Mridang"
-            className="h-10 w-auto object-contain"
-            draggable="false"
-          />
+          <div className="flex items-center gap-3">
+            <img
+              src={logoImg}
+              alt="Mridang"
+              className="h-10 w-auto object-contain"
+              draggable="false"
+            />
+            <a
+              href="https://www.bepurelyyou.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-transform duration-200 hover:scale-105 active:scale-95"
+            >
+              <img
+                src={titleImg}
+                alt="Titles"
+                className="h-5 w-auto object-contain mt-0.5"
+                draggable="false"
+              />
+            </a>
+          </div>
           <button
             type="button"
             onClick={() => setIsDrawerOpen(false)}
